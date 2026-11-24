@@ -4,13 +4,14 @@
 //   3. auto-scan fetches of a site's own policy pages.
 // It never receives typed text: content scripts only send counts, site names and policy links.
 import { aiMatchPatterns } from "../content/ai-sites";
-import { levelsOf, policySilentOnAi } from "../policy/analyze";
+import { LEVEL_TEXT, levelsOf, policySilentOnAi } from "../policy/analyze";
 import type { Message, TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
 import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, set, type PolicyAlert } from "../shared/storage";
 import type { PageReport, Settings, SiteVerdict, VerdictList } from "../shared/types";
 import { LIST_REFRESH_MINUTES } from "../shared/config";
 import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh, mergeRendered } from "./autoscan";
+import { forgetAttempt, isReadingTab, needsTabRead, readingTabDone, readPoliciesInTabs } from "./policytab";
 import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
 
@@ -191,6 +192,23 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   }
 });
 
+// ------------------------------------------------------------ backup: read the policy in a background tab
+
+async function readInTab(site: string, originTabId: number, verdict: SiteVerdict): Promise<void> {
+  const st0 = await tabState(originTabId);
+  await saveTabState(originTabId, { ...st0, scanning: true });
+  const ok = await readPoliciesInTabs(site, originTabId, verdict).catch(() => false);
+  const settings = await getSettings();
+  const st = await tabState(originTabId);
+  st.scanning = false;
+  st.verdict = await verdictFor(site);
+  await evaluateTab(originTabId, st, settings);
+  if (ok && st.verdict && !st.verdict.problem) {
+    const levels = levelsOf(st.verdict).map((l) => LEVEL_TEXT[l]);
+    chrome.tabs.sendMessage(originTabId, { type: "policyRead", site, levels }).catch(() => {});
+  }
+}
+
 // ------------------------------------------------------------ messages
 
 async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promise<unknown> {
@@ -202,6 +220,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
 
     case "pageReport": {
       if (tabId === undefined || sender.frameId !== 0) return false;
+      if (isReadingTab(tabId)) return false; // a tab Shield opened to read a policy
       const settings = await getSettings();
       const report: PageReport = { ...msg.report, site: siteOf(sender.tab?.url ?? msg.report.site) };
       const st = await tabState(tabId);
@@ -213,7 +232,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
     }
 
     case "policyLinks": {
-      if (tabId === undefined || sender.frameId !== 0) return false;
+      if (tabId === undefined || sender.frameId !== 0 || isReadingTab(tabId)) return false;
       const settings = await getSettings();
       if (!settings.policyVerdicts) return false;
       const site = siteOf(sender.tab?.url ?? msg.site);
@@ -230,6 +249,8 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       st.scanning = false;
       st.verdict = verdict;
       await evaluateTab(tabId, st, settings);
+      // Backup: the policy couldn't be read in the background, so read it in a background tab.
+      if (settings.autoScan && settings.openPolicyTabs && needsTabRead(verdict)) void readInTab(site, tabId, verdict!);
       return true;
     }
 
@@ -254,6 +275,10 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       // Only accept clauses from the page the tab is actually on.
       if ((sender.tab?.url ?? "").split("#")[0] !== msg.url) return false;
       await mergeRendered(site, msg);
+      if (isReadingTab(tabId)) {
+        readingTabDone(tabId, msg.textLength >= 400);
+        return true;
+      }
       const st = await tabState(tabId);
       st.verdict = await verdictFor(site);
       await evaluateTab(tabId, st, settings);
@@ -265,6 +290,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
 
     case "rescan": {
       await forgetAutoVerdict(msg.site);
+      await forgetAttempt(msg.site);
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tabs[0]?.id !== undefined) chrome.tabs.sendMessage(tabs[0].id, { type: "rescanPolicyLinks" }).catch(() => {});
       return true;

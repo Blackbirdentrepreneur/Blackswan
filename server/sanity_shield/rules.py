@@ -50,7 +50,48 @@ def classify_sentence(sentence: str, rules=RULES):
     return None
 
 
-def policy_text(html: str, base_url: str):
+_STRING_LITERAL = re.compile(r'"((?:[^"\\\n]|\\.){60,})"')
+_CODE_LIKE = re.compile(r"function\s*\(|=>|\bvar |\bconst |\breturn\b|[{};]\s*[{};]", re.I)
+
+
+def looks_like_prose(s: str) -> bool:
+    words = s.split()
+    if len(words) < 10 or _CODE_LIKE.search(s) or s.strip().startswith(("http://", "https://")):
+        return False
+    letters = sum(c.isalpha() and c.isascii() for c in s)
+    return letters / max(1, len(s)) > 0.6 and bool(re.search(r"[.;:]", s))
+
+
+def embedded_text(html: str, base_url: str, links: list) -> str:
+    """Readable passages from the page's scripts and data blocks (same as embeddedText in the extension)."""
+    out, seen = [], set()
+    for script in re.findall(r"<script\b[^>]*>([\s\S]*?)</script\s*>", html, re.I):
+        for lit in _STRING_LITERAL.findall(script):
+            try:
+                value = json.loads(f'"{lit}"')
+            except ValueError:
+                continue
+            if re.search(r'\\"|\\n', value):
+                try:
+                    value = json.loads('"' + re.sub(r'(?<!\\)"', '\\"', value) + '"')
+                except ValueError:
+                    pass
+            if re.search(r"<[a-z][^>]*>", value, re.I):
+                frag = policy_text(f"<html><body><main>{value}</main></body></html>", base_url, use_embedded=False)
+                offset = len(links)
+                links.extend(frag["links"])
+                text = LINK_MARK.sub(lambda m: f"⟦{int(m.group(1)) + offset}⟧", frag["text"])
+            else:
+                text = re.sub(r"\s+", " ", value).strip()
+            for para in text.split("\n"):
+                p = para.strip()
+                if looks_like_prose(p) and p not in seen:
+                    seen.add(p)
+                    out.append(p)
+    return "\n".join(out)
+
+
+def policy_text(html: str, base_url: str, use_embedded: bool = True):
     """Readable text with links kept as ⟦n⟧ markers (same idea as htmlToText in the extension).
 
     Uses clean_page's chrome stripping (nav, footer, cookie banners) from Sanity's crawler.
@@ -79,6 +120,11 @@ def policy_text(html: str, base_url: str):
         links.append(absolute)
         a.append(f"⟦{len(links) - 1}⟧")
     text = clean_page.normalize_whitespace(clean_page._text_of(main))
+    if use_embedded and len(text) < 400:
+        # Pages drawn by JavaScript often carry the policy as data for their scripts.
+        embedded = embedded_text(re.sub(r"<!--[\s\S]*?-->", " ", html), base_url, links)
+        if len(embedded) > len(text):
+            text = embedded
     return {"text": text, "links": links, "lang": lang.lower(), "title": title}
 
 

@@ -85,13 +85,23 @@ export interface PageText {
 export function htmlToText(html: string, baseUrl: string): PageText {
   const lang = html.match(/<html[^>]*\blang=["']?([a-zA-Z-]+)/i)?.[1]?.toLowerCase();
   const title = decodeXmlEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "") || undefined;
-  let h = html
-    .replace(/<!--[\s\S]*?-->/g, " ");
-  h = unwrapShadowTemplates(h).replace(/<(script|style|noscript|svg|template|iframe|nav|header|footer|form|button|select)\b[\s\S]*?<\/\1\s*>/gi, " ");
+  const noComments = html.replace(/<!--[\s\S]*?-->/g, " ");
+  let h = unwrapShadowTemplates(noComments).replace(/<(script|style|noscript|svg|template|iframe|nav|header|footer|form|button|select)\b[\s\S]*?<\/\1\s*>/gi, " ");
   const main = h.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? h.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1];
   if (main && main.replace(/<[^>]+>/g, "").trim().length > 400) h = main;
   const links: string[] = [];
-  h = h.replace(/<a\b[^>]*\bhref=["']([^"'#][^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, inner: string) => {
+  let text = markupToText(h, baseUrl, links);
+  // Pages drawn by JavaScript often ship the policy as data for their scripts. If the visible
+  // HTML has almost no text, read the readable passages out of that data instead.
+  if (text.length < 400) {
+    const embedded = embeddedText(noComments, baseUrl, links);
+    if (embedded.length > text.length) text = embedded;
+  }
+  return { text, links, lang, title };
+}
+
+function markupToText(markup: string, baseUrl: string, links: string[]): string {
+  let h = markup.replace(/<a\b[^>]*\bhref=["']([^"'#][^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi, (_, href: string, inner: string) => {
     let abs = href;
     try {
       abs = new URL(decodeXmlEntities(href), baseUrl).href;
@@ -106,12 +116,59 @@ export function htmlToText(html: string, baseUrl: string): PageText {
     .replace(/<br\s*\/?>/gi, "\n")
     .replace(/<\/?(p|div|li|ul|ol|h[1-6]|tr|td|th|section|blockquote|table|dd|dt|dl)\b[^>]*>/gi, "\n")
     .replace(/<[^>]+>/g, " ");
-  const text = decodeXmlEntities(h.replace(/&nbsp;/g, " "))
-    .replace(/[ \t ]+/g, " ")
+  return decodeXmlEntities(h.replace(/&nbsp;/g, " "))
+    .replace(/[ \t\u00a0]+/g, " ")
     .replace(/ *\n */g, "\n")
     .replace(/\n{3,}/g, "\n\n")
     .trim();
-  return { text, links, lang, title };
+}
+
+// A JSON string literal (with escapes) at least 60 characters long.
+const STRING_LITERAL = /"((?:[^"\\\n]|\\.){60,})"/g;
+const CODE_LIKE = /function\s*\(|=>|\bvar |\bconst |\breturn\b|[{};]\s*[{};]|\\u00[0-9a-f]{2}[a-z]{3,}/i;
+
+/** True for prose: mostly letters and spaces, several words, sentence punctuation, not code or a URL list. */
+export function looksLikeProse(s: string): boolean {
+  const words = s.trim().split(/\s+/);
+  if (words.length < 10) return false;
+  if (CODE_LIKE.test(s) || /^https?:\/\//.test(s.trim())) return false;
+  const letters = (s.match(/[A-Za-z]/g) ?? []).length;
+  return letters / s.length > 0.6 && /[.;:]/.test(s);
+}
+
+/**
+ * Readable passages from the page's scripts and data blocks (e.g. __NEXT_DATA__, JSON-LD, inline state).
+ * Only prose is kept, in page order, without duplicates. HTML inside the data is converted like page HTML.
+ */
+export function embeddedText(html: string, baseUrl: string, links: string[]): string {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const m of html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script\s*>/gi)) {
+    for (const lit of m[1].matchAll(STRING_LITERAL)) {
+      let value: string;
+      try {
+        value = JSON.parse(`"${lit[1]}"`) as string;
+      } catch {
+        continue;
+      }
+      // Strings may be escaped twice (JSON inside a JS string).
+      if (/\\"|\\n/.test(value)) {
+        try {
+          value = JSON.parse(`"${value.replace(/(?<!\\)"/g, '\\"')}"`) as string;
+        } catch {
+          /* keep once-decoded */
+        }
+      }
+      const text = /<[a-z][^>]*>/i.test(value) ? markupToText(value, baseUrl, links) : value.replace(/\s+/g, " ").trim();
+      for (const para of text.split(/\n+/)) {
+        const p = para.trim();
+        if (!looksLikeProse(p) || seen.has(p)) continue;
+        seen.add(p);
+        out.push(p);
+      }
+    }
+  }
+  return out.join("\n");
 }
 
 /** Split into sentences, keeping each sentence's exact text. */

@@ -69,12 +69,15 @@ async function doScan(site: string, links: string[]): Promise<SiteVerdict> {
     let english = 0;
     let readable = 0;
     const flags: PolicyFlag[] = [];
+    // Listed even if they can't be fetched here, so the backup tab read and the popup link can open them.
+    verdict.policies = safe.map((u) => ({ kind: kindOf(u), url: u }));
     for (const url of safe) {
       const page = await fetchText(url);
       if (!page) continue;
       fetched++;
       const text = htmlToText(page.html, page.finalUrl);
-      verdict.policies.push({ kind: kindOf(page.finalUrl, text.title), url: page.finalUrl });
+      const entry = verdict.policies.find((p) => p.url === url);
+      if (entry) Object.assign(entry, { kind: kindOf(page.finalUrl, text.title), url: page.finalUrl });
       if (text.text.length < 400) continue; // probably drawn by JavaScript after load
       readable++;
       if (!looksEnglish(text.text, text.lang)) continue;

@@ -51,7 +51,7 @@ data/
 server/                    Crawler, review CLI and publisher for the reviewed list. See server/README.md.
 ```
 
-Network traffic, all from the background worker: the verdict list and blocklist (downloaded whole, daily, from `LIST_BASE_URL` in `src/shared/config.ts`), a Pro licence check (stubbed: Pro is a local toggle for now), and auto-scan fetches of the current site's own policy pages, without cookies.
+Network traffic, all from the background worker: the verdict list and blocklist (downloaded whole, daily, from `LIST_BASE_URL` in `src/shared/config.ts`), a Pro licence check (stubbed: Pro is a local toggle for now), and auto-scan fetches of the current site's own policy pages, without cookies. When a policy only appears after its page's scripts run, Shield first reads the text the page carries as data, and as a backup opens the policy in a background tab for a few seconds, reads it and closes it (`src/background/policytab.ts`, can be turned off in settings).
 
 ## Not in v1
 

@@ -502,6 +502,12 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
         <Setting label="Auto-check other sites" help="For sites not on the reviewed list, Shield opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
           <Switch label="Auto-check other sites" checked={s.autoScan} disabled={!s.policyVerdicts} onChange={(v) => update({ autoScan: v })} />
         </Setting>
+        <Setting
+          label="Read policies that need the browser"
+          help="Some policies only appear after the page's scripts run. When Shield can't read one in the background, it opens it in a tab next to yours for a few seconds, reads it on this device, closes it and tells you what it found. The site sees an ordinary visit to its policy page."
+        >
+          <Switch label="Read policies that need the browser" checked={s.openPolicyTabs} disabled={!s.policyVerdicts || !s.autoScan} onChange={(v) => update({ openPolicyTabs: v })} />
+        </Setting>
         <Setting label="Says vs does notice" help="Tell me once per site when a policy doesn't mention AI but the page loads an AI chat widget.">
           <Switch label="Says vs does notice" checked={s.saysVsDoesNotice} disabled={!s.policyVerdicts} onChange={(v) => update({ saysVsDoesNotice: v })} />
         </Setting>

@@ -22,7 +22,7 @@ The background part of Shield makes only these requests:
 
 1. **The reviewed policy list** and **the AI-script blocklist**, about once a day. Each is downloaded whole, with no cookies, so Sanity's server never learns which sites you visit.
 2. **A Pro licence check**, once accounts exist. It sends only a licence token, never anything you typed or browsed.
-3. **Auto-check of a site's policy.** For a site that isn't on the reviewed list, Shield opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new.
+3. **Auto-check of a site's policy.** For a site that isn't on the reviewed list, Shield opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Shield first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
 
 ## What Shield doesn't do
 

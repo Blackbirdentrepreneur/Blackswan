@@ -99,3 +99,14 @@ def test_shadow_dom_policy_is_read():
     </template></policy-page></main></body></html>"""
     page = rules.policy_text(html, "https://x.test/privacy")
     assert [f["category"] for f in rules.analyze(page, "https://x.test/privacy")] == ["trains_ai"]
+
+
+def test_policy_carried_in_page_data_is_read():
+    prose = "We may use the content you post on our services to train our artificial intelligence models and to improve our features."
+    data = {"props": {"pageProps": {"body": f'<p>{prose}</p><p>You can opt out of AI training in <a href="/settings/ai">settings</a> at any time you like.</p>'}}}
+    html = f'<html lang="en"><body><div id="__next"></div><script id="__NEXT_DATA__" type="application/json">{json.dumps(data)}</script></body></html>'
+    page = rules.policy_text(html, "https://x.test/privacy")
+    assert prose in page["text"]
+    cats = [f["category"] for f in rules.analyze(page, "https://x.test/privacy")]
+    assert cats == ["trains_ai", "opt_out"]
+    assert page["links"] == ["https://x.test/settings/ai"]

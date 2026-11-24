@@ -40,3 +40,26 @@ describe("declarative shadow DOM", () => {
     expect(unwrapShadowTemplates('a<template shadowrootmode="open">b<template>c<template>d</template>e</template>f</template>g').replace(/\s+/g, "")).toBe("abfg");
   });
 });
+
+describe("policy text carried in page data", () => {
+  const prose =
+    "We may use the content you post on our services to train our artificial intelligence models and to improve our features.";
+  test("reads a Next.js-style data block when the HTML is an empty shell", () => {
+    const data = { props: { pageProps: { body: `<h2>How we use data</h2><p>${prose}</p><p>You can opt out of AI training in <a href=\"/settings/ai\">settings</a> at any time you like.</p>` } } };
+    const html = `<html lang="en"><body><div id="__next"></div><script id="__NEXT_DATA__" type="application/json">${JSON.stringify(data)}</script>
+      <script>window.cfg = {"cdn":"https://cdn.x.test/assets/app-3f7a9c1e2b4d5f6a7b8c9d0e1f2a3b4c5d6e7f8a.js?v=1234567890"};</script></body></html>`;
+    const page = htmlToText(html, "https://x.test/privacy");
+    expect(page.text).toContain(prose);
+    expect(page.text).not.toContain("cdn.x.test");
+    expect(page.links).toContain("https://x.test/settings/ai");
+  });
+  test("reads JSON escaped inside a JavaScript string", () => {
+    const inner = JSON.stringify({ text: prose });
+    const html = `<html><body><div id="app"></div><script>self.__data = ${JSON.stringify(inner)};</script></body></html>`;
+    expect(htmlToText(html, "https://x.test/").text).toContain(prose);
+  });
+  test("leaves normal pages alone", () => {
+    const html = `<html><body><main><p>${"Visible policy text about how we use your information and your choices. ".repeat(10)}</p></main><script>var s = "${prose}";</script></body></html>`;
+    expect(htmlToText(html, "https://x.test/").text).not.toContain("train our artificial");
+  });
+});

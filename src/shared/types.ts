@@ -70,6 +70,8 @@ export interface Settings {
   allowedServices: Record<string, string[]>;
   policyVerdicts: boolean;
   autoScan: boolean;
+  /** Backup for policies that only appear in the browser: read them in a background tab for a few seconds. */
+  openPolicyTabs: boolean;
   saysVsDoesNotice: boolean;
   changeAlerts: boolean;
   /** Pro is stubbed with a local toggle until licensing exists. */

@@ -16,6 +16,7 @@ export const DEFAULT_SETTINGS: Settings = {
   allowedServices: {},
   policyVerdicts: true,
   autoScan: true,
+  openPolicyTabs: true,
   saysVsDoesNotice: true,
   changeAlerts: true,
   pro: false,

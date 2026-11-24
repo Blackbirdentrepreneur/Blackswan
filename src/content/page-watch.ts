@@ -115,9 +115,9 @@ function findPolicyLinks(): string[] {
  * This catches policies that only appear after JavaScript runs, which the background fetch can't see.
  * Only the public policy's flagged clauses are sent to the background worker, never anything typed.
  */
-function readRenderedPolicy(): void {
+function readRenderedPolicy(force = false, attempt = 0): void {
   if (!settings?.policyVerdicts || !settings.autoScan) return;
-  if (!isPolicyPage(new URL(location.href), document.title)) return;
+  if (!force && !isPolicyPage(new URL(location.href), document.title)) return;
   const roots = openShadowRoots();
   const el = document.documentElement as HTMLElement & { getHTML?: (o: object) => string };
   const html = el.getHTML ? el.getHTML({ serializableShadowRoots: true, shadowRoots: roots }) : el.outerHTML;
@@ -125,6 +125,11 @@ function readRenderedPolicy(): void {
   const page = htmlToText(html, url);
   const english = looksEnglish(page.text, document.documentElement.lang?.toLowerCase());
   const flags = english ? analyzePolicy(page, url) : [];
+  // The policy may still be drawing: try again a couple of times before reporting a short page.
+  if (page.text.length < 400 && attempt < 2) {
+    setTimeout(() => readRenderedPolicy(force, attempt + 1), 2500);
+    return;
+  }
   chrome.runtime
     .sendMessage({ type: "renderedPolicy", site, url, title: page.title, flags, textLength: page.text.length, english })
     .catch(() => {});
@@ -144,6 +149,11 @@ chrome.runtime.onMessage.addListener((msg) => {
     );
   }
   if (msg?.type === "rescanPolicyLinks") sendPolicyLinks();
+  // Shield opened this tab to read the policy (backup for policies that only appear in the browser).
+  if (msg?.type === "readPolicyNow") setTimeout(() => readRenderedPolicy(true), 1500);
+  if (msg?.type === "policyRead") {
+    showNotice(`Shield read ${msg.site}'s policy`, `${msg.levels.join(". ")}. Click the Shield button for the exact clauses.`);
+  }
 });
 
 async function start(): Promise<void> {
