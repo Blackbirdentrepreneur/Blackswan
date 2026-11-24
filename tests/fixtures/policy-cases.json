@@ -1,0 +1,15 @@
+{
+  "note": "Shared by tests/policy.test.ts (extension) and server/tests/test_rules.py (crawler) so both apply the rules the same way.",
+  "cases": [
+    ["We may use the content you post, such as articles and comments, to train our artificial intelligence models.", "trains_ai"],
+    ["Your inputs and outputs may be used to improve and develop our AI models.", "trains_ai"],
+    ["We do not use your content to train our AI models.", "mentions_ai"],
+    ["We share certain personal information with third-party AI providers such as OpenAI to power writing suggestions.", "shares_ai"],
+    ["Our service providers, including Anthropic, may process the data you provide.", "shares_ai"],
+    ["We use machine learning to personalize the recommendations you see.", "ai_features"],
+    ["You can opt out of having your data used to train generative AI models in your settings.", "opt_out"],
+    ["We share your email address with our payment processor.", null],
+    ["Google Analytics helps us understand how visitors use the site.", null],
+    ["We will never sell your data or share it with AI companies.", "mentions_ai"]
+  ]
+}

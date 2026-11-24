@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.zip
+.DS_Store
+.env
+server/state/
+server/out/
+server/**/__pycache__/
+server/.pytest_cache/
+tests/e2e/screenshots/

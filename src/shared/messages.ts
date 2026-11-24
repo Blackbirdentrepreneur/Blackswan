@@ -1,0 +1,25 @@
+// Messages between content scripts, extension pages and the background worker.
+// Content scripts never send typed text in any message: only counts, site names and policy links.
+import type { DetectorGroup, PageReport, SiteVerdict } from "./types";
+
+export type Message =
+  | { type: "caught"; groups: DetectorGroup[] } // a catch happened: count it in local stats
+  | { type: "pageReport"; report: PageReport } // page-watch: services seen on this tab
+  | { type: "policyLinks"; site: string; links: string[] } // page-watch: footer policy links for auto-scan
+  | { type: "getVerdict"; site: string }
+  | { type: "getTabState"; tabId: number }
+  | { type: "rescan"; site: string }
+  | { type: "listsRefresh" }
+  | { type: "settingsChanged" };
+
+export interface TabState {
+  report?: PageReport;
+  verdict?: SiteVerdict;
+  scanning?: boolean;
+  /** Says-vs-does: the policy doesn't mention AI but the page loads an AI chat widget. */
+  mismatch?: { services: string[] };
+}
+
+export function send<T = unknown>(msg: Message): Promise<T> {
+  return chrome.runtime.sendMessage(msg) as Promise<T>;
+}

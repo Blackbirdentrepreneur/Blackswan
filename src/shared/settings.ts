@@ -1,0 +1,88 @@
+import type { DetectorGroup, Mode, Settings, SiteRule } from "./types";
+
+export const FREE_MANUSCRIPT_LIMIT = 1;
+
+export const DEFAULT_SETTINGS: Settings = {
+  mode: "warn",
+  siteModes: {},
+  siteRules: {},
+  extraAiSites: [],
+  groups: { personal: true, financial: true, secrets: true, manuscripts: true, custom: true },
+  entropyCheck: true,
+  manuscriptRedact: "whole",
+  manuscriptAutoRedact: false,
+  customWords: [],
+  scriptBlocking: true,
+  allowedServices: {},
+  policyVerdicts: true,
+  autoScan: true,
+  saysVsDoesNotice: true,
+  changeAlerts: true,
+  pro: false,
+};
+
+/** Merge stored settings over defaults so new settings get sane values after an update. */
+export function withDefaults(stored: Partial<Settings> | undefined): Settings {
+  const s = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
+  s.groups = { ...DEFAULT_SETTINGS.groups, ...(stored?.groups ?? {}) };
+  return s;
+}
+
+/** Hostname without a leading "www.", lowercase. */
+export function siteOf(hostOrUrl: string): string {
+  let host = hostOrUrl;
+  try {
+    if (hostOrUrl.includes("://")) host = new URL(hostOrUrl).hostname;
+  } catch {
+    /* keep as is */
+  }
+  host = host.toLowerCase().replace(/\.$/, "");
+  return host.startsWith("www.") ? host.slice(4) : host;
+}
+
+/** Look up a per-site value by exact host, then by each parent domain (a.b.c.com -> b.c.com -> c.com). */
+export function lookupSite<T>(map: Record<string, T>, site: string): T | undefined {
+  const parts = site.split(".");
+  for (let i = 0; i < parts.length - 1; i++) {
+    const key = parts.slice(i).join(".");
+    if (key in map) return map[key];
+  }
+  return undefined;
+}
+
+/** Pro-only settings are ignored (not deleted) when Pro is off, so turning Pro back on restores them. */
+export function effectiveRule(s: Settings, site: string): SiteRule {
+  if (!s.pro) return {};
+  return lookupSite(s.siteRules, site) ?? {};
+}
+
+export function modeFor(s: Settings, site: string): Mode {
+  return lookupSite(s.siteModes, site) ?? s.mode;
+}
+
+export function groupEnabled(s: Settings, group: DetectorGroup, site: string): boolean {
+  if (!s.groups[group]) return false;
+  if (group === "custom" && !s.pro) return false;
+  const rule = effectiveRule(s, site);
+  return !rule.skipGroups?.includes(group);
+}
+
+export function activeCustomWords(s: Settings): string[] {
+  return s.pro && s.groups.custom ? s.customWords.filter((w) => w.trim().length > 0) : [];
+}
+
+// Two-label public suffixes common enough to matter (a full public suffix list is overkill here).
+const SECOND_LEVEL = new Set([
+  "co.uk", "org.uk", "ac.uk", "gov.uk", "me.uk", "ltd.uk", "plc.uk", "com.au", "net.au", "org.au", "edu.au", "gov.au",
+  "co.nz", "org.nz", "co.jp", "ne.jp", "or.jp", "co.kr", "or.kr", "com.br", "com.mx", "com.ar", "com.co", "com.ve",
+  "com.pe", "com.cn", "com.hk", "com.tw", "com.sg", "com.my", "co.in", "co.id", "co.za", "co.il", "com.tr", "com.ua",
+  "com.pl", "co.th", "com.ph", "com.vn", "com.eg", "com.sa", "github.io", "netlify.app", "vercel.app", "pages.dev",
+  "herokuapp.com", "blogspot.com", "wordpress.com", "substack.com", "medium.com",
+]);
+
+/** The domain that owns a host: "news.bbc.co.uk" -> "bbc.co.uk", "mail.google.com" -> "google.com". */
+export function ownerDomain(host: string): string {
+  const parts = host.toLowerCase().replace(/^www\./, "").split(".");
+  const last2 = parts.slice(-2).join(".");
+  return SECOND_LEVEL.has(last2) ? parts.slice(-3).join(".") : last2;
+}

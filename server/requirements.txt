@@ -1,0 +1,5 @@
+certifi
+# Pinned exactly: a parser/extractor upgrade can change cleaned text and so every page hash at once.
+# Upgrade deliberately, then re-baseline (see scripts/monitor_detect.py).
+beautifulsoup4==4.15.0
+trafilatura==2.3.1
