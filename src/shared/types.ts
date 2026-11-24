@@ -76,6 +76,10 @@ export interface Settings {
   changeAlerts: boolean;
   /** Pro is stubbed with a local toggle until licensing exists. */
   pro: boolean;
+  /** Light, dark, or follow the system. */
+  theme: "auto" | "light" | "dark";
+  /** When the bar slides in after a policy check: only for sites that train on or share your data, always, or never. */
+  pageBar: "concerns" | "always" | "never";
 }
 
 export interface ManuscriptRecord {

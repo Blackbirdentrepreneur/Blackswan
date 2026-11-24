@@ -12,6 +12,8 @@ export type Message =
   // page-watch on a policy page: clauses flagged from the policy as drawn in the browser (public text, never typed text)
   | { type: "renderedPolicy"; site: string; url: string; title?: string; flags: PolicyFlag[]; textLength: number; english: boolean }
   | { type: "listsRefresh" }
+  | { type: "openDetails" } // page bar "Details"
+  | { type: "muteBar"; site: string } // page bar "Don't show this for this site"
   | { type: "settingsChanged" };
 
 export interface TabState {

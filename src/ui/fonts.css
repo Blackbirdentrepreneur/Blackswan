@@ -1,7 +1,5 @@
-/* The extension never loads web fonts from Google (that would be a network request Shield promises not to make).
-   These rules use the fonts if they are installed on the computer. To ship them, add the OFL font files to
-   src/assets/fonts/ (Fraunces and Source Sans 3 from github.com/undercasetype/Fraunces and
-   github.com/adobe-fonts/source-sans) and add url("../assets/fonts/<file>.woff2") after each local() below. */
-@font-face { font-family: "Fraunces"; font-weight: 300 600; font-style: normal; src: local("Fraunces"), local("Fraunces Regular"); }
-@font-face { font-family: "Fraunces"; font-weight: 300 600; font-style: italic; src: local("Fraunces Italic"); }
-@font-face { font-family: "Source Sans 3"; font-weight: 300 700; src: local("Source Sans 3"), local("Source Sans Pro"); }
+/* sanityquery.com uses Nunito (OFL). The extension never loads web fonts (that would be a network request
+   Shield promises not to make), so it uses Nunito if installed, else the system's rounded face (SF Rounded on
+   macOS). To ship Nunito, add the woff2 files from github.com/googlefonts/nunito to src/assets/fonts/ and add
+   url("../assets/fonts/<file>.woff2") after local() below. */
+@font-face { font-family: "Nunito"; font-weight: 200 1000; font-style: normal; src: local("Nunito"), local("Nunito Regular"), local("Nunito-Regular"); }

@@ -7,7 +7,7 @@ import { KEYS, getBlocklist, getSettings } from "../shared/storage";
 import type { Blocklist, PageReport, Settings } from "../shared/types";
 import { analyzePolicy, htmlToText, looksEnglish } from "../policy/analyze";
 import { isPolicyPage, looksLikePolicyLink } from "../policy/links";
-import { showNotice } from "./ui/overlay";
+import { setTheme, showBar } from "./ui/overlay";
 
 const site = siteOf(location.hostname);
 let settings: Settings | null = null;
@@ -141,23 +141,31 @@ function sendPolicyLinks(): void {
 }
 
 chrome.runtime.onMessage.addListener((msg) => {
+  const details = () => chrome.runtime.sendMessage({ type: "openDetails" }).catch(() => {});
   if (msg?.type === "saysVsDoes") {
-    showNotice(
-      "Says one thing, does another",
-      `${site}'s policy doesn't mention AI, but this page loads ${msg.services.join(" and ")}, an AI chat widget that can read what you type.` +
-        (msg.blocked ? " Shield blocked it." : ""),
-    );
+    showBar({
+      title: "Says one thing, does another",
+      text: `${site}'s policy doesn't mention AI, but this page loads ${msg.services.join(" and ")}, an AI chat widget that can read what you type.${msg.blocked ? " Shield blocked it." : ""}`,
+      onDetails: details,
+    });
+  }
+  if (msg?.type === "policyBar") {
+    showBar({
+      title: `${msg.name}'s policy checked`,
+      chips: msg.chips,
+      onDetails: details,
+      onMute: () => chrome.runtime.sendMessage({ type: "muteBar", site: msg.site }).catch(() => {}),
+      muteLabel: `Don't show this for ${msg.site}`,
+    });
   }
   if (msg?.type === "rescanPolicyLinks") sendPolicyLinks();
   // Shield opened this tab to read the policy (backup for policies that only appear in the browser).
   if (msg?.type === "readPolicyNow") setTimeout(() => readRenderedPolicy(true), 1500);
-  if (msg?.type === "policyRead") {
-    showNotice(`Shield read ${msg.site}'s policy`, `${msg.levels.join(". ")}. Click the Shield button for the exact clauses.`);
-  }
 });
 
 async function start(): Promise<void> {
   [settings, blocklist] = await Promise.all([getSettings(), getBlocklist()]);
+  setTheme(settings.theme);
   scheduleReport();
   new MutationObserver((records) => {
     for (const r of records) {
@@ -183,6 +191,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
   if (area !== "local") return;
   if (KEYS.settings in changes || KEYS.blocklist in changes) {
     [settings, blocklist] = await Promise.all([getSettings(), getBlocklist()]);
+    setTheme(settings.theme);
     lastSent = "";
     scheduleReport();
   }

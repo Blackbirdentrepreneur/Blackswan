@@ -15,6 +15,8 @@ export const KEYS = {
   stats: "stats",
   noticesShown: "noticesShown", // Record<site, true> says-vs-does notice shown once
   listsUpdatedAt: "listsUpdatedAt",
+  barShown: "pageBarShown", // Record<site, signature of the verdict the bar was shown for>
+  barMuted: "pageBarMuted", // Record<site, true>
 } as const;
 
 export interface PolicyAlert {

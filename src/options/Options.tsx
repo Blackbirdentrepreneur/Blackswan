@@ -5,10 +5,10 @@ import { addManuscript, ManuscriptLimitError, removeManuscript, renameManuscript
 import { FREE_MANUSCRIPT_LIMIT, siteOf } from "../shared/settings";
 import { KEYS, set, type PolicyAlert } from "../shared/storage";
 import type { DetectorGroup, ManuscriptRecord, Mode, Settings, Stats } from "../shared/types";
-import { formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useSettings, useStored } from "../ui/components";
+import { formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useSettings, useStored, useTheme } from "../ui/components";
 import { VerdictDetails } from "../ui/Verdict";
 
-type Section = "welcome" | "protection" | "manuscripts" | "words" | "sites" | "blocking" | "policies" | "alerts" | "plan" | "privacy";
+type Section = "welcome" | "protection" | "manuscripts" | "words" | "sites" | "blocking" | "policies" | "alerts" | "appearance" | "plan" | "privacy";
 
 const NAV: { id: Section; label: string; pro?: boolean }[] = [
   { id: "protection", label: "Protection" },
@@ -18,6 +18,7 @@ const NAV: { id: Section; label: string; pro?: boolean }[] = [
   { id: "blocking", label: "Hidden AI scripts" },
   { id: "policies", label: "Policy verdicts" },
   { id: "alerts", label: "Policy alerts", pro: true },
+  { id: "appearance", label: "Appearance" },
   { id: "plan", label: "Plan" },
   { id: "privacy", label: "Privacy" },
 ];
@@ -33,11 +34,12 @@ function useHash(): [Section, (s: Section) => void] {
   return [s, (next) => (location.hash = next)];
 }
 
-function Page({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
+function Page({ title, intro, children, kicker = "Settings" }: { title: string; intro?: ReactNode; children: ReactNode; kicker?: string }) {
   return (
     <div className="stack" style={{ gap: 18 }}>
       <div>
-        <h1>{title}</h1>
+        <div className="kicker" style={{ marginBottom: 6 }}>{kicker}</div>
+        <h1 style={{ fontSize: 34 }}>{title}</h1>
         {intro && <p className="muted" style={{ marginTop: 6, maxWidth: 620 }}>{intro}</p>}
       </div>
       {children}
@@ -45,11 +47,11 @@ function Page({ title, intro, children }: { title: string; intro?: ReactNode; ch
   );
 }
 
-function ProGate({ settings, children }: { settings: Settings; children: ReactNode }) {
+function ProGate({ settings, children, text }: { settings: Settings; children: ReactNode; text?: string }) {
   if (settings.pro) return <>{children}</>;
   return (
     <div className="card tinted row between">
-      <p className="small">This is a Shield Pro feature. Sanity Pro includes Shield Pro.</p>
+      <p className="small">{text ?? "This is a Shield Pro feature."} Sanity Pro includes Shield Pro.</p>
       <a className="btn btn-primary btn-sm" href="#plan">
         See plans
       </a>
@@ -61,8 +63,8 @@ function ProGate({ settings, children }: { settings: Settings; children: ReactNo
 
 function Welcome() {
   return (
-    <Page title="Welcome to Sanity Shield" intro="Shield stops what you type from reaching AI without your say-so.">
-      <div className="card stack">
+    <Page kicker="Welcome" title="Welcome to Sanity Shield" intro="Shield stops what you type from reaching AI without your say-so.">
+      <div className="card hdr stack" style={{ border: 0, padding: 22 }}>
         <p>
           <strong>On AI chat sites</strong> it warns before personal data, card numbers, passwords, API keys or your manuscript are pasted or sent.
         </p>
@@ -183,7 +185,7 @@ function Manuscripts({ s }: { s: Settings }) {
       <section className="card stack">
         <h2>Add a manuscript</h2>
         {atLimit ? (
-          <ProGate settings={s}>{null}</ProGate>
+          <ProGate settings={s} text="Shield Free protects 1 manuscript. Shield Pro protects as many as you like.">{null}</ProGate>
         ) : (
           <>
             <input type="text" placeholder="Title, e.g. Luminary" value={name} onChange={(e) => setName(e.target.value)} aria-label="Manuscript title" />
@@ -212,7 +214,7 @@ function Manuscripts({ s }: { s: Settings }) {
                 <div style={{ width: `${progress * 100}%` }} />
               </div>
             )}
-            {error && <p className="small" style={{ color: "hsl(var(--destructive))" }}>{error}</p>}
+            {error && <p className="small" style={{ color: "var(--red-ink)", fontWeight: 800 }}>{error}</p>}
             <p className="small muted">All processing happens on this device. The text is discarded as soon as the fingerprints are made.</p>
           </>
         )}
@@ -508,6 +510,18 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
         >
           <Switch label="Read policies that need the browser" checked={s.openPolicyTabs} disabled={!s.policyVerdicts || !s.autoScan} onChange={(v) => update({ openPolicyTabs: v })} />
         </Setting>
+        <Setting label="Show the bar after a policy check" help="A small bar slides in once Shield has read a site's policy, with the key answers and a Details button. It shows once per site, and again only if the policy changes.">
+          <Segmented
+            label="Show the bar after a policy check"
+            value={s.pageBar}
+            options={[
+              { value: "concerns", label: "When it trains or shares" },
+              { value: "always", label: "Every site" },
+              { value: "never", label: "Never" },
+            ]}
+            onChange={(v) => update({ pageBar: v })}
+          />
+        </Setting>
         <Setting label="Says vs does notice" help="Tell me once per site when a policy doesn't mention AI but the page loads an AI chat widget.">
           <Switch label="Says vs does notice" checked={s.saysVsDoesNotice} disabled={!s.policyVerdicts} onChange={(v) => update({ saysVsDoesNotice: v })} />
         </Setting>
@@ -554,6 +568,27 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
   );
 }
 
+function Appearance({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
+  return (
+    <Page title="Appearance" intro="Shield follows your computer's light or dark mode unless you choose one here. In dark mode, the header and the page bar turn white so they stand out.">
+      <section className="card">
+        <Setting label="Theme">
+          <Segmented
+            label="Theme"
+            value={s.theme}
+            options={[
+              { value: "auto", label: "Match system" },
+              { value: "light", label: "Light" },
+              { value: "dark", label: "Dark" },
+            ]}
+            onChange={(v) => update({ theme: v })}
+          />
+        </Setting>
+      </section>
+    </Page>
+  );
+}
+
 function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const stats = useStored<Stats>(KEYS.stats, { months: {} });
   const rows: [string, string, string][] = [
@@ -581,7 +616,7 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
           </thead>
           <tbody>
             {rows.map(([f, a, b]) => (
-              <tr key={f} style={{ borderTop: "1px solid hsl(var(--border) / .45)" }}>
+              <tr key={f} style={{ borderTop: "1px solid var(--line-soft)" }}>
                 <td style={{ padding: "8px 12px 8px 0" }}>{f}</td>
                 <td>{a}</td>
                 <td>{b}</td>
@@ -678,6 +713,7 @@ function Privacy() {
 
 export function Options() {
   const [s, update] = useSettings();
+  useTheme(s?.theme);
   const [section] = useHash();
   const alerts = useStored<PolicyAlert[]>(KEYS.alerts, []);
   const unseen = alerts.filter((a) => !a.seen).length;
@@ -691,30 +727,27 @@ export function Options() {
     blocking: <Blocking s={s} update={update} />,
     policies: <Policies s={s} update={update} />,
     alerts: <Alerts s={s} update={update} />,
+    appearance: <Appearance s={s} update={update} />,
     plan: <Plan s={s} update={update} />,
     privacy: <Privacy />,
   };
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "220px minmax(0, 760px)", gap: 40, padding: "36px 40px", maxWidth: 1100, margin: "0 auto" }}>
-      <nav aria-label="Settings sections" className="stack" style={{ gap: 4, alignSelf: "start", position: "sticky", top: 36 }}>
-        <a href="#welcome" className="row" style={{ gap: 8, color: "inherit", textDecoration: "none", marginBottom: 16 }}>
-          <Mark size={30} />
-          <span style={{ fontFamily: "var(--font-serif)", fontSize: 20 }}>Sanity Shield</span>
+    <div className="shell">
+      <nav aria-label="Settings sections" className="hdr side">
+        <a href="#welcome" className="row brand">
+          <Mark size={30} inv />
+          <span>Sanity Shield</span>
+          {s.pro && <span className="pill pro">Pro</span>}
         </a>
         {NAV.map((n) => (
-          <a
-            key={n.id}
-            href={`#${n.id}`}
-            className="btn btn-ghost"
-            style={{ justifyContent: "space-between", background: section === n.id ? "hsl(var(--accent))" : undefined, fontWeight: section === n.id ? 600 : 500 }}
-            aria-current={section === n.id ? "page" : undefined}
-          >
+          <a key={n.id} href={`#${n.id}`} className="nav-item" aria-current={section === n.id ? "page" : undefined}>
             {n.label}
-            {n.id === "alerts" && unseen > 0 ? <span className="pill amber">{unseen}</span> : n.pro && !s.pro ? <span className="pill pro">Pro</span> : null}
+            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.pro && !s.pro ? <span className="nav-pro">Pro</span> : null}
           </a>
         ))}
+        <p className="muted small side-foot">Nothing you type ever leaves this device.</p>
       </nav>
-      <main>{body[section] ?? body.protection}</main>
+      <main className="shell-main">{body[section] ?? body.protection}</main>
     </div>
   );
 }

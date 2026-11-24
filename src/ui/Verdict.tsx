@@ -1,106 +1,105 @@
-import { clauseLink, LEVEL_TEXT, levelsOf, type Level } from "../policy/analyze";
-import type { PolicyCategory, PolicyFlag, SiteVerdict } from "../shared/types";
+import { useState } from "react";
+import { clauseLink } from "../policy/analyze";
+import { chips, FLAG_LABEL, FLAG_TONE, headline, policyKindLabel, quoteParts, sortedFlags } from "../policy/summary";
+import type { PolicyFlag, SiteVerdict } from "../shared/types";
 import { formatDate } from "./components";
 
-const LEVEL_TONE: Record<Level, string> = {
-  trains_ai: "rust",
-  shares_ai: "rust",
-  ai_features: "amber",
-  mentions_ai: "",
-  none: "olive",
-  unknown: "",
-};
-
-const FLAG_TITLE: Record<PolicyCategory, string> = {
-  trains_ai: "Says it may train AI on your content",
-  shares_ai: "Says it may share with AI companies",
-  ai_features: "Uses AI features",
-  opt_out: "Offers an AI opt-out",
-  mentions_ai: "Mentions AI",
-};
-
-const PROBLEM_TEXT: Record<NonNullable<SiteVerdict["problem"]>, string> = {
-  no_policy_found: "Shield couldn't find a privacy policy or terms link on this site.",
-  not_english: "This site's policy isn't in English. Shield v1 only checks English policies, so it's not checked.",
-  js_only: "This site's policy only appears after the page runs its scripts, so Shield couldn't read it in the background.",
-  fetch_failed: "Shield couldn't open this site's policy pages in the background.",
-};
-
-export function LevelPills({ verdict }: { verdict?: SiteVerdict }) {
+export function Chips({ verdict }: { verdict?: SiteVerdict }) {
+  const list = chips(verdict);
+  if (!list.length) return null;
   return (
     <div className="row wrap" style={{ gap: 6 }}>
-      {levelsOf(verdict).map((l) => (
-        <span key={l} className={`pill ${LEVEL_TONE[l]}`}>
-          {LEVEL_TEXT[l]}
+      {list.map((c) => (
+        <span key={c.label} className={`chip ${c.tone}`}>
+          {c.label}
         </span>
       ))}
     </div>
   );
 }
 
-function Flag({ f }: { f: PolicyFlag }) {
+/** Kicker, one-sentence verdict and chips. Sits in the dark header in the popup. */
+export function VerdictHeadline({ verdict, site, scanning }: { verdict?: SiteVerdict; site: string; scanning?: boolean }) {
+  const source = verdict ? (verdict.reviewed ? "Reviewed by Sanity" : "Auto-checked") : "Policy check";
   return (
-    <li style={{ display: "block" }}>
-      <div className="row between">
-        <strong style={{ fontSize: 13 }}>{FLAG_TITLE[f.category]}</strong>
-        {f.isNew && <span className="pill amber">New</span>}
+    <div className="stack" style={{ gap: 10 }}>
+      <div className="kicker">
+        {site} · {scanning ? "Checking…" : source}
       </div>
-      <blockquote className="clause">“{f.quote}”</blockquote>
-      <div className="row wrap small" style={{ marginTop: 6, gap: 14 }}>
-        <a href={clauseLink(f.url, f.quote)} target="_blank" rel="noreferrer">
-          Show in policy
+      <h1 style={{ fontSize: 25, lineHeight: 1.12 }}>{scanning ? `Reading ${site}'s policy…` : headline(verdict, site)}</h1>
+      {!scanning && <Chips verdict={verdict} />}
+    </div>
+  );
+}
+
+export function QuoteCard({ flag, verdict }: { flag: PolicyFlag; verdict: SiteVerdict }) {
+  const [full, setFull] = useState(false);
+  const parts = quoteParts(flag, full);
+  return (
+    <div className="quote-card">
+      <div className="row between">
+        <span className={`what ${FLAG_TONE[flag.category]}`}>{FLAG_LABEL[flag.category]}</span>
+        <span className="row" style={{ gap: 6 }}>
+          {flag.isNew && <span className="chip cream" style={{ fontSize: 11, padding: "1px 8px" }}>New</span>}
+          <span className="tag">{policyKindLabel(verdict, flag.url)}</span>
+        </span>
+      </div>
+      <p className="quote">
+        “{parts.before}
+        {parts.mark && <mark>{parts.mark}</mark>}
+        {parts.after}”
+      </p>
+      <div className="row wrap" style={{ gap: 14 }}>
+        <a href={clauseLink(flag.url, flag.quote)} target="_blank" rel="noreferrer">
+          Show in policy →
         </a>
-        {f.link && (
-          <a href={f.link} target="_blank" rel="noreferrer">
+        {(parts.trimmed || full) && (
+          <button className="btn btn-link small" onClick={() => setFull(!full)}>
+            {full ? "Show less" : "Full clause"}
+          </button>
+        )}
+        {flag.link && flag.category === "opt_out" && (
+          <a href={flag.link} target="_blank" rel="noreferrer">
             Opt-out setting
           </a>
         )}
       </div>
-    </li>
+    </div>
   );
 }
 
-export function VerdictDetails({ verdict, onRescan }: { verdict?: SiteVerdict; onRescan?: () => void }) {
+const PROBLEM_TEXT: Record<NonNullable<SiteVerdict["problem"]>, string> = {
+  no_policy_found: "Shield couldn't find a privacy policy or terms link on this page.",
+  not_english: "Shield v1 only reads English policies.",
+  js_only: "This policy only appears after the page runs its scripts. Open it and Shield reads it as you see it.",
+  fetch_failed: "Shield couldn't open this site's policy pages in the background. Open one and Shield reads it as you see it.",
+};
+
+/** The proof: every flag with its exact clause. Shows two, then "See N more clauses". */
+export function PolicyProof({ verdict, onRescan, initial = 2 }: { verdict?: SiteVerdict; onRescan?: () => void; initial?: number }) {
+  const [all, setAll] = useState(false);
   if (!verdict) return <p className="empty">Shield hasn't checked this site's policy yet.</p>;
-  // Order flags most serious first; a flag is only ever shown with its clause.
-  const order: PolicyCategory[] = ["trains_ai", "shares_ai", "ai_features", "opt_out", "mentions_ai"];
-  const flags = verdict.flags.filter((f) => f.quote?.trim()).sort((a, b) => order.indexOf(a.category) - order.indexOf(b.category));
+  const flags = sortedFlags(verdict);
+  const shown = all ? flags : flags.slice(0, initial);
   return (
     <div className="stack" style={{ gap: 10 }}>
-      <div className="row between wrap small">
-        <span className={`pill ${verdict.reviewed ? "dark" : ""}`}>{verdict.reviewed ? "Reviewed by Sanity" : "Auto-checked, not reviewed"}</span>
-        <span className="muted">
-          {verdict.reviewed && verdict.changedAt ? `Policy changed ${formatDate(verdict.changedAt)} · ` : ""}
-          Checked {formatDate(verdict.checkedAt)}
-        </span>
-      </div>
-      {verdict.problem && <p className="small">{PROBLEM_TEXT[verdict.problem]}</p>}
-      {(verdict.problem === "js_only" || verdict.problem === "fetch_failed") && verdict.policies.length > 0 && (
-        <a className="btn btn-outline btn-sm" style={{ justifySelf: "start" }} href={verdict.policies[0].url} target="_blank" rel="noreferrer">
-          Open the policy so Shield can read it
-        </a>
-      )}
+      {verdict.problem && <p className="small muted">{PROBLEM_TEXT[verdict.problem]}</p>}
       {!verdict.problem && !flags.length && (
-        <p className="small">
-          No mention of AI found in {verdict.policies.length === 1 ? "this policy" : "these policies"}. That isn't a guarantee: a policy is
-          what a company says, and silence doesn't mean it won't use AI.
+        <p className="small muted">
+          {verdict.policies.length === 1 ? "This policy" : "These policies"} don't mention AI. That isn't a guarantee: a policy is what a company says,
+          and silence doesn't mean it won't use AI.
         </p>
       )}
-      {flags.length > 0 && (
-        <ul className="list">
-          {flags.map((f, i) => (
-            <Flag key={i} f={f} />
-          ))}
-        </ul>
+      {shown.map((f, i) => (
+        <QuoteCard key={f.quote + i} flag={f} verdict={verdict} />
+      ))}
+      {flags.length > shown.length && (
+        <button className="btn btn-link" style={{ justifySelf: "start" }} onClick={() => setAll(true)}>
+          See {flags.length - shown.length} more clause{flags.length - shown.length > 1 ? "s" : ""}
+        </button>
       )}
-      {verdict.optOutUrl && !flags.some((f) => f.link === verdict.optOutUrl) && (
-        <a className="small" href={verdict.optOutUrl} target="_blank" rel="noreferrer">
-          Open this site's AI opt-out setting
-        </a>
-      )}
-      {verdict.policies.length > 0 && (
-        <div className="small muted">
-          Read:{" "}
+      <div className="row between wrap small muted">
+        <span>
           {verdict.policies.map((p, i) => (
             <span key={p.url}>
               {i > 0 && " · "}
@@ -109,16 +108,26 @@ export function VerdictDetails({ verdict, onRescan }: { verdict?: SiteVerdict; o
               </a>
             </span>
           ))}
-        </div>
-      )}
-      <div className="row between">
-        <span className="notice-legal">Shield reports what a policy says. It isn't legal advice, and Shield never calls a site “safe”.</span>
-        {!verdict.reviewed && onRescan && (
-          <button className="btn btn-link small" onClick={onRescan}>
-            Check again
-          </button>
-        )}
+        </span>
+        <span>
+          {verdict.reviewed && verdict.changedAt ? `Changed ${formatDate(verdict.changedAt)} · ` : ""}Checked {formatDate(verdict.checkedAt)}
+          {!verdict.reviewed && onRescan && (
+            <>
+              {" · "}
+              <button className="btn btn-link small" onClick={onRescan}>
+                Check again
+              </button>
+            </>
+          )}
+        </span>
       </div>
     </div>
   );
 }
+
+/** Older name kept for the settings page's alerts list. */
+export function VerdictDetails({ verdict, onRescan }: { verdict?: SiteVerdict; onRescan?: () => void }) {
+  return <PolicyProof verdict={verdict} onRescan={onRescan} initial={10} />;
+}
+
+export { formatDate };

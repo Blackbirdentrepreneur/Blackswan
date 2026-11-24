@@ -4,7 +4,8 @@
 //   3. auto-scan fetches of a site's own policy pages.
 // It never receives typed text: content scripts only send counts, site names and policy links.
 import { aiMatchPatterns } from "../content/ai-sites";
-import { LEVEL_TEXT, levelsOf, policySilentOnAi } from "../policy/analyze";
+import { levelsOf, policySilentOnAi } from "../policy/analyze";
+import { answers, hasConcern, siteName } from "../policy/summary";
 import type { Message, TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
 import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, set, type PolicyAlert } from "../shared/storage";
@@ -49,21 +50,44 @@ async function updateBadge(tabId: number, st: TabState): Promise<void> {
   await chrome.action.setTitle({ tabId, title }).catch(() => {});
 }
 
-async function evaluateTab(tabId: number, st: TabState, settings: Settings): Promise<TabState> {
+async function evaluateTab(tabId: number, st: TabState, settings: Settings, allowBar = true): Promise<TabState> {
   const chats = st.report?.services.filter((s) => s.category === "ai_chat") ?? [];
+  let barShown = false;
   if (settings.policyVerdicts && chats.length && policySilentOnAi(st.verdict)) {
     st.mismatch = { services: chats.map((s) => s.name) };
     const site = st.report!.site;
     const shown = (await get<Record<string, boolean>>(KEYS.noticesShown)) ?? {};
-    if (settings.saysVsDoesNotice && !shown[site]) {
+    if (allowBar && settings.saysVsDoesNotice && !shown[site]) {
       shown[site] = true;
+      barShown = true;
       await set(KEYS.noticesShown, shown);
       chrome.tabs.sendMessage(tabId, { type: "saysVsDoes", services: st.mismatch.services, blocked: chats.every((c) => c.blocked) }).catch(() => {});
     }
   } else delete st.mismatch;
   await saveTabState(tabId, st);
   await updateBadge(tabId, st);
+  if (allowBar && !barShown && !st.scanning) await maybeShowBar(tabId, st, settings);
   return st;
+}
+
+/**
+ * The page bar: once Shield has a verdict for the site, slide in the key answers.
+ * By default only when the policy says it trains on or shares your data. Once per site,
+ * and again only when the flagged clauses change.
+ */
+async function maybeShowBar(tabId: number, st: TabState, settings: Settings): Promise<void> {
+  const v = st.verdict;
+  const site = st.report?.site ?? v?.site;
+  if (!v || !site || v.problem || !settings.policyVerdicts || settings.pageBar === "never") return;
+  if (settings.pageBar === "concerns" && !hasConcern(v)) return;
+  const muted = (await get<Record<string, boolean>>(KEYS.barMuted)) ?? {};
+  if (muted[site]) return;
+  const key = v.flags.map((f) => f.category + ":" + f.quote.length).join("|") || "none";
+  const shown = (await get<Record<string, string>>(KEYS.barShown)) ?? {};
+  if (shown[site] === key) return;
+  shown[site] = key;
+  await set(KEYS.barShown, shown);
+  chrome.tabs.sendMessage(tabId, { type: "policyBar", site, name: siteName(v, site), chips: answers(v) }).catch(() => {});
 }
 
 // ------------------------------------------------------------ Pro: visited list + policy change alerts
@@ -203,10 +227,6 @@ async function readInTab(site: string, originTabId: number, verdict: SiteVerdict
   st.scanning = false;
   st.verdict = await verdictFor(site);
   await evaluateTab(originTabId, st, settings);
-  if (ok && st.verdict && !st.verdict.problem) {
-    const levels = levelsOf(st.verdict).map((l) => LEVEL_TEXT[l]);
-    chrome.tabs.sendMessage(originTabId, { type: "policyRead", site, levels }).catch(() => {});
-  }
 }
 
 // ------------------------------------------------------------ messages
@@ -260,7 +280,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       if (st.report && !st.scanning) {
         const settings = await getSettings();
         if (settings.policyVerdicts) st.verdict = await verdictFor(st.report.site);
-        return evaluateTab(msg.tabId, st, settings);
+        return evaluateTab(msg.tabId, st, settings, false);
       }
       return st;
     }
@@ -293,6 +313,25 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       await forgetAttempt(msg.site);
       const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
       if (tabs[0]?.id !== undefined) chrome.tabs.sendMessage(tabs[0].id, { type: "rescanPolicyLinks" }).catch(() => {});
+      return true;
+    }
+
+    case "openDetails": {
+      // The page bar's Details button: open the toolbar popup if Chrome allows it, else the same view in a small window.
+      if (tabId === undefined) return false;
+      try {
+        await chrome.action.openPopup({ windowId: sender.tab?.windowId });
+        return true;
+      } catch {
+        await chrome.windows.create({ url: chrome.runtime.getURL(`popup.html?tabId=${tabId}`), type: "popup", width: 416, height: 640, focused: true });
+        return true;
+      }
+    }
+
+    case "muteBar": {
+      const muted = (await get<Record<string, boolean>>(KEYS.barMuted)) ?? {};
+      muted[msg.site] = true;
+      await set(KEYS.barMuted, muted);
       return true;
     }
 

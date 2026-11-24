@@ -7,7 +7,7 @@ import { activeCustomWords, effectiveRule, groupEnabled, modeFor, siteOf } from 
 import { KEYS, getHashSalt, getSettings } from "../shared/storage";
 import type { Finding, Mode, Settings } from "../shared/types";
 import { EDITABLE, GENERIC_SEND, siteForHost, type AiSite } from "./ai-sites";
-import { showBadge, showDialog, type DialogItem } from "./ui/overlay";
+import { setTheme, showBadge, showDialog, type DialogItem } from "./ui/overlay";
 
 type Kind = "paste" | "send";
 
@@ -34,6 +34,7 @@ function active(): boolean {
 
 async function loadState(): Promise<void> {
   settings = await getSettings();
+  setTheme(settings.theme);
   salt = await getHashSalt();
   manuscripts = groupEnabled(settings, "manuscripts", site) ? await loadManuscriptsForMatching(settings.pro) : [];
 }

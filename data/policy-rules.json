@@ -17,7 +17,12 @@
           "\\bobject to\\b",
           "\\bwithdraw (?:your )?consent\\b",
           "\\bchoose not to\\b",
-          "\\bopt[- ]?in\\b"
+          "\\bopt[- ]?in\\b",
+          "\\bmanage (?:the use of )?(?:your|how)\\b",
+          "\\bcontrol (?:whether|how|the use)\\b",
+          "\\bchoose whether\\b",
+          "\\b(?:privacy|AI) (?:controls?|settings?)\\b.{0,40}\\btrain",
+          "\\btrain.{0,60}\\b(?:privacy|AI) (?:controls?|settings?)\\b"
         ],
         [
           "{AI}",

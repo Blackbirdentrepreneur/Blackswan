@@ -20,6 +20,8 @@ export const DEFAULT_SETTINGS: Settings = {
   saysVsDoesNotice: true,
   changeAlerts: true,
   pro: false,
+  theme: "auto",
+  pageBar: "concerns",
 };
 
 /** Merge stored settings over defaults so new settings get sane values after an update. */

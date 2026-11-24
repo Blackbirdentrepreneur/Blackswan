@@ -351,7 +351,7 @@ await check("policy drawn at runtime (background fetch fails): Shield reads it i
   await popupE.setViewportSize({ width: 400, height: 640 });
   await popupE.goto(`chrome-extension://${extId}/popup.html?tabId=${tabId}`);
   await popupE.waitForTimeout(500);
-  assert(await popupE.getByText("Says it may train AI on your content").first().isVisible(), "popup shows the verdict");
+  assert(await popupE.getByText("Trains AI on your content").first().isVisible(), "popup shows the verdict");
   await popupE.close();
   await shopEPage.close();
 });
@@ -369,7 +369,16 @@ await check("layer 2: allowing a widget on one site lets it load there", async (
   assert(!(await shopB.evaluate(() => !!window.__intercom)), "still blocked on shop-b");
 });
 
-// Popup + options screenshots
+await check("page bar: slides in on a site whose policy trains AI, once", async () => {
+  const p = await context.newPage();
+  await p.goto("https://shop-a.test/");
+  await p.waitForTimeout(3000);
+  // shop-a was visited earlier (bar already shown there), so it must not show again
+  assert(!(await p.evaluate(() => !!document.querySelector("sanity-shield-ui"))), "bar should show once per site");
+  await p.close();
+});
+
+// Popup + options screenshots, light then dark
 const popup = await context.newPage();
 await popup.setViewportSize({ width: 400, height: 640 });
 for (const [name, url] of [["shop-a", "https://shop-a.test/"], ["shop-b", "https://shop-b.test/"], ["chatgpt", "https://chatgpt.com/c/1"]]) {
@@ -379,11 +388,39 @@ for (const [name, url] of [["shop-a", "https://shop-a.test/"], ["shop-b", "https
   await popup.screenshot({ path: join(shots, `popup-${name}.png`), fullPage: true });
 }
 const opts = await context.newPage();
-for (const s of ["protection", "policies", "plan"]) {
-  await opts.goto(`chrome-extension://${extId}/options.html#${s}`);
-  await opts.waitForTimeout(400);
-  await opts.screenshot({ path: join(shots, `options-${s}.png`), fullPage: true });
+for (const theme of ["light", "dark"]) {
+  await setSettings({ theme });
+  await popup.waitForTimeout(300);
+  for (const [name, url] of [["shop-a", "https://shop-a.test/"], ["chatgpt", "https://chatgpt.com/c/1"]]) {
+    const tabId = await sw.evaluate(async (u) => (await chrome.tabs.query({ url: u }))[0]?.id, url);
+    await popup.goto(`chrome-extension://${extId}/popup.html?tabId=${tabId}`);
+    await popup.waitForTimeout(500);
+    await popup.screenshot({ path: join(shots, `popup-${name}-${theme}.png`), fullPage: true });
+  }
+  for (const s of ["welcome", "protection", "policies", "manuscripts"]) {
+    await opts.goto(`chrome-extension://${extId}/options.html#${s}`);
+    await opts.waitForTimeout(400);
+    await opts.screenshot({ path: join(shots, `options-${s}-${theme}.png`), fullPage: true });
+  }
+  // the page bar and the Warn dialog in this theme
+  const bar = await context.newPage();
+  await bar.goto("https://shop-a.test/?" + theme);
+  await bar.waitForTimeout(300);
+  await sw.evaluate(async (u) => {
+    const [t] = await chrome.tabs.query({ url: u });
+    await chrome.tabs.sendMessage(t.id, { type: "policyBar", site: "shop-a.test", name: "Shop-a", chips: [{ label: "Trains AI: yes", tone: "red" }, { label: "Shares: not mentioned", tone: "grey" }, { label: "Opt-out: yes", tone: "green" }] });
+  }, "https://shop-a.test/?" + theme);
+  await bar.waitForTimeout(400);
+  await bar.screenshot({ path: join(shots, `page-bar-${theme}.png`) });
+  await bar.close();
+  await chat.bringToFront();
+  await chat.locator("#prompt-textarea").fill("my card is 4111 1111 1111 1111 thanks");
+  await chat.keyboard.press("Enter");
+  await chat.waitForTimeout(400);
+  await chat.screenshot({ path: join(shots, `warn-dialog-${theme}.png`) });
+  await chat.keyboard.press("Escape");
 }
+await setSettings({ theme: "auto" });
 
 await check("no console errors on extension pages", async () => {
   const errs = [];

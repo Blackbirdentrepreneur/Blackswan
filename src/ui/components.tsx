@@ -2,13 +2,27 @@ import { useEffect, useState, type ReactNode } from "react";
 import { KEYS, getSettings, updateSettings } from "../shared/storage";
 import type { Mode, Settings } from "../shared/types";
 
-export function Mark({ size = 26 }: { size?: number }) {
+/** The shield with its halo. `inv` colors it for the dark header (white in dark mode). */
+export function Mark({ size = 26, inv = false }: { size?: number; inv?: boolean }) {
   return (
-    <svg className="mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <ellipse cx="16" cy="5.2" rx="9" ry="2.6" fill="none" stroke="hsl(45 95% 55%)" strokeWidth="2.4" />
-      <path d="M16 9.5 6.5 13v6.2c0 5.4 4 9.1 9.5 10.8 5.5-1.7 9.5-5.4 9.5-10.8V13z" fill="currentColor" />
+    <svg className="shield-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
+      <ellipse cx="16" cy="5.5" rx="9" ry="2.8" fill="none" stroke={inv ? "var(--inv-halo)" : "var(--yellow-edge)"} strokeWidth="2.6" />
+      <path d="M16 10 6.5 13.5v6c0 5.4 4 9 9.5 10.5 5.5-1.5 9.5-5.1 9.5-10.5v-6z" fill={inv ? "var(--inv-shield)" : "var(--ink)"} />
     </svg>
   );
+}
+
+/** Apply the theme setting (auto follows the system) to <html data-theme>. */
+export function useTheme(setting: "auto" | "light" | "dark" | undefined): void {
+  useEffect(() => {
+    const mq = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => {
+      document.documentElement.dataset.theme = setting === "light" || setting === "dark" ? setting : mq.matches ? "dark" : "light";
+    };
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, [setting]);
 }
 
 export function Switch(props: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {

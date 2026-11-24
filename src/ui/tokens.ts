@@ -1,30 +1,49 @@
-// sanityquery.com design tokens (from the Sanity site's src/index.css and tailwind.config.ts).
-// Warm paper background, rust primary, serif headings (Fraunces), sans body (Source Sans 3),
-// 0.75rem radius. The extension never loads web fonts, so it falls back to local fonts
-// unless the font files are bundled in src/assets/fonts (see README).
+// sanityquery.com design tokens (the live landing page, src/components/landing-o5/o5.css and its dark theme).
+// White ground, Nunito Black, ink brown, halo yellow with a chunky bottom edge, cream highlights.
+// The "inv" tokens are the dark header and page bar; in dark mode they flip to white for contrast.
+// The extension never loads web fonts, so Nunito is used if installed, else the system's rounded face.
 
-export const TOKENS_CSS = `
-  --background: 35 32% 94%;
-  --foreground: 22 24% 11%;
-  --card: 40 35% 99%;
-  --card-foreground: 22 24% 11%;
-  --primary: 12 62% 36%;
-  --primary-foreground: 40 50% 98%;
-  --secondary: 32 28% 90%;
-  --secondary-foreground: 22 22% 18%;
-  --muted: 30 16% 86%;
-  --muted-foreground: 22 12% 34%;
-  --accent: 28 42% 88%;
-  --accent-foreground: 22 28% 16%;
-  --destructive: 0 72% 48%;
-  --destructive-foreground: 0 0% 100%;
-  --border: 26 22% 72%;
-  --input: 26 20% 70%;
-  --ring: 12 62% 36%;
-  --olive: 88 22% 34%;
-  --amber: 32 90% 46%;
-  --halo: 45 95% 58%;
-  --radius: 0.75rem;
-  --font-serif: Fraunces, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
-  --font-sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+export type Theme = "light" | "dark";
+export type ThemeSetting = "auto" | Theme;
+
+export const LIGHT = `
+  --bg: #ffffff; --card: #ffffff; --ink: #231a15; --ink-2: #3a2e26; --muted: #6b5e55;
+  --line: #e4e4e7; --line-soft: #f0f0f2; --fill: #f4f4f5;
+  --yellow: #f6c945; --yellow-edge: #d9a914; --halo: #f4c430;
+  --cream: #fff7d6; --cream-ink: #7a5b00; --cream-line: #efd57a; --gold: #8a6a00; --gold-hover: #6b5200;
+  --green-bg: #e3f4e8; --green-ink: #1b5e30; --green-line: #2e9e4f;
+  --red-bg: #fde8e7; --red-ink: #a3261f; --red-line: #f3b6b2;
+  --focus: #7b3fe4; --shadow: 0 16px 40px rgba(35, 26, 21, 0.16);
+  --inv-bg: #231a15; --inv-ink: #ffffff; --inv-muted: #e4d9cf; --inv-accent: #f6c945; --inv-kicker: #f4c430;
+  --inv-fill: #3a2e26; --inv-shield: #ffffff; --inv-halo: #f4c430; --inv-shadow: 0 16px 40px rgba(35, 26, 21, 0.28);
 `;
+
+export const DARK = `
+  --bg: #17120f; --card: #211a16; --ink: #ece6e2; --ink-2: #ded5ce; --muted: #b7aca4;
+  --line: #3a302a; --line-soft: #3a302a; --fill: #2b231e;
+  --yellow: #f6c945; --yellow-edge: #d9a914; --halo: #f4c430;
+  --cream: #373115; --cream-ink: #f0c442; --cream-line: #60542a; --gold: #f0c742; --gold-hover: #ffe08a;
+  --green-bg: #1d2f22; --green-ink: #61d184; --green-line: #345653;
+  --red-bg: #371715; --red-ink: #de5b54; --red-line: #5e2f2c;
+  --focus: #b48cff; --shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --inv-bg: #ffffff; --inv-ink: #231a15; --inv-muted: #6b5e55; --inv-accent: #8a6a00; --inv-kicker: #8a6a00;
+  --inv-fill: #f4f4f5; --inv-shield: #231a15; --inv-halo: #d9a914; --inv-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+`;
+
+/** Chips inside the header/bar always use the light chip colors: they sit on dark ink or on white. */
+export const CHIPS_ON_INV = `
+  --chip-red-bg: #fde8e7; --chip-red-ink: #a3261f; --chip-red-line: #f3b6b2;
+  --chip-cream-bg: #fff7d6; --chip-cream-ink: #7a5b00; --chip-cream-line: #efd57a;
+  --chip-green-bg: #e3f4e8; --chip-green-ink: #1b5e30; --chip-green-line: #2e9e4f;
+`;
+
+export const FONT_STACK = `Nunito, ui-rounded, "SF Pro Rounded", "Segoe UI", system-ui, sans-serif`;
+
+export function resolveTheme(setting: ThemeSetting | undefined): Theme {
+  if (setting === "light" || setting === "dark") return setting;
+  return typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
+/** Inline SVG of the shield with its halo, colored by the inv tokens (header and page bar). */
+export const SHIELD_SVG = (size = 26) =>
+  `<svg class="shield" width="${size}" height="${size}" viewBox="0 0 32 32" aria-hidden="true"><ellipse class="halo" cx="16" cy="5.5" rx="9" ry="2.8" fill="none" stroke-width="2.6"></ellipse><path class="body" d="M16 10 6.5 13.5v6c0 5.4 4 9 9.5 10.5 5.5-1.5 9.5-5.1 9.5-10.5v-6z"></path></svg>`;
