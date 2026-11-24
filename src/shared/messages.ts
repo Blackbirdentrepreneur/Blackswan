@@ -1,6 +1,6 @@
 // Messages between content scripts, extension pages and the background worker.
 // Content scripts never send typed text in any message: only counts, site names and policy links.
-import type { DetectorGroup, PageReport, SiteVerdict } from "./types";
+import type { DetectorGroup, PageReport, PolicyFlag, SiteVerdict } from "./types";
 
 export type Message =
   | { type: "caught"; groups: DetectorGroup[] } // a catch happened: count it in local stats
@@ -9,6 +9,8 @@ export type Message =
   | { type: "getVerdict"; site: string }
   | { type: "getTabState"; tabId: number }
   | { type: "rescan"; site: string }
+  // page-watch on a policy page: clauses flagged from the policy as drawn in the browser (public text, never typed text)
+  | { type: "renderedPolicy"; site: string; url: string; title?: string; flags: PolicyFlag[]; textLength: number; english: boolean }
   | { type: "listsRefresh" }
   | { type: "settingsChanged" };
 

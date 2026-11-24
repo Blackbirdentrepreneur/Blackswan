@@ -10,7 +10,7 @@ import { lookupSite, siteOf } from "../shared/settings";
 import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, set, type PolicyAlert } from "../shared/storage";
 import type { PageReport, Settings, SiteVerdict, VerdictList } from "../shared/types";
 import { LIST_REFRESH_MINUTES } from "../shared/config";
-import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh } from "./autoscan";
+import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh, mergeRendered } from "./autoscan";
 import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
 
@@ -234,8 +234,30 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
     }
 
     case "getTabState": {
+      // Re-read the verdict: it may have been filled in since (e.g. from a rendered policy page).
       const st = await tabState(msg.tabId);
+      if (st.report && !st.scanning) {
+        const settings = await getSettings();
+        if (settings.policyVerdicts) st.verdict = await verdictFor(st.report.site);
+        return evaluateTab(msg.tabId, st, settings);
+      }
       return st;
+    }
+
+    case "renderedPolicy": {
+      if (tabId === undefined || sender.frameId !== 0) return false;
+      const settings = await getSettings();
+      if (!settings.policyVerdicts || !settings.autoScan) return false;
+      const site = siteOf(sender.tab?.url ?? msg.site);
+      const list = await getVerdictList();
+      if (list && lookupSite(list.sites, site)) return true; // reviewed list wins
+      // Only accept clauses from the page the tab is actually on.
+      if ((sender.tab?.url ?? "").split("#")[0] !== msg.url) return false;
+      await mergeRendered(site, msg);
+      const st = await tabState(tabId);
+      st.verdict = await verdictFor(site);
+      await evaluateTab(tabId, st, settings);
+      return true;
     }
 
     case "getVerdict":

@@ -60,6 +60,12 @@ def policy_text(html: str, base_url: str):
     soup = BeautifulSoup(html, "html.parser")
     lang = (soup.html.get("lang") if soup.html else None) or ""
     title = soup.title.get_text(strip=True) if soup.title else ""
+    # Keep content carried in declarative shadow DOM (web components), as the extension does.
+    shadow = [t for t in soup.find_all("template") if t.has_attr("shadowrootmode") or t.has_attr("shadowroot")]
+    if shadow:
+        for t in shadow:
+            t.unwrap()
+        soup = BeautifulSoup(str(soup), "html.parser")  # re-parse: get_text() skips unwrapped nodes otherwise
     clean_page._strip_chrome(soup)
     main = soup.find("main") or soup.find("article") or soup.find(attrs={"role": "main"}) or soup.find("body") or soup
     links = []

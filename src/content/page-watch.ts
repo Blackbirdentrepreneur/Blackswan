@@ -5,6 +5,8 @@
 import { lookupSite, ownerDomain, siteOf } from "../shared/settings";
 import { KEYS, getBlocklist, getSettings } from "../shared/storage";
 import type { Blocklist, PageReport, Settings } from "../shared/types";
+import { analyzePolicy, htmlToText, looksEnglish } from "../policy/analyze";
+import { isPolicyPage, looksLikePolicyLink } from "../policy/links";
 import { showNotice } from "./ui/overlay";
 
 const site = siteOf(location.hostname);
@@ -62,18 +64,30 @@ function scheduleReport(): void {
   }, 400);
 }
 
-// Policy links: words in the link text or URL, in English (v1 checks English policies only).
-const POLICY_TEXT = /\b(privacy|terms|conditions|legal|data (?:policy|protection)|cookie policy|user agreement)\b/i;
-const POLICY_HREF = /(privacy|terms|tos\b|legal|conditions|data-policy|user-agreement)/i;
-
 function sameOwner(url: URL): boolean {
   return ownerDomain(url.hostname) === ownerDomain(site);
 }
 
+/** Every open shadow root on the page, nested ones included (many sites draw footers in web components). */
+function openShadowRoots(root: ParentNode = document, out: ShadowRoot[] = []): ShadowRoot[] {
+  for (const el of root.querySelectorAll("*")) {
+    const sr = (el as Element).shadowRoot;
+    if (sr) {
+      out.push(sr);
+      openShadowRoots(sr, out);
+    }
+  }
+  return out;
+}
+
+function allAnchors(): HTMLAnchorElement[] {
+  const roots: ParentNode[] = [document, ...openShadowRoots()];
+  return roots.flatMap((r) => [...r.querySelectorAll<HTMLAnchorElement>("a[href]")]);
+}
+
 function findPolicyLinks(): string[] {
   const out = new Map<string, number>();
-  const anchors = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")];
-  anchors.forEach((a, i) => {
+  allAnchors().forEach((a, i) => {
     let url: URL;
     try {
       url = new URL(a.href, location.href);
@@ -81,19 +95,39 @@ function findPolicyLinks(): string[] {
       return;
     }
     if (!/^https?:$/.test(url.protocol) || !sameOwner(url)) return;
-    const text = (a.textContent ?? "").trim().slice(0, 80);
-    if (!POLICY_TEXT.test(text) && !POLICY_HREF.test(url.pathname)) return;
-    if (/cookie/i.test(text) && !/privacy/i.test(text)) return; // cookie banners' "settings" links
+    const text = a.textContent || a.getAttribute("aria-label") || "";
+    if (!looksLikePolicyLink(text, url)) return;
     url.hash = "";
-    // Prefer links in footers (where policies live) and near the end of the page.
+    // Prefer links in footers (where policies live), and privacy over terms.
     const inFooter = a.closest("footer, [role=contentinfo], [class*=footer i], [id*=footer i]") ? 1000 : 0;
-    const score = inFooter + i + (/privacy/i.test(text + url.pathname) ? 500 : 0) + (/terms/i.test(text + url.pathname) ? 400 : 0);
+    const t = text + url.pathname;
+    const score = inFooter + i + (/privacy/i.test(t) ? 500 : 0) + (/terms|agreement/i.test(t) ? 400 : 0);
     out.set(url.href, Math.max(out.get(url.href) ?? 0, score));
   });
   return [...out.entries()]
     .sort((a, b) => b[1] - a[1])
     .slice(0, 4)
     .map(([u]) => u);
+}
+
+/**
+ * When the page you're on is itself a privacy policy or terms page, read it as drawn in the browser.
+ * This catches policies that only appear after JavaScript runs, which the background fetch can't see.
+ * Only the public policy's flagged clauses are sent to the background worker, never anything typed.
+ */
+function readRenderedPolicy(): void {
+  if (!settings?.policyVerdicts || !settings.autoScan) return;
+  if (!isPolicyPage(new URL(location.href), document.title)) return;
+  const roots = openShadowRoots();
+  const el = document.documentElement as HTMLElement & { getHTML?: (o: object) => string };
+  const html = el.getHTML ? el.getHTML({ serializableShadowRoots: true, shadowRoots: roots }) : el.outerHTML;
+  const url = location.href.split("#")[0];
+  const page = htmlToText(html, url);
+  const english = looksEnglish(page.text, document.documentElement.lang?.toLowerCase());
+  const flags = english ? analyzePolicy(page, url) : [];
+  chrome.runtime
+    .sendMessage({ type: "renderedPolicy", site, url, title: page.title, flags, textLength: page.text.length, english })
+    .catch(() => {});
 }
 
 function sendPolicyLinks(): void {
@@ -125,8 +159,12 @@ async function start(): Promise<void> {
       }
     }
   }).observe(document.documentElement, { childList: true, subtree: true });
-  if (document.readyState === "complete") setTimeout(sendPolicyLinks, 1500);
-  else addEventListener("load", () => setTimeout(sendPolicyLinks, 1500), { once: true });
+  const afterLoad = () => {
+    setTimeout(sendPolicyLinks, 1500);
+    setTimeout(readRenderedPolicy, 2500);
+  };
+  if (document.readyState === "complete") afterLoad();
+  else addEventListener("load", afterLoad, { once: true });
   // Late-loading widgets often arrive a few seconds after load.
   setTimeout(scheduleReport, 4000);
 }

@@ -22,8 +22,8 @@ const FLAG_TITLE: Record<PolicyCategory, string> = {
 const PROBLEM_TEXT: Record<NonNullable<SiteVerdict["problem"]>, string> = {
   no_policy_found: "Shield couldn't find a privacy policy or terms link on this site.",
   not_english: "This site's policy isn't in English. Shield v1 only checks English policies, so it's not checked.",
-  js_only: "This site's policy is drawn by JavaScript after the page loads, so Shield couldn't read it. Open it yourself to check.",
-  fetch_failed: "Shield couldn't open this site's policy pages.",
+  js_only: "This site's policy only appears after the page runs its scripts, so Shield couldn't read it in the background.",
+  fetch_failed: "Shield couldn't open this site's policy pages in the background.",
 };
 
 export function LevelPills({ verdict }: { verdict?: SiteVerdict }) {
@@ -75,6 +75,11 @@ export function VerdictDetails({ verdict, onRescan }: { verdict?: SiteVerdict; o
         </span>
       </div>
       {verdict.problem && <p className="small">{PROBLEM_TEXT[verdict.problem]}</p>}
+      {(verdict.problem === "js_only" || verdict.problem === "fetch_failed") && verdict.policies.length > 0 && (
+        <a className="btn btn-outline btn-sm" style={{ justifySelf: "start" }} href={verdict.policies[0].url} target="_blank" rel="noreferrer">
+          Open the policy so Shield can read it
+        </a>
+      )}
       {!verdict.problem && !flags.length && (
         <p className="small">
           No mention of AI found in {verdict.policies.length === 1 ? "this policy" : "these policies"}. That isn't a guarantee: a policy is

@@ -72,6 +72,10 @@ const POLICY_SILENT = `<!doctype html><html lang="en"><head><title>Privacy</titl
 <p>You can ask us for a copy of your information, ask us to correct it, or ask us to delete it by writing to our support team from the email on your account.</p>
 </main></body></html>`;
 
+// A policy that only exists after JavaScript runs (like many single-page apps).
+const JS_POLICY = `<!doctype html><html lang="en"><head><title>Privacy Policy</title></head><body><div id="app"></div>
+<script>setTimeout(() => { document.getElementById('app').innerHTML = ${JSON.stringify(POLICY_TRAINS.replace(/^[\s\S]*<main>|<\/main>[\s\S]*$/g, ""))}; }, 300);</script></body></html>`;
+
 const MANUSCRIPT =
   "The lighthouse at Corran Point had not been lit in forty years, but on the night Mara arrived it burned like a second moon. " +
   "She stood on the ferry rail with her brother and counted the beats of the lamp, one, two, three, as if it were a heart. " +
@@ -94,6 +98,11 @@ await context.route("**/*", async (route) => {
   if (url.hostname.endsWith("intercom.io")) {
     intercomHits.push(url.href);
     return route.fulfill({ contentType: "application/javascript", body: "window.__intercom = true;" });
+  }
+  if (url.hostname === "shop-c.test") {
+    if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: shopPage("/legal/privacy").replace(/<script src[^>]*><\/script>/, "") + '<a href="/r/LegalAdviceUK/comments/1/gas">Legal advice thread about gas</a>' });
+    if (url.pathname === "/legal/privacy") return route.fulfill({ contentType: "text/html", body: JS_POLICY });
+    return route.fulfill({ status: 404, body: "" });
   }
   if (url.hostname === "shop-a.test" || url.hostname === "shop-b.test") {
     if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: shopPage("/privacy") });
@@ -290,6 +299,30 @@ await check("says vs does: silent policy + AI widget shows a notice once", async
   assert(st?.mismatch?.services?.length === 1, `state=${JSON.stringify(st)}`);
   assert(await shopB.evaluate(() => !!document.querySelector("sanity-shield-ui")), "notice should show");
   await shopB.screenshot({ path: join(shots, "says-vs-does.png") });
+});
+
+await check("JS-drawn policy: background says js_only, opening the policy page fills the verdict; forum links ignored", async () => {
+  const shopC = await context.newPage();
+  await shopC.goto("https://shop-c.test/");
+  await shopC.waitForTimeout(3500);
+  let st = await tabStateFor("https://shop-c.test/");
+  assert(st?.verdict?.problem === "js_only", `first=${JSON.stringify(st?.verdict)}`);
+  assert(st.verdict.policies.every((p) => !p.url.includes("/r/")), `links=${JSON.stringify(st.verdict.policies)}`);
+  const pol = await context.newPage();
+  await pol.goto("https://shop-c.test/legal/privacy");
+  await pol.waitForTimeout(3500);
+  await shopC.bringToFront();
+  const v = await sw.evaluate(async () => (await chrome.storage.local.get("autoVerdicts")).autoVerdicts["shop-c.test"]);
+  assert(!v.problem && v.flags.some((f) => f.category === "trains_ai"), `after=${JSON.stringify(v)}`);
+  const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ url: "https://shop-c.test/" }))[0]?.id);
+  const popupC = await context.newPage();
+  await popupC.setViewportSize({ width: 400, height: 640 });
+  await popupC.goto(`chrome-extension://${extId}/popup.html?tabId=${tabId}`);
+  await popupC.waitForTimeout(500);
+  assert(await popupC.getByText("Says it may train AI on your content").first().isVisible(), "popup shows the verdict");
+  await popupC.close();
+  await pol.close();
+  await shopC.close();
 });
 
 await check("layer 2: allowing a widget on one site lets it load there", async () => {

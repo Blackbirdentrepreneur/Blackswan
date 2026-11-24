@@ -91,3 +91,11 @@ def test_pipeline_crawl_review_publish(sandbox, monkeypatch):
     store.save_review("writer.test", rev)
     _, _, dropped = publish.build()
     assert dropped
+
+
+def test_shadow_dom_policy_is_read():
+    html = """<html lang="en"><body><main><policy-page><template shadowrootmode="open">
+    <p>We may use the content you post on our platform to train our artificial intelligence models.</p>
+    </template></policy-page></main></body></html>"""
+    page = rules.policy_text(html, "https://x.test/privacy")
+    assert [f["category"] for f in rules.analyze(page, "https://x.test/privacy")] == ["trains_ai"]

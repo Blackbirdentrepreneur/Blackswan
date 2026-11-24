@@ -41,6 +41,36 @@ export function classifySentence(sentence: string, rules = RULES): PolicyCategor
 
 const LINK_MARK = /⟦(\d+)⟧/g;
 
+/**
+ * Web components often carry their content in declarative shadow DOM (<template shadowrootmode="open">).
+ * Keep what's inside those templates; drop ordinary <template> blocks, which are never shown. Handles nesting.
+ */
+export function unwrapShadowTemplates(html: string): string {
+  const re = /<template\b[^>]*>|<\/template\s*>/gi;
+  let out = "";
+  let last = 0;
+  const stack: { shadow: boolean; start: number }[] = [];
+  let dropFrom = -1; // index in html where an ordinary template being dropped began
+  for (const m of html.matchAll(re)) {
+    const tag = m[0];
+    const at = m.index!;
+    if (tag[1] !== "/") {
+      const shadow = /\bshadowroot(?:mode)?=/i.test(tag);
+      if (dropFrom < 0) out += html.slice(last, at);
+      if (!shadow && dropFrom < 0) dropFrom = at;
+      stack.push({ shadow, start: at });
+    } else {
+      const open = stack.pop();
+      if (dropFrom < 0) out += html.slice(last, at);
+      if (open && !open.shadow && open.start === dropFrom) dropFrom = -1;
+    }
+    out += " ";
+    last = at + tag.length;
+  }
+  if (dropFrom < 0) out += html.slice(last);
+  return out;
+}
+
 export interface PageText {
   text: string;
   links: string[];
@@ -56,8 +86,8 @@ export function htmlToText(html: string, baseUrl: string): PageText {
   const lang = html.match(/<html[^>]*\blang=["']?([a-zA-Z-]+)/i)?.[1]?.toLowerCase();
   const title = decodeXmlEntities(html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1]?.trim() ?? "") || undefined;
   let h = html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<(script|style|noscript|svg|template|iframe|nav|header|footer|form|button|select)\b[\s\S]*?<\/\1\s*>/gi, " ");
+    .replace(/<!--[\s\S]*?-->/g, " ");
+  h = unwrapShadowTemplates(h).replace(/<(script|style|noscript|svg|template|iframe|nav|header|footer|form|button|select)\b[\s\S]*?<\/\1\s*>/gi, " ");
   const main = h.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? h.match(/<article\b[^>]*>([\s\S]*?)<\/article>/i)?.[1];
   if (main && main.replace(/<[^>]+>/g, "").trim().length > 400) h = main;
   const links: string[] = [];

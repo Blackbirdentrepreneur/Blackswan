@@ -8,7 +8,7 @@ import { KEYS, get, set } from "../shared/storage";
 import type { PolicyFlag, SiteVerdict } from "../shared/types";
 
 
-function kindOf(url: string, title = ""): SiteVerdict["policies"][number]["kind"] {
+export function kindOf(url: string, title = ""): SiteVerdict["policies"][number]["kind"] {
   const s = (url + " " + title).toLowerCase();
   if (s.includes("privacy")) return "privacy";
   if (/terms|tos\b|conditions|user-agreement|legal/.test(s)) return "terms";
@@ -99,4 +99,33 @@ export async function forgetAutoVerdict(site: string): Promise<void> {
   const all = await getAutoVerdicts();
   delete all[site];
   await set(KEYS.autoVerdicts, all);
+}
+
+/**
+ * Merge clauses read from a policy page as drawn in the browser (see page-watch readRenderedPolicy).
+ * Updates every auto-checked site owned by the same domain, so reddit.com's verdict is fixed when
+ * you open www.reddit.com/policies/privacy-policy.
+ */
+export async function mergeRendered(pageSite: string, msg: { url: string; title?: string; flags: PolicyFlag[]; textLength: number; english: boolean }): Promise<string[]> {
+  if (msg.textLength < 400) return [];
+  const all = await getAutoVerdicts();
+  const owner = registrable(pageSite);
+  const targets = new Set([pageSite, ...Object.keys(all).filter((k) => registrable(k) === owner)]);
+  const updated: string[] = [];
+  for (const site of targets) {
+    const v: SiteVerdict = all[site] ?? { site, reviewed: false, checkedAt: new Date().toISOString(), policies: [], flags: [] };
+    if (!v.policies.some((p) => p.url === msg.url)) v.policies.push({ kind: kindOf(msg.url, msg.title), url: msg.url });
+    if (msg.english) {
+      for (const f of msg.flags) if (!v.flags.some((x) => x.quote === f.quote)) v.flags.push(f);
+      delete v.problem;
+      v.optOutUrl = v.optOutUrl ?? v.flags.find((f) => f.category === "opt_out" && f.link)?.link;
+    } else if (!v.flags.length) {
+      v.problem = "not_english";
+    }
+    v.checkedAt = new Date().toISOString();
+    all[site] = v;
+    updated.push(site);
+  }
+  await set(KEYS.autoVerdicts, all);
+  return updated;
 }
