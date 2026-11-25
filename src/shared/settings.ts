@@ -11,6 +11,7 @@ export const DEFAULT_SETTINGS: Settings = {
   entropyCheck: true,
   manuscriptRedact: "whole",
   manuscriptAutoRedact: false,
+  checkUploads: true,
   customWords: [],
   scriptBlocking: true,
   allowedServices: {},

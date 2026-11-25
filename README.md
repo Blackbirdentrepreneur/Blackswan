@@ -2,7 +2,7 @@
 
 A browser extension that stops what you type from reaching AI without your say-so.
 
-- **AI chat sites** (ChatGPT, Gemini, Claude, Copilot, Perplexity, Meta AI, DeepSeek, Grok): warns, blocks or redacts personal data, card numbers, IBANs, passwords, API keys and manuscript text on paste and on send.
+- **AI chat sites** (ChatGPT, Gemini, Claude, Copilot, Perplexity, Meta AI, DeepSeek, Grok): warns, blocks or redacts personal data, card numbers, IBANs, passwords, API keys and manuscript text on paste and on send, and checks files before they're uploaded (Word, Excel, PowerPoint, OpenDocument, PDF, RTF, text and code files), all on the device.
 - **Every other site**: blocks known AI chat widgets and session-recording scripts that can read keystrokes before you submit, and shows a "what's watching you" report.
 - **Site policies**: shows what a site's terms and privacy policy say about AI, quoting the exact clause, with a link to its AI opt-out when there is one.
 
@@ -41,6 +41,7 @@ src/
   content/page-watch.ts    Runs on every site: finds AI/recording scripts on the page and the site's policy links.
   detect/                  Rules for emails, phones, addresses, cards (Luhn), IBANs (mod-97), keys, entropy, private words.
   manuscript/              8-word chunk fingerprints (SHA-256, truncated, salted per install) and a .docx reader.
+  files/                   Reads files before upload, on the device: zip-based Office/OpenDocument, PDF text, RTF, plain text.
   policy/analyze.ts        Policy keyword rules (shared with the server via data/policy-rules.json).
   background/              Daily list downloads, declarativeNetRequest rules, auto-scan fetches, Pro alerts, local stats.
   popup/, options/         React UI in the sanityquery.com style (tokens in src/ui/).
@@ -55,7 +56,7 @@ Network traffic, all from the background worker: the verdict list and blocklist 
 
 ## Not in v1
 
-Company dashboards and fleet policies; Firefox and Edge; AI-based policy reading; text after it reaches a site's server; non-English policies; stopping other extensions (Shield only lists the ones that can read every site); file uploads to AI sites.
+Company dashboards and fleet policies; Firefox and Edge; AI-based policy reading; text after it reaches a site's server; non-English policies; stopping other extensions (Shield only lists the ones that can read every site); reading images or scanned PDFs (no OCR), and redacting inside a file (Shield asks instead).
 
 ## Safari
 

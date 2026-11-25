@@ -6,6 +6,7 @@ import { matchManuscripts, CHUNK_WORDS, tokenize, type LoadedManuscript } from "
 import { activeCustomWords, effectiveRule, groupEnabled, modeFor, siteOf } from "../shared/settings";
 import { KEYS, getHashSalt, getSettings } from "../shared/storage";
 import type { Finding, Mode, Settings } from "../shared/types";
+import { readFileText } from "../files/extract";
 import { EDITABLE, GENERIC_SEND, siteForHost, type AiSite } from "./ai-sites";
 import { setTheme, showBadge, showDialog, type DialogItem } from "./ui/overlay";
 
@@ -42,7 +43,157 @@ async function loadState(): Promise<void> {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
   if (KEYS.settings in changes || KEYS.manuscripts in changes || Object.keys(changes).some((k) => k.startsWith("mshash:"))) {
-    void loadState();
+    // ---------------------------------------------------------------- file uploads
+// Files chosen with the site's file picker, dropped onto the page, or pasted are read here, on this
+// device, and checked with the same rules as typed text before the site sees them.
+
+let bypassFiles = false;
+const approvedFiles = new Set<string>();
+const fileKey = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
+
+interface FileCheck {
+  file: File;
+  findings: MsFinding[];
+  unread?: string;
+}
+
+async function checkFile(file: File): Promise<FileCheck> {
+  const r = await readFileText(file);
+  if (!r.ok) {
+    const why = r.reason === "too_big" ? "it's too large to read" : r.reason === "no_text" ? "it has no readable text (a scan or images)" : r.reason === "unreadable" ? "it couldn't be opened" : "";
+    return { file, findings: [], unread: why || undefined };
+  }
+  const quick = quickScan(r.text);
+  const ms = groupEnabled(settings!, "manuscripts", site) && mightHaveManuscript(r.text) ? await manuscriptScan(r.text) : [];
+  const findings = [...ms, ...quick.filter((q) => !ms.some((m) => q.start < m.end && m.start < q.end))];
+  return { file, findings };
+}
+
+function fileItems(checks: FileCheck[]): DialogItem[] {
+  const many = checks.filter((c) => c.findings.length).length > 1;
+  const items: DialogItem[] = [];
+  for (const c of checks) {
+    const prefix = many ? `${c.file.name}: ` : "";
+    const ms = new Map<string, number>();
+    for (const f of c.findings) if (f.type === "manuscript") ms.set(f.detail!, Math.max(ms.get(f.detail!) ?? 0, f.msMatches ?? 0));
+    for (const [name, n] of ms) items.push({ what: `${prefix}From ${name}`, value: `${n} matching passages` });
+    // One line per kind of data, with a count, so a spreadsheet of 500 emails stays readable.
+    const byType = new Map<string, Finding[]>();
+    for (const f of c.findings) if (f.type !== "manuscript") byType.set(f.type, [...(byType.get(f.type) ?? []), f]);
+    for (const [, list] of byType) {
+      const f = list[0];
+      const label = f.detail && f.type === "api_key" ? f.detail : LABEL[f.type];
+      items.push({ what: prefix + label + (list.length > 1 ? ` ×${list.length}` : ""), value: maskValue(f), low: f.confidence === "low" });
+    }
+  }
+  return items;
+}
+
+function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste", resume?: () => void): void {
+  const pending = files.filter((f) => !approvedFiles.has(fileKey(f)));
+  if (!pending.length) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const target = e.target as HTMLElement;
+  const point = e instanceof DragEvent ? { clientX: e.clientX, clientY: e.clientY } : {};
+  const proceed = () => {
+    for (const f of files) approvedFiles.add(fileKey(f));
+    bypassFiles = true;
+    try {
+      if (resume) resume();
+      else {
+        const dt = new DataTransfer();
+        for (const f of files) dt.items.add(f);
+        if (how === "drop") target.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true, composed: true, ...point }));
+        else {
+          bypassPaste = true;
+          target.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+          bypassPaste = false;
+        }
+      }
+    } finally {
+      bypassFiles = false;
+    }
+  };
+  const cancel = () => {
+    if (how === "picker" && target instanceof HTMLInputElement) target.value = "";
+  };
+  (async () => {
+    const checks = await Promise.all(pending.map(checkFile));
+    const flagged = checks.filter((c) => c.findings.length);
+    const unread = checks.filter((c) => c.unread && /\.(pdf|docx?|xlsx?|pptx?|txt|csv|rtf|odt)$/i.test(c.file.name));
+    if (!flagged.length) {
+      proceed();
+      if (unread.length) showBadge(`Shield couldn't check ${unread[0].file.name}: ${unread[0].unread}.`, 6000);
+      return;
+    }
+    const all = flagged.flatMap((c) => c.findings);
+    void chrome.runtime.sendMessage({ type: "caught", groups: groupsOf(all) }).catch(() => {});
+    const names = flagged.map((c) => c.file.name);
+    const fileLabel = names.length === 1 ? names[0] : `${names.length} files`;
+    // Files can't be redacted in place, so Redact mode asks instead.
+    if (modeFor(settings!, site) === "block") {
+      cancel();
+      showBadge(`Shield stopped this upload: ${fileLabel} includes ${summary(all)}.`, 6000);
+      return;
+    }
+    const ms = all.find((f) => f.type === "manuscript");
+    const choice = await showDialog<"cancel" | "anyway">({
+      title: ms ? `${fileLabel} looks like it's from ${ms.detail}` : `${fileLabel} includes private information`,
+      body: `${site} is an AI site. Once a file is uploaded, Shield can't take it back.`,
+      items: fileItems(flagged),
+      actions: [
+        { id: "anyway", label: "Upload anyway", style: "ghost" },
+        { id: "cancel", label: "Don't upload", style: "primary" },
+      ],
+      cancelId: "cancel",
+      foot: modeFor(settings!, site) === "redact" ? "Shield can't redact inside a file, so it asks instead." : undefined,
+    });
+    if (choice === "anyway") proceed();
+    else cancel();
+  })().catch((err) => {
+    console.warn("[Sanity Shield]", err);
+    proceed(); // never lose the user's file because a check failed
+  });
+}
+
+// The site's file picker. "change" can't be cancelled, so Shield holds it (and the "input" before it)
+// until the check is done, then hands the same files to the site.
+const heldInput = new WeakSet<HTMLInputElement>();
+for (const type of ["input", "change"]) {
+  window.addEventListener(
+    type,
+    (e) => {
+      const input = e.target;
+      if (bypassFiles || !(input instanceof HTMLInputElement) || input.type !== "file" || !active() || !settings!.checkUploads) return;
+      const files = [...(input.files ?? [])];
+      if (!files.length || files.every((f) => approvedFiles.has(fileKey(f)))) return;
+      if (type === "input") {
+        heldInput.add(input);
+        e.stopImmediatePropagation();
+        return;
+      }
+      interceptFiles(e, files, "picker", () => {
+        if (heldInput.has(input)) input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        heldInput.delete(input);
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    },
+    true,
+  );
+}
+
+window.addEventListener(
+  "drop",
+  (e) => {
+    if (bypassFiles || !active() || !settings!.checkUploads) return;
+    const files = [...(e.dataTransfer?.files ?? [])];
+    if (files.length) interceptFiles(e, files, "drop");
+  },
+  true,
+);
+
+void loadState();
   }
 });
 
@@ -352,8 +503,11 @@ window.addEventListener(
   "paste",
   (e) => {
     if (bypassPaste || !active()) return;
+    const cd = (e as ClipboardEvent).clipboardData;
+    // Pasted files (a copied document or spreadsheet) are checked like uploads.
+    if (cd?.files?.length && settings!.checkUploads) return interceptFiles(e, [...cd.files], "paste");
     const el = editableFrom(e.target);
-    const text = (e as ClipboardEvent).clipboardData?.getData("text/plain") ?? "";
+    const text = cd?.getData("text/plain") ?? "";
     if (el) intercept(e, "paste", el, text, null);
   },
   true,
@@ -391,6 +545,156 @@ window.addEventListener(
     const form = e.target as HTMLFormElement;
     const el = form.querySelector<HTMLElement>(EDITABLE);
     if (el) intercept(e, "send", el, readText(el), null);
+  },
+  true,
+);
+
+// ---------------------------------------------------------------- file uploads
+// Files chosen with the site's file picker, dropped onto the page, or pasted are read here, on this
+// device, and checked with the same rules as typed text before the site sees them.
+
+let bypassFiles = false;
+const approvedFiles = new Set<string>();
+const fileKey = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
+
+interface FileCheck {
+  file: File;
+  findings: MsFinding[];
+  unread?: string;
+}
+
+async function checkFile(file: File): Promise<FileCheck> {
+  const r = await readFileText(file);
+  if (!r.ok) {
+    const why = r.reason === "too_big" ? "it's too large to read" : r.reason === "no_text" ? "it has no readable text (a scan or images)" : r.reason === "unreadable" ? "it couldn't be opened" : "";
+    return { file, findings: [], unread: why || undefined };
+  }
+  const quick = quickScan(r.text);
+  const ms = groupEnabled(settings!, "manuscripts", site) && mightHaveManuscript(r.text) ? await manuscriptScan(r.text) : [];
+  const findings = [...ms, ...quick.filter((q) => !ms.some((m) => q.start < m.end && m.start < q.end))];
+  return { file, findings };
+}
+
+function fileItems(checks: FileCheck[]): DialogItem[] {
+  const many = checks.filter((c) => c.findings.length).length > 1;
+  const items: DialogItem[] = [];
+  for (const c of checks) {
+    const prefix = many ? `${c.file.name}: ` : "";
+    const ms = new Map<string, number>();
+    for (const f of c.findings) if (f.type === "manuscript") ms.set(f.detail!, Math.max(ms.get(f.detail!) ?? 0, f.msMatches ?? 0));
+    for (const [name, n] of ms) items.push({ what: `${prefix}From ${name}`, value: `${n} matching passages` });
+    // One line per kind of data, with a count, so a spreadsheet of 500 emails stays readable.
+    const byType = new Map<string, Finding[]>();
+    for (const f of c.findings) if (f.type !== "manuscript") byType.set(f.type, [...(byType.get(f.type) ?? []), f]);
+    for (const [, list] of byType) {
+      const f = list[0];
+      const label = f.detail && f.type === "api_key" ? f.detail : LABEL[f.type];
+      items.push({ what: prefix + label + (list.length > 1 ? ` ×${list.length}` : ""), value: maskValue(f), low: f.confidence === "low" });
+    }
+  }
+  return items;
+}
+
+function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste", resume?: () => void): void {
+  const pending = files.filter((f) => !approvedFiles.has(fileKey(f)));
+  if (!pending.length) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  const target = e.target as HTMLElement;
+  const point = e instanceof DragEvent ? { clientX: e.clientX, clientY: e.clientY } : {};
+  const proceed = () => {
+    for (const f of files) approvedFiles.add(fileKey(f));
+    bypassFiles = true;
+    try {
+      if (resume) resume();
+      else {
+        const dt = new DataTransfer();
+        for (const f of files) dt.items.add(f);
+        if (how === "drop") target.dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true, composed: true, ...point }));
+        else {
+          bypassPaste = true;
+          target.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
+          bypassPaste = false;
+        }
+      }
+    } finally {
+      bypassFiles = false;
+    }
+  };
+  const cancel = () => {
+    if (how === "picker" && target instanceof HTMLInputElement) target.value = "";
+  };
+  (async () => {
+    const checks = await Promise.all(pending.map(checkFile));
+    const flagged = checks.filter((c) => c.findings.length);
+    const unread = checks.filter((c) => c.unread && /\.(pdf|docx?|xlsx?|pptx?|txt|csv|rtf|odt)$/i.test(c.file.name));
+    if (!flagged.length) {
+      proceed();
+      if (unread.length) showBadge(`Shield couldn't check ${unread[0].file.name}: ${unread[0].unread}.`, 6000);
+      return;
+    }
+    const all = flagged.flatMap((c) => c.findings);
+    void chrome.runtime.sendMessage({ type: "caught", groups: groupsOf(all) }).catch(() => {});
+    const names = flagged.map((c) => c.file.name);
+    const fileLabel = names.length === 1 ? names[0] : `${names.length} files`;
+    // Files can't be redacted in place, so Redact mode asks instead.
+    if (modeFor(settings!, site) === "block") {
+      cancel();
+      showBadge(`Shield stopped this upload: ${fileLabel} includes ${summary(all)}.`, 6000);
+      return;
+    }
+    const ms = all.find((f) => f.type === "manuscript");
+    const choice = await showDialog<"cancel" | "anyway">({
+      title: ms ? `${fileLabel} looks like it's from ${ms.detail}` : `${fileLabel} includes private information`,
+      body: `${site} is an AI site. Once a file is uploaded, Shield can't take it back.`,
+      items: fileItems(flagged),
+      actions: [
+        { id: "anyway", label: "Upload anyway", style: "ghost" },
+        { id: "cancel", label: "Don't upload", style: "primary" },
+      ],
+      cancelId: "cancel",
+      foot: modeFor(settings!, site) === "redact" ? "Shield can't redact inside a file, so it asks instead." : undefined,
+    });
+    if (choice === "anyway") proceed();
+    else cancel();
+  })().catch((err) => {
+    console.warn("[Sanity Shield]", err);
+    proceed(); // never lose the user's file because a check failed
+  });
+}
+
+// The site's file picker. "change" can't be cancelled, so Shield holds it (and the "input" before it)
+// until the check is done, then hands the same files to the site.
+const heldInput = new WeakSet<HTMLInputElement>();
+for (const type of ["input", "change"]) {
+  window.addEventListener(
+    type,
+    (e) => {
+      const input = e.target;
+      if (bypassFiles || !(input instanceof HTMLInputElement) || input.type !== "file" || !active() || !settings!.checkUploads) return;
+      const files = [...(input.files ?? [])];
+      if (!files.length || files.every((f) => approvedFiles.has(fileKey(f)))) return;
+      if (type === "input") {
+        heldInput.add(input);
+        e.stopImmediatePropagation();
+        return;
+      }
+      interceptFiles(e, files, "picker", () => {
+        if (heldInput.has(input)) input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
+        heldInput.delete(input);
+        input.dispatchEvent(new Event("change", { bubbles: true }));
+      });
+    },
+    true,
+  );
+}
+
+window.addEventListener(
+  "drop",
+  (e) => {
+    if (bypassFiles || !active() || !settings!.checkUploads) return;
+    const files = [...(e.dataTransfer?.files ?? [])];
+    if (files.length) interceptFiles(e, files, "drop");
   },
   true,
 );

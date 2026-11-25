@@ -8,6 +8,10 @@ Sanity Shield is built so that you don't have to trust us: the code is public an
 
 Nothing you type ever leaves your device. Shield reads text you paste or send on AI chat sites only to check it, on your computer, using fixed patterns and checksums. The scripts that do this (`src/content/`) make no network requests, and the build refuses to produce them if they contain any network call. Shield never puts typed text in a message, a log or storage.
 
+## Files you upload
+
+When you attach a file on an AI site (by choosing it, dropping it or pasting it), Shield reads its text on your device and checks it with the same rules before the site gets it. The file is never uploaded anywhere by Shield, and its text isn't kept after the check. Images and scanned PDFs can't be read, so Shield can't check them.
+
 ## Manuscripts
 
 When you protect a manuscript, Shield splits it into overlapping 8-word passages and stores a short hash of each, mixed with a random value made for your install. The text itself is discarded as soon as the hashes are made. Hashes can't be turned back into the book, and they match nothing outside your browser.

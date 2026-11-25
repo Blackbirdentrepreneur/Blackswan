@@ -64,6 +64,8 @@ export interface Settings {
   manuscriptRedact: "whole" | "passages";
   /** Manuscripts default to warn/block. Only auto-redact them when the user turns this on. */
   manuscriptAutoRedact: boolean;
+  /** Check files attached on AI sites (documents, spreadsheets, PDFs, text and code files). */
+  checkUploads: boolean;
   customWords: string[];
   scriptBlocking: boolean;
   /** Script services the user allowed on a site. Key: site host; value: service ids, or ["*"] for all. */

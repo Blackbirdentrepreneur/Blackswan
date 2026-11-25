@@ -31,9 +31,15 @@ function assert(cond, msg) {
 const CHAT_PAGE = `<!doctype html><html><head><title>ChatGPT</title></head><body>
 <main><div id="log"></div>
 <form id="f" onsubmit="return false"><textarea id="prompt-textarea" rows="4" cols="60"></textarea>
-<button data-testid="send-button" type="button" id="send">Send</button></form></main>
+<button data-testid="send-button" type="button" id="send">Send</button>
+<input type="file" id="upload" multiple><div id="dropzone" style="width:300px;height:80px;border:1px dashed #999">Drop files</div></form></main>
 <script>
   window.sent = [];
+  window.uploaded = [];
+  document.getElementById('upload').addEventListener('change', (e) => { for (const f of e.target.files) window.uploaded.push(f.name); });
+  const dz = document.getElementById('dropzone');
+  dz.addEventListener('dragover', (e) => e.preventDefault());
+  dz.addEventListener('drop', (e) => { e.preventDefault(); for (const f of e.dataTransfer.files) window.uploaded.push('drop:' + f.name); });
   const ta = document.getElementById('prompt-textarea');
   function send(){ if(!ta.value.trim()) return; window.sent.push(ta.value); ta.value=''; }
   document.getElementById('send').addEventListener('click', send);
@@ -213,6 +219,52 @@ await check("warn: paste of an API key is held; Paste anyway inserts it", async 
   await chat.waitForTimeout(300);
   assert((await composer()).includes("sk-proj-"), `composer=${await composer()}`);
   await chat.locator("#prompt-textarea").fill("");
+});
+
+const uploaded = () => chat.evaluate(() => window.uploaded.slice());
+const logs = [];
+chat.on("console", (m) => logs.push(m.text()));
+const fx = (n) => join(root, "tests/fixtures", n);
+
+await check("upload: a PDF with a card number is held; Don't upload clears it", async () => {
+  await chat.setInputFiles("#upload", fx("statement.pdf"));
+  await chat.waitForTimeout(800);
+  assert((await uploaded()).length === 0, `site got ${await uploaded()}`);
+  assert(await dialogOpen(), "dialog should open");
+  await chat.screenshot({ path: join(shots, "upload-dialog.png") });
+  await chat.keyboard.press("Enter"); // focus is on Don't upload
+  await chat.waitForTimeout(200);
+  assert((await chat.evaluate(() => document.getElementById("upload").files.length)) === 0, "input cleared");
+  assert((await uploaded()).length === 0, "still not uploaded");
+});
+
+await check("upload: Upload anyway hands the same file to the site", async () => {
+  await chat.setInputFiles("#upload", fx("cards.xlsx"));
+  await chat.waitForTimeout(800);
+  await chat.keyboard.press("Shift+Tab");
+  await chat.keyboard.press("Enter");
+  await chat.waitForTimeout(300);
+  assert((await uploaded()).join() === "cards.xlsx", `uploaded=${await uploaded()}`);
+});
+
+await check("upload: a clean file goes straight through", async () => {
+  await chat.setInputFiles("#upload", { name: "recipe.txt", mimeType: "text/plain", buffer: Buffer.from("Two cups of flour and a pinch of salt. Bake for twenty minutes.") });
+  await chat.waitForTimeout(600);
+  assert((await uploaded()).includes("recipe.txt"), `uploaded=${await uploaded()}`);
+});
+
+await check("upload: dropped files are checked too", async () => {
+  await chat.evaluate(() => {
+    const dt = new DataTransfer();
+    dt.items.add(new File(["Send the key AKIAIOSFODNN7EXAMPLE to Sam"], "keys.txt", { type: "text/plain" }));
+    document.getElementById("dropzone").dispatchEvent(new DragEvent("drop", { dataTransfer: dt, bubbles: true, cancelable: true }));
+  });
+  await chat.waitForTimeout(600);
+  assert(!(await uploaded()).includes("drop:keys.txt"), `held? uploaded=${await uploaded()} logs=${logs.join(" | ")}`);
+  await chat.keyboard.press("Shift+Tab");
+  await chat.keyboard.press("Enter");
+  await chat.waitForTimeout(300);
+  assert((await uploaded()).includes("drop:keys.txt"), `uploaded=${await uploaded()}`);
 });
 
 await check("block: send stops silently with a badge, no dialog", async () => {

@@ -111,6 +111,12 @@ function Protection({ s, update }: { s: Settings; update: (p: Partial<Settings>)
         <Setting label="Random-looking strings" help="Also flag long random strings that might be secrets. These show as “maybe”, because commit hashes and IDs can look the same.">
           <Switch label="Random-looking strings" checked={s.entropyCheck} disabled={!s.groups.secrets} onChange={(v) => update({ entropyCheck: v })} />
         </Setting>
+        <Setting
+          label="Files you upload"
+          help="Documents, spreadsheets, slides, PDFs, text and code files you attach on an AI site are read on this device and checked for everything above before the site gets them. Images and scanned PDFs can't be read."
+        >
+          <Switch label="Files you upload" checked={s.checkUploads} onChange={(v) => update({ checkUploads: v })} />
+        </Setting>
         <Setting label="Manuscript text" help="Passages from manuscripts you've registered.">
           <Switch label="Manuscript text" checked={s.groups.manuscripts} onChange={(v) => group("manuscripts", v)} />
         </Setting>

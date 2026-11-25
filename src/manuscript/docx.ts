@@ -1,57 +1,6 @@
 // Reads the text of a .docx file entirely in the browser. A .docx is a zip archive;
 // the body text lives in word/document.xml. No library and no network needed.
-
-interface ZipEntry {
-  name: string;
-  method: number;
-  compressedSize: number;
-  localHeaderOffset: number;
-}
-
-function readEntries(view: DataView): ZipEntry[] {
-  // Find the End Of Central Directory record (signature 0x06054b50), scanning back from the end.
-  let eocd = -1;
-  for (let i = view.byteLength - 22; i >= Math.max(0, view.byteLength - 65557); i--) {
-    if (view.getUint32(i, true) === 0x06054b50) {
-      eocd = i;
-      break;
-    }
-  }
-  if (eocd < 0) throw new Error("Not a .docx file (no zip directory found).");
-  const count = view.getUint16(eocd + 10, true);
-  let p = view.getUint32(eocd + 16, true);
-  const entries: ZipEntry[] = [];
-  const dec = new TextDecoder();
-  for (let i = 0; i < count; i++) {
-    if (view.getUint32(p, true) !== 0x02014b50) throw new Error("Damaged .docx file.");
-    const method = view.getUint16(p + 10, true);
-    const compressedSize = view.getUint32(p + 20, true);
-    const nameLen = view.getUint16(p + 28, true);
-    const extraLen = view.getUint16(p + 30, true);
-    const commentLen = view.getUint16(p + 32, true);
-    const localHeaderOffset = view.getUint32(p + 42, true);
-    const name = dec.decode(new Uint8Array(view.buffer, view.byteOffset + p + 46, nameLen));
-    entries.push({ name, method, compressedSize, localHeaderOffset });
-    p += 46 + nameLen + extraLen + commentLen;
-  }
-  return entries;
-}
-
-async function inflateRaw(data: Uint8Array): Promise<Uint8Array> {
-  const stream = new Blob([data as BlobPart]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
-}
-
-async function readEntry(buf: ArrayBuffer, e: ZipEntry): Promise<Uint8Array> {
-  const view = new DataView(buf);
-  const p = e.localHeaderOffset;
-  if (view.getUint32(p, true) !== 0x04034b50) throw new Error("Damaged .docx file.");
-  const start = p + 30 + view.getUint16(p + 26, true) + view.getUint16(p + 28, true);
-  const raw = new Uint8Array(buf, start, e.compressedSize);
-  if (e.method === 0) return raw;
-  if (e.method === 8) return inflateRaw(raw);
-  throw new Error("This .docx uses an unsupported compression method.");
-}
+import { readEntries, readEntry } from "../files/zip";
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
