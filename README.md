@@ -1,3 +1,10 @@
+Copyright (C) 2026 ALAN ISAAC DOMINGUEZ SERRANO
+
+This project is licensed under the
+GNU Affero General Public License v3.0.
+
+See the LICENSE file for details.
+
 # Sanity Shield
 
 **Stops what you type from reaching AI without your say-so.** Every check runs on your device. Nothing you type or upload ever leaves it.
