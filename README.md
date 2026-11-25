@@ -90,4 +90,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privatel
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). "Sanity" and "Sanity Shield" and their logos are not covered by the code licence.
+AGPL. See [LICENSE](LICENSE). "Sanity" and "Sanity Shield" and their logos are not covered by the code licence.
