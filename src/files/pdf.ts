@@ -164,13 +164,53 @@ function decodeBytes(raw: number[], cmap: CMap | undefined): string {
   return out;
 }
 
-/** Text of one content stream: strings shown with Tj / TJ / ' / ", with line breaks for line moves. */
+/**
+ * Text of one content stream: strings shown with Tj / TJ / ' / ". Line breaks and spaces come from where
+ * the text sits on the page (Tm / Td), not from the operators, because generators such as Google Docs
+ * place almost every glyph run separately.
+ */
 export function contentText(content: string, fonts: Map<string, CMap>): string {
   let out = "";
   let font: CMap | undefined;
+  let size = 12;
   let i = 0;
-  const operands: string[] = [];
-  const pushRaw = (raw: number[]) => (out += decodeBytes(raw, font));
+  const nums: number[] = [];
+  let lastName = "";
+  // Text line matrix [a b c d e f] and where the previous run started.
+  let tm = [1, 0, 0, 1, 0, 0];
+  let lastX: number | null = null;
+  let lastY: number | null = null;
+  let runChars = 0;
+  let moved = true;
+
+  const place = () => {
+    const x = tm[4];
+    const y = tm[5];
+    const unit = Math.max(1, Math.abs(size * (tm[3] || 1)));
+    if (lastY !== null && Math.abs(y - lastY) > unit * 0.5) out += "\n";
+    else if (lastX !== null && moved) {
+      const expectedEnd = lastX + runChars * unit * 0.5;
+      if ((x > expectedEnd + unit * 0.25 || x < lastX - unit * 0.5) && !/\s$/.test(out)) out += " ";
+    }
+    if (moved || lastX === null) {
+      lastX = x;
+      lastY = y;
+      runChars = 0;
+    }
+    moved = false;
+  };
+  const show = (raw: number[]) => {
+    place();
+    let t = decodeBytes(raw, font);
+    if (/\s$/.test(out)) t = t.replace(/^\s+/, "");
+    out += t;
+    runChars += t.length;
+  };
+  const translate = (tx: number, ty: number) => {
+    tm = [tm[0], tm[1], tm[2], tm[3], tx * tm[0] + ty * tm[2] + tm[4], tx * tm[1] + ty * tm[3] + tm[5]];
+    moved = true;
+  };
+
   while (i < content.length) {
     const c = content[i];
     if (c === "(") {
@@ -179,7 +219,7 @@ export function contentText(content: string, fonts: Map<string, CMap>): string {
       let depth = 1;
       i++;
       while (i < content.length && depth > 0) {
-        let ch = content[i];
+        const ch = content[i];
         if (ch === "\\") {
           const n = content[i + 1];
           const esc: Record<string, number> = { n: 10, r: 13, t: 9, b: 8, f: 12, "(": 40, ")": 41, "\\": 92 };
@@ -203,8 +243,7 @@ export function contentText(content: string, fonts: Map<string, CMap>): string {
         i++;
       }
       i++;
-      operands.push("str");
-      pushRaw(raw);
+      show(raw);
       continue;
     }
     if (c === "<" && content[i + 1] !== "<") {
@@ -212,37 +251,52 @@ export function contentText(content: string, fonts: Map<string, CMap>): string {
       const hex = content.slice(i + 1, end).replace(/\s+/g, "");
       const raw: number[] = [];
       for (let k = 0; k < hex.length; k += 2) raw.push(parseInt(hex.slice(k, k + 2).padEnd(2, "0"), 16));
-      pushRaw(raw);
-      operands.push("str");
+      show(raw);
       i = end + 1;
       continue;
     }
+    if (c === "<" || c === ">") {
+      i += content[i + 1] === c ? 2 : 1; // dictionary delimiters (inline images, marked content)
+      continue;
+    }
     if (c === "[") {
-      operands.length = 0;
+      nums.length = 0;
       i++;
       continue;
     }
-    if (/[-\d.]/.test(c)) {
-      const num = content.slice(i).match(/^-?\d*\.?\d+/)?.[0] ?? c;
-      // Big negative kerning inside TJ is a word gap.
-      if (+num < -180 && operands.length) out += " ";
-      operands.push(num);
+    if (/[-+\d.]/.test(c)) {
+      const num = content.slice(i).match(/^[-+]?\d*\.?\d+/)?.[0];
+      if (!num) {
+        i++;
+        continue;
+      }
+      // A big negative kerning value inside TJ is a word gap.
+      if (+num < -180 && lastX !== null && !moved) out += " ";
+      nums.push(+num);
       i += num.length;
       continue;
     }
     if (c === "/") {
-      const name = content.slice(i).match(/^\/[^\s/<>[\]()]+/)?.[0] ?? "/";
-      operands.push(name);
-      i += name.length;
+      lastName = content.slice(i).match(/^\/[^\s/<>[\]()]+/)?.[0] ?? "/";
+      i += lastName.length;
       continue;
     }
     if (/[A-Za-z'"*]/.test(c)) {
       const op = content.slice(i).match(/^[A-Za-z'"*]+/)?.[0] ?? c;
-      if (op === "Tf") font = fonts.get(operands[operands.length - 2] ?? "");
-      else if (op === "Td" || op === "TD" || op === "T*" || op === "'" || op === '"') out += "\n";
-      else if (op === "Tm") out += " ";
-      else if (op === "ET") out += "\n";
-      operands.length = 0;
+      const n = nums.slice(-6);
+      if (op === "Tf") {
+        font = fonts.get(lastName);
+        size = nums[nums.length - 1] ?? size;
+      } else if (op === "Tm" && n.length === 6) {
+        tm = n;
+        moved = true;
+      } else if ((op === "Td" || op === "TD") && n.length >= 2) translate(n[n.length - 2], n[n.length - 1]);
+      else if (op === "T*" || op === "'" || op === '"') translate(0, -size * 1.2);
+      else if (op === "BT") {
+        tm = [1, 0, 0, 1, 0, 0];
+        moved = true;
+      }
+      nums.length = 0;
       i += op.length;
       continue;
     }
@@ -293,5 +347,10 @@ export async function pdfToText(buf: ArrayBuffer): Promise<string> {
     text += contentText(content, fonts) + "\n";
     if (text.length > 3_000_000) break;
   }
-  return text.replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+  return text
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ufffd]/g, "")
+    .replace(/[ \t]{2,}/g, " ")
+    .replace(/[ \t]+\n/g, "\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
