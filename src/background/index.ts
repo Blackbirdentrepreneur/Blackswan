@@ -15,6 +15,10 @@ import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh, mergeRendered } 
 import { forgetAttempt, isReadingTab, needsTabRead, readingTabDone, readPoliciesInTabs } from "./policytab";
 import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
+import { recordError } from "../shared/diagnostics";
+
+self.addEventListener("error", (e) => void recordError("background", (e as ErrorEvent).error ?? (e as ErrorEvent).message));
+self.addEventListener("unhandledrejection", (e) => void recordError("background", (e as PromiseRejectionEvent).reason));
 
 // ------------------------------------------------------------ per-tab state (survives worker restarts)
 
@@ -338,6 +342,10 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       return true;
     }
 
+    case "reportError":
+      await recordError(msg.where.slice(0, 40), msg.message);
+      return true;
+
     case "listsRefresh":
       await refreshAll();
       return true;
@@ -352,6 +360,7 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
   if (sender.id !== chrome.runtime.id) return false;
   handle(msg, sender).then(sendResponse, (e) => {
     console.warn("[Sanity Shield]", e);
+    void recordError(`background:${(msg as Message)?.type ?? "?"}`, e);
     sendResponse(undefined);
   });
   return true;

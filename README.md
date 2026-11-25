@@ -1,24 +1,29 @@
 # Sanity Shield
 
-A browser extension that stops what you type from reaching AI without your say-so.
+**Stops what you type from reaching AI without your say-so.** Every check runs on your device. Nothing you type or upload ever leaves it.
 
-- **AI chat sites** (ChatGPT, Gemini, Claude, Copilot, Perplexity, Meta AI, DeepSeek, Grok): warns, blocks or redacts personal data, card numbers, IBANs, passwords, API keys and manuscript text on paste and on send, and checks files before they're uploaded (Word, Excel, PowerPoint, OpenDocument, PDF, RTF, text and code files), all on the device.
-- **Every other site**: blocks known AI chat widgets and session-recording scripts that can read keystrokes before you submit, and shows a "what's watching you" report.
-- **Site policies**: shows what a site's terms and privacy policy say about AI, quoting the exact clause, with a link to its AI opt-out when there is one.
+Sanity Shield is a free, open-source browser extension from [Sanity](https://sanityquery.com):
 
-**Golden rule: nothing a user types ever leaves their device.** Every check on typed text runs locally, in content scripts that make no network requests. The build fails if those scripts contain any network API (see `scripts/build.ts`).
+- **On AI chat sites** (ChatGPT, Gemini, Claude, Copilot, Perplexity, Meta AI, DeepSeek, Grok) it warns before you paste, send or upload personal data, card numbers, bank details, passwords, API keys or your own private writing. You choose: send anyway, redact, or cancel.
+- **On every other site** it blocks known AI chat widgets and session recorders that can read what you type, and shows what's watching you.
+- **For every site** it shows what the privacy policy and terms say about AI, quoting the exact clause, with a link to the opt-out when there is one.
 
-Shield is a standalone product marketed under [Sanity](https://sanityquery.com). It has Free and Pro tiers; Sanity Pro includes Shield Pro.
+No AI, no tracking, no telemetry. Don't take our word for it: the code is all here.
 
-## Try it in Chrome
+## What Shield can't do
+
+Shield acts before text leaves your browser. It can't follow text once a site's server has it, can't stop other extensions from reading a page (it can show you which ones can), and can't read images or scanned PDFs. Policy verdicts report what a policy says, not what a company does, and aren't legal advice.
+
+## Install
+
+Shield is in a private beta. To run it from source:
 
 ```sh
 bun install
 bun run build
 ```
 
-Then open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `dist/` folder.
-`bun run dev` rebuilds on every change; click the reload icon on the extension card to pick it up.
+Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and pick the `dist/` folder. After rebuilding, reload the extension and any open tabs.
 
 ## Commands
 
@@ -72,6 +77,10 @@ This needs the Apple Developer Program. Safari supports `declarativeNetRequest` 
 
 sanityquery.com loads Fraunces and Source Sans 3 from Google Fonts. The extension can't (that would be a network request), so it uses them only if installed and otherwise falls back to Georgia and the system font. To ship them, add the OFL font files to `src/assets/fonts/` and point `src/ui/fonts.css` at them.
 
+## Contributing and security
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privately: see [SECURITY.md](SECURITY.md).
+
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). "Sanity" and "Sanity Shield" and their logos are not covered by the code licence.

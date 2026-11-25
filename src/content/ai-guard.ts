@@ -344,7 +344,10 @@ function intercept(e: Event, kind: Kind, el: HTMLElement, text: string, button: 
     }
     await decide(kind, text, findings, saved, button);
   })()
-    .catch((err) => console.warn("[Sanity Shield]", err))
+    .catch((err) => {
+      console.warn("[Sanity Shield]", err);
+      void sendSafe({ type: "reportError", where: "ai-guard", message: String((err as Error)?.message ?? err).slice(0, 200) });
+    })
     .finally(() => (busy = false));
 }
 
@@ -511,6 +514,7 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
     else cancel();
   })().catch((err) => {
     console.warn("[Sanity Shield]", err);
+    void sendSafe({ type: "reportError", where: "upload-check", message: String((err as Error)?.message ?? err).slice(0, 200) });
     proceed(); // never lose the user's file because a check failed
   });
 }

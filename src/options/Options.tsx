@@ -7,6 +7,7 @@ import { KEYS, set, type PolicyAlert } from "../shared/storage";
 import type { DetectorGroup, ManuscriptRecord, Mode, Settings, Stats } from "../shared/types";
 import { formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useSettings, useStored, useTheme } from "../ui/components";
 import { VerdictDetails } from "../ui/Verdict";
+import { buildDiagnosticReport } from "../shared/diagnostics";
 
 type Section = "welcome" | "protection" | "manuscripts" | "words" | "sites" | "blocking" | "policies" | "alerts" | "appearance" | "plan" | "privacy";
 
@@ -673,6 +674,40 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
   );
 }
 
+function Diagnostics() {
+  const [report, setReport] = useState("");
+  const [copied, setCopied] = useState(false);
+  const show = async () => setReport(await buildDiagnosticReport());
+  const copy = async () => {
+    const text = report || (await buildDiagnosticReport());
+    setReport(text);
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2500);
+  };
+  return (
+    <section className="card stack">
+      <div className="row between wrap">
+        <div>
+          <h2>Diagnostic report</h2>
+          <p className="small muted">For bug reports. You see exactly what's in it before you share it. Shield never sends it anywhere.</p>
+        </div>
+        <div className="row">
+          {!report && (
+            <button className="btn btn-outline btn-sm" onClick={() => void show()}>
+              Show report
+            </button>
+          )}
+          <button className="btn btn-primary btn-sm" onClick={() => void copy()}>
+            {copied ? "Copied" : "Copy diagnostic report"}
+          </button>
+        </div>
+      </div>
+      {report && <textarea readOnly value={report} className="mono" style={{ minHeight: 260, fontSize: 12 }} aria-label="Diagnostic report" />}
+    </section>
+  );
+}
+
 function Privacy() {
   const updated = useStored<string | undefined>(KEYS.listsUpdatedAt, undefined);
   const [busy, setBusy] = useState(false);
@@ -711,6 +746,7 @@ function Privacy() {
           {busy ? "Checking…" : "Check for new lists"}
         </button>
       </section>
+          <Diagnostics />
     </Page>
   );
 }

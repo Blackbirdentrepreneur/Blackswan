@@ -508,6 +508,17 @@ for (const theme of ["light", "dark"]) {
 }
 await setSettings({ theme: "auto" });
 
+await check("diagnostic report: shows versions and switches, no private data", async () => {
+  const p = await context.newPage();
+  await p.goto(`chrome-extension://${extId}/options.html#privacy`);
+  await p.getByRole("button", { name: "Show report" }).click();
+  const text = await p.getByLabel("Diagnostic report").inputValue();
+  assert(text.includes("Detector self-test: passed") && text.includes("Version: "), text.slice(0, 300));
+  assert(text.includes("manuscripts: 1") && !text.includes("Luminary") && !text.includes("Corran"), "no manuscript names or text");
+  await p.screenshot({ path: join(shots, "diagnostic-report.png"), fullPage: true });
+  await p.close();
+});
+
 await check("no console errors on extension pages", async () => {
   const errs = [];
   const p = await context.newPage();
