@@ -8,6 +8,7 @@ import { KEYS, getHashSalt, getSettings } from "../shared/storage";
 import type { Finding, Mode, Settings } from "../shared/types";
 import { readFileText } from "../files/extract";
 import { EDITABLE, GENERIC_SEND, siteForHost, type AiSite } from "./ai-sites";
+import { sendSafe } from "./runtime";
 import { setTheme, showBadge, showDialog, type DialogItem } from "./ui/overlay";
 
 type Kind = "paste" | "send";
@@ -245,7 +246,7 @@ async function decide(kind: Kind, text: string, findings: MsFinding[], saved: Sa
   const hasMs = findings.some((f) => f.type === "manuscript");
   // Manuscripts default to warn/block: auto-redact only when the user turned it on.
   if (mode === "redact" && hasMs && !s.manuscriptAutoRedact) mode = "warn";
-  void chrome.runtime.sendMessage({ type: "caught", groups: groupsOf(findings) }).catch(() => {});
+  void sendSafe({ type: "caught", groups: groupsOf(findings) });
 
   const apply = (text2: string) => {
     restoreSelection(saved);
@@ -485,7 +486,7 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
       return;
     }
     const all = flagged.flatMap((c) => c.findings);
-    void chrome.runtime.sendMessage({ type: "caught", groups: groupsOf(all) }).catch(() => {});
+    void sendSafe({ type: "caught", groups: groupsOf(all) });
     const names = flagged.map((c) => c.file.name);
     const fileLabel = names.length === 1 ? names[0] : `${names.length} files`;
     // Files can't be redacted in place, so Redact mode asks instead.

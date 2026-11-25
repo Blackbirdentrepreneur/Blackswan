@@ -7,6 +7,7 @@ import { KEYS, getBlocklist, getSettings } from "../shared/storage";
 import type { Blocklist, PageReport, Settings } from "../shared/types";
 import { analyzePolicy, htmlToText, looksEnglish } from "../policy/analyze";
 import { isPolicyPage, looksLikePolicyLink } from "../policy/links";
+import { alive, sendSafe, whenOrphaned } from "./runtime";
 import { setTheme, showBar } from "./ui/overlay";
 
 const site = siteOf(location.hostname);
@@ -55,12 +56,13 @@ let reportTimer: ReturnType<typeof setTimeout> | undefined;
 function scheduleReport(): void {
   clearTimeout(reportTimer);
   reportTimer = setTimeout(() => {
+    if (!alive()) return;
     collectUrls();
     const report = buildReport();
     const key = JSON.stringify(report);
     if (key === lastSent) return;
     lastSent = key;
-    chrome.runtime.sendMessage({ type: "pageReport", report }).catch(() => {});
+    sendSafe({ type: "pageReport", report });
   }, 400);
 }
 
@@ -137,11 +139,11 @@ function readRenderedPolicy(force = false, attempt = 0): void {
 
 function sendPolicyLinks(): void {
   if (!settings?.policyVerdicts || !settings.autoScan) return;
-  chrome.runtime.sendMessage({ type: "policyLinks", site, links: findPolicyLinks() }).catch(() => {});
+  sendSafe({ type: "policyLinks", site, links: findPolicyLinks() });
 }
 
 chrome.runtime.onMessage.addListener((msg) => {
-  const details = () => chrome.runtime.sendMessage({ type: "openDetails" }).catch(() => {});
+  const details = () => sendSafe({ type: "openDetails" });
   if (msg?.type === "saysVsDoes") {
     showBar({
       title: "Says one thing, does another",
@@ -154,7 +156,7 @@ chrome.runtime.onMessage.addListener((msg) => {
       title: `${msg.name}'s policy checked`,
       chips: msg.chips,
       onDetails: details,
-      onMute: () => chrome.runtime.sendMessage({ type: "muteBar", site: msg.site }).catch(() => {}),
+      onMute: () => sendSafe({ type: "muteBar", site: msg.site }),
       muteLabel: `Don't show this for ${msg.site}`,
     });
   }
@@ -167,7 +169,8 @@ async function start(): Promise<void> {
   [settings, blocklist] = await Promise.all([getSettings(), getBlocklist()]);
   setTheme(settings.theme);
   scheduleReport();
-  new MutationObserver((records) => {
+  const observer = new MutationObserver((records) => {
+    if (!alive()) return observer.disconnect();
     for (const r of records) {
       for (const n of r.addedNodes) {
         if (n instanceof HTMLScriptElement || n instanceof HTMLIFrameElement || (n instanceof Element && n.querySelector("script[src], iframe[src]"))) {
@@ -176,7 +179,12 @@ async function start(): Promise<void> {
         }
       }
     }
-  }).observe(document.documentElement, { childList: true, subtree: true });
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  whenOrphaned(() => {
+    observer.disconnect();
+    clearTimeout(reportTimer);
+  });
   const afterLoad = () => {
     setTimeout(sendPolicyLinks, 1500);
     setTimeout(readRenderedPolicy, 2500);
