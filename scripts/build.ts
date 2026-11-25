@@ -32,7 +32,7 @@ export async function build() {
   mkdirSync(join(out, "content"), { recursive: true });
 
   await bundle(["src/background/index.ts"], "esm", out);
-  await bundle(["src/content/ai-guard.ts", "src/content/page-watch.ts"], "iife", join(out, "content"));
+  await bundle(["src/content/ai-guard.ts", "src/content/page-watch.ts", "src/content/picker-bridge.ts"], "iife", join(out, "content"));
   await bundle(["src/popup/main.tsx"], "esm", join(out, "_popup"));
   await bundle(["src/options/main.tsx"], "esm", join(out, "_options"));
 
@@ -56,11 +56,12 @@ export async function build() {
 
   const manifest = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
   manifest.content_scripts[0].matches = aiMatchPatterns();
+  manifest.content_scripts[1].matches = aiMatchPatterns();
   manifest.version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2));
 
   // Trust check: the scripts that read text fields must not be able to make a request.
-  for (const f of ["content/ai-guard.js", "content/page-watch.js"]) {
+  for (const f of ["content/ai-guard.js", "content/page-watch.js", "content/picker-bridge.js"]) {
     const code = readFileSync(join(out, f), "utf8");
     const hit = NETWORK_APIS.find((re) => re.test(code));
     if (hit) throw new Error(`${f} contains a network API (${hit}). Content scripts must make no requests.`);

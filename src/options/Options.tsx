@@ -751,7 +751,11 @@ export function Options() {
             {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.pro && !s.pro ? <span className="nav-pro">Pro</span> : null}
           </a>
         ))}
-        <p className="muted small side-foot">Nothing you type ever leaves this device.</p>
+        <p className="muted small side-foot">
+          Nothing you type ever leaves this device.
+          <br />
+          Version {chrome.runtime.getManifest().version}
+        </p>
       </nav>
       <main className="shell-main">{body[section] ?? body.protection}</main>
     </div>

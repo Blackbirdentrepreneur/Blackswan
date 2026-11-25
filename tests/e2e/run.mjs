@@ -32,11 +32,25 @@ const CHAT_PAGE = `<!doctype html><html><head><title>ChatGPT</title></head><body
 <main><div id="log"></div>
 <form id="f" onsubmit="return false"><textarea id="prompt-textarea" rows="4" cols="60"></textarea>
 <button data-testid="send-button" type="button" id="send">Send</button>
-<input type="file" id="upload" multiple><div id="dropzone" style="width:300px;height:80px;border:1px dashed #999">Drop files</div></form></main>
+<input type="file" id="upload" multiple><button type="button" id="attach">Attach</button><shadow-picker id="sp"></shadow-picker><div id="dropzone" style="width:300px;height:80px;border:1px dashed #999">Drop files</div></form></main>
 <script>
   window.sent = [];
   window.uploaded = [];
   document.getElementById('upload').addEventListener('change', (e) => { for (const f of e.target.files) window.uploaded.push(f.name); });
+  // Like ChatGPT: a picker that is never added to the page.
+  document.getElementById('attach').addEventListener('click', () => {
+    const i = document.createElement('input'); i.type = 'file';
+    i.onchange = () => { for (const f of i.files) window.uploaded.push('detached:' + f.name); };
+    i.click();
+  });
+  // A picker inside a web component's shadow DOM.
+  customElements.define('shadow-picker', class extends HTMLElement {
+    connectedCallback() {
+      const r = this.attachShadow({ mode: 'open' });
+      r.innerHTML = '<input type="file" id="inner">';
+      r.getElementById('inner').addEventListener('change', (e) => { for (const f of e.target.files) window.uploaded.push('shadow:' + f.name); });
+    }
+  });
   const dz = document.getElementById('dropzone');
   dz.addEventListener('dragover', (e) => e.preventDefault());
   dz.addEventListener('drop', (e) => { e.preventDefault(); for (const f of e.dataTransfer.files) window.uploaded.push('drop:' + f.name); });
@@ -251,6 +265,26 @@ await check("upload: a clean file goes straight through", async () => {
   await chat.setInputFiles("#upload", { name: "recipe.txt", mimeType: "text/plain", buffer: Buffer.from("Two cups of flour and a pinch of salt. Bake for twenty minutes.") });
   await chat.waitForTimeout(600);
   assert((await uploaded()).includes("recipe.txt"), `uploaded=${await uploaded()}`);
+});
+
+await check("upload: a picker that isn't on the page (like ChatGPT's) is checked", async () => {
+  const [chooser] = await Promise.all([chat.waitForEvent("filechooser"), chat.click("#attach")]);
+  await chooser.setFiles(fx("statement.pdf"));
+  await chat.waitForTimeout(800);
+  assert(!(await uploaded()).some((u) => u.startsWith("detached:")), `uploaded=${await uploaded()}`);
+  await chat.keyboard.press("Shift+Tab");
+  await chat.keyboard.press("Enter"); // Upload anyway
+  await chat.waitForTimeout(300);
+  assert((await uploaded()).includes("detached:statement.pdf"), `uploaded=${await uploaded()}`);
+});
+
+await check("upload: a picker inside shadow DOM is checked", async () => {
+  await chat.locator("shadow-picker input").setInputFiles({ name: "contacts.csv", mimeType: "text/csv", buffer: Buffer.from("name,email,card\nRita,rita.k@example.net,5555 5555 5555 4444\n") });
+  await chat.waitForTimeout(800);
+  assert(!(await uploaded()).some((u) => u.startsWith("shadow:")), `uploaded=${await uploaded()}`);
+  await chat.keyboard.press("Enter"); // Don't upload
+  await chat.waitForTimeout(200);
+  assert(!(await uploaded()).some((u) => u.startsWith("shadow:")), "cancelled");
 });
 
 await check("upload: dropped files are checked too", async () => {

@@ -158,11 +158,14 @@ async function syncExtraSites(settings: Settings): Promise<void> {
   const matches = settings.pro
     ? settings.extraAiSites.flatMap((s) => [`https://${s}/*`, `https://*.${s}/*`]).filter((m) => !known.has(m))
     : [];
-  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] }).catch(() => []);
-  if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [id] }).catch(() => {});
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id, id + "-bridge"] }).catch(() => []);
+  if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: existing.map((x) => x.id) }).catch(() => {});
   if (matches.length) {
     await chrome.scripting
-      .registerContentScripts([{ id, matches, js: ["content/ai-guard.js"], runAt: "document_start", allFrames: false, persistAcrossSessions: true }])
+      .registerContentScripts([
+        { id: id + "-bridge", matches, js: ["content/picker-bridge.js"], runAt: "document_start", allFrames: false, persistAcrossSessions: true, world: "MAIN" },
+        { id, matches, js: ["content/ai-guard.js"], runAt: "document_start", allFrames: false, persistAcrossSessions: true },
+      ])
       .catch((e) => console.warn("[Sanity Shield] could not register extra AI sites", e));
   }
 }
