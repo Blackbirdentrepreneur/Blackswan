@@ -24,7 +24,7 @@ python3 publish.py                  # write out/verdicts.json and out/blocklist.
 - A site is crawled only when `approved: true` in `sites.json`. New domains start as link-only, same as Sanity's crawler rules.
 - A clause is published only after a person approves it, and only if its exact words still appear in the latest snapshot.
 - A site with any clause still pending isn't published, so it can't show up as "No AI mention found" by mistake.
-- When a policy changes, only the new clauses go back to pending. Earlier decisions are kept. New approved clauses are marked `isNew`, which drives Pro change alerts.
+- When a policy changes, only the new clauses go back to pending. Earlier decisions are kept. New approved clauses are marked `isNew`, which drives members' policy change alerts.
 
 `review/` (decisions, committed) is the record of what a person approved and when. `state/` (snapshots) and `out/` are not committed.
 

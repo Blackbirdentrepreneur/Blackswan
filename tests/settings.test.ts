@@ -13,3 +13,14 @@ describe("settings from earlier versions", () => {
     expect("manuscriptAutoRedact" in s).toBe(false);
   });
 });
+
+describe("Pro became membership", () => {
+  test("a tester who had Pro on keeps membership; the old key is dropped", () => {
+    const s = withDefaults({ pro: true } as never) as unknown as Record<string, unknown>;
+    expect(s.member).toBe(true);
+    expect("pro" in s).toBe(false);
+  });
+  test("new installs are not members", () => {
+    expect(withDefaults(undefined).member).toBe(false);
+  });
+});

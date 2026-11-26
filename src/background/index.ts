@@ -1,11 +1,11 @@
 // Background service worker. Network traffic is limited to:
-//   1. the verdict list and the blocklist (downloaded whole, daily),
-//   2. the Pro licence check (stubbed: Pro is a local toggle for now),
+//   1. the blocklist (free) and, for members, the reviewed verdict list (both downloaded whole, daily),
+//   2. the membership check (licence.ts; a local test switch until payments are wired up),
 //   3. auto-scan fetches of a site's own policy pages.
 // It never receives typed text: content scripts only send counts, site names and policy links.
-import { aiMatchPatterns } from "../content/ai-sites";
+import { aiMatchPatterns, siteForHost } from "../content/ai-sites";
 import { levelsOf, policySilentOnAi } from "../policy/analyze";
-import { answers, hasConcern, siteName } from "../policy/summary";
+import { answers, siteName } from "../policy/summary";
 import type { Message, TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
 import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, removeRetiredData, set, type PolicyAlert } from "../shared/storage";
@@ -16,6 +16,7 @@ import { forgetAttempt, isReadingTab, needsTabRead, readingTabDone, readPolicies
 import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
 import { recordError } from "../shared/diagnostics";
+import { membership } from "./licence";
 
 self.addEventListener("error", (e) => void recordError("background", (e as ErrorEvent).error ?? (e as ErrorEvent).message));
 self.addEventListener("unhandledrejection", (e) => void recordError("background", (e as PromiseRejectionEvent).reason));
@@ -35,8 +36,13 @@ chrome.tabs.onRemoved.addListener((tabId) => void chrome.storage.session.remove(
 
 // ------------------------------------------------------------ verdicts
 
+/** The human-reviewed list, for members only. Everyone else gets the automatic, on-device check. */
+async function reviewedList(): Promise<VerdictList | undefined> {
+  return (await membership()).active ? getVerdictList() : undefined;
+}
+
 export async function verdictFor(site: string): Promise<SiteVerdict | undefined> {
-  const list = await getVerdictList();
+  const list = await reviewedList();
   const reviewed = list ? lookupSite(list.sites, site) : undefined;
   if (reviewed) return { ...reviewed, reviewed: true };
   return lookupSite(await getAutoVerdicts(), site);
@@ -61,7 +67,9 @@ async function evaluateTab(tabId: number, st: TabState, settings: Settings, allo
     st.mismatch = { services: chats.map((s) => s.name) };
     const site = st.report!.site;
     const shown = (await get<Record<string, boolean>>(KEYS.noticesShown)) ?? {};
-    if (allowBar && settings.saysVsDoesNotice && !shown[site]) {
+    // The swan covers this when it shows; the separate notice is for widgets that load after it, or when the swan is off.
+    const swanCovers = settings.pagePeek !== "never" && st.peek !== site;
+    if (allowBar && settings.saysVsDoesNotice && !shown[site] && !swanCovers) {
       shown[site] = true;
       barShown = true;
       await set(KEYS.noticesShown, shown);
@@ -70,35 +78,83 @@ async function evaluateTab(tabId: number, st: TabState, settings: Settings, allo
   } else delete st.mismatch;
   await saveTabState(tabId, st);
   await updateBadge(tabId, st);
-  if (allowBar && !barShown && !st.scanning) await maybeShowBar(tabId, st, settings);
+  void barShown;
   return st;
 }
 
-/**
- * The page bar: once Black Swan has a verdict for the site, slide in the key answers.
- * By default only when the policy says it trains on or shares your data. Once per site,
- * and again only when the flagged clauses change.
- */
-async function maybeShowBar(tabId: number, st: TabState, settings: Settings): Promise<void> {
-  const v = st.verdict;
-  const site = st.report?.site ?? v?.site;
-  if (!v || !site || v.problem || !settings.policyVerdicts || settings.pageBar === "never") return;
-  if (settings.pageBar === "concerns" && !hasConcern(v)) return;
-  const muted = (await get<Record<string, boolean>>(KEYS.barMuted)) ?? {};
-  if (muted[site]) return;
-  const key = v.flags.map((f) => f.category + ":" + f.quote.length).join("|") || "none";
-  const shown = (await get<Record<string, string>>(KEYS.barShown)) ?? {};
-  if (shown[site] === key) return;
-  shown[site] = key;
-  await set(KEYS.barShown, shown);
-  chrome.tabs.sendMessage(tabId, { type: "policyBar", site, name: siteName(v, site), chips: answers(v) }).catch(() => {});
+// ------------------------------------------------------------ the swan: reading, then the answer
+
+/** Sites where the swan never shows: the AI chat sites, where Black Swan's typing protection is already on. */
+function isAiChatSite(url: string | undefined): boolean {
+  try {
+    const u = new URL(url ?? "");
+    return !!siteForHost(u.hostname, u.pathname);
+  } catch {
+    return false;
+  }
 }
 
-// ------------------------------------------------------------ Pro: visited list + policy change alerts
+async function swanAllowed(tabId: number, site: string, settings: Settings, url?: string): Promise<boolean> {
+  if (!settings.policyVerdicts || settings.pagePeek === "never" || isAiChatSite(url)) return false;
+  const muted = (await get<Record<string, boolean>>(KEYS.barMuted)) ?? {};
+  if (muted[site]) return false;
+  return (await tabState(tabId)).peek !== site;
+}
+
+/** On "every site": show the swan with jumping dots as soon as the policy check starts. */
+async function startSwan(tabId: number, site: string, settings: Settings, url?: string): Promise<boolean> {
+  if (settings.pagePeek !== "always" || !(await swanAllowed(tabId, site, settings, url))) return false;
+  chrome.tabs.sendMessage(tabId, { type: "peek", state: "loading" }).catch(() => {});
+  return true;
+}
+
+/** AI found: the policy trains on, shares with or uses AI, or the page loads an AI chat widget. */
+function swanTone(st: TabState): "red" | "green" | "grey" {
+  const v = st.verdict;
+  const widgets = st.report?.services.some((s) => s.category === "ai_chat");
+  if (widgets) return "red";
+  if (!v || v.problem) return "grey";
+  return v.flags.some((f) => f.category === "trains_ai" || f.category === "shares_ai" || f.category === "ai_features") ? "red" : "green";
+}
+
+/** The answer: a check, a cross or a "?", then the compact summary. */
+async function finishSwan(tabId: number, settings: Settings, started: boolean, url?: string): Promise<void> {
+  const st = await tabState(tabId);
+  const site = st.report?.site ?? st.verdict?.site;
+  if (!site) return;
+  const tone = swanTone(st);
+  if (!started) {
+    if (settings.pagePeek !== "ai" || tone !== "red" || !(await swanAllowed(tabId, site, settings, url))) return;
+  }
+  st.peek = site;
+  await saveTabState(tabId, st);
+  const v = st.verdict;
+  const name = siteName(v, site);
+  const chats = st.report?.services.filter((s) => s.category === "ai_chat").map((s) => s.name) ?? [];
+  const chips = v && !v.problem ? answers(v) : [];
+  if (v && !v.problem && v.flags.some((f) => f.category === "ai_features")) chips.splice(2, 0, { label: "Uses AI features", tone: "red" });
+  const blocked = st.report?.services.filter((s) => s.category === "ai_chat").every((s) => s.blocked);
+  const text = chats.length
+    ? `This page loads ${chats.join(" and ")}, an AI chat widget that can read what you type.${blocked ? " Black Swan blocked it." : ""}`
+    : tone === "grey"
+      ? v?.problem === "not_english"
+        ? "This policy isn't in English, so Black Swan can't check it."
+        : "Black Swan couldn't find or read this site's policy. Open it from the site's footer and Black Swan will read it."
+      : undefined;
+  if (chats.length) {
+    const shown = (await get<Record<string, boolean>>(KEYS.noticesShown)) ?? {};
+    shown[site] = true;
+    await set(KEYS.noticesShown, shown);
+  }
+  const title = tone === "red" ? `AI found on ${name}` : tone === "green" ? `No AI found in ${name}'s policy` : `Couldn't check ${name}`;
+  chrome.tabs.sendMessage(tabId, { type: "peek", state: "done", tone, site, name, title, chips, text }).catch(() => {});
+}
+
+// ------------------------------------------------------------ members: visited list + policy change alerts
 
 async function recordVisit(site: string, settings: Settings): Promise<void> {
-  if (!settings.pro || !settings.changeAlerts) return;
-  const list = await getVerdictList();
+  if (!settings.member || !settings.changeAlerts) return;
+  const list = await reviewedList();
   if (!list) return;
   const key = Object.keys(list.sites).find((k) => site === k || site.endsWith("." + k));
   if (!key) return;
@@ -111,7 +167,7 @@ async function recordVisit(site: string, settings: Settings): Promise<void> {
 
 export async function checkPolicyChanges(next: VerdictList): Promise<PolicyAlert[]> {
   const settings = await getSettings();
-  if (!settings.pro || !settings.changeAlerts) return [];
+  if (!settings.member || !settings.changeAlerts) return [];
   const visited = (await get<Record<string, string>>(KEYS.visited)) ?? {};
   const alerts = (await get<PolicyAlert[]>(KEYS.alerts)) ?? [];
   const fresh: PolicyAlert[] = [];
@@ -144,24 +200,12 @@ chrome.notifications?.onClicked.addListener((id) => {
   if (id.startsWith("policy:")) void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#alerts") });
 });
 
-// ------------------------------------------------------------ licence (stub)
-
-/**
- * Pro licence check. For now Pro is a local toggle in settings. When accounts exist this will call
- * the Black Swan licence endpoint with only a licence token (never anything typed) and cache the answer.
- */
-async function checkLicence(): Promise<boolean> {
-  return (await getSettings()).pro;
-}
-
-// ------------------------------------------------------------ Pro: extra AI sites get the guard too
+// ------------------------------------------------------------ extra AI sites get the guard too
 
 async function syncExtraSites(settings: Settings): Promise<void> {
   const id = "ai-guard-extra";
   const known = new Set(aiMatchPatterns());
-  const matches = settings.pro
-    ? settings.extraAiSites.flatMap((s) => [`https://${s}/*`, `https://*.${s}/*`]).filter((m) => !known.has(m))
-    : [];
+  const matches = settings.extraAiSites.flatMap((s) => [`https://${s}/*`, `https://*.${s}/*`]).filter((m) => !known.has(m));
   const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id, id + "-bridge"] }).catch(() => []);
   if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: existing.map((x) => x.id) }).catch(() => {});
   if (matches.length) {
@@ -189,11 +233,10 @@ async function countCatch(groups: string[]): Promise<void> {
 // ------------------------------------------------------------ lifecycle
 
 async function refreshAll(): Promise<void> {
-  const { next } = await refreshLists();
+  const { next } = await refreshLists(await membership());
   const settings = await getSettings();
   await applyRules(await getBlocklist(), settings);
   if (next) await checkPolicyChanges(next);
-  await checkLicence();
 }
 
 async function setup(): Promise<void> {
@@ -222,12 +265,15 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     const settings = await getSettings();
     await applyRules(await getBlocklist(), settings);
     if (KEYS.settings in changes) await syncExtraSites(settings);
+    // Joining fetches the reviewed list right away instead of at the next daily refresh.
+    const before = (changes[KEYS.settings]?.oldValue as Partial<Settings> | undefined)?.member;
+    if (KEYS.settings in changes && settings.member && before !== true) void refreshAll();
   }
 });
 
 // ------------------------------------------------------------ backup: read the policy in a background tab
 
-async function readInTab(site: string, originTabId: number, verdict: SiteVerdict): Promise<void> {
+async function readInTab(site: string, originTabId: number, verdict: SiteVerdict, swan = false, url?: string): Promise<void> {
   const st0 = await tabState(originTabId);
   await saveTabState(originTabId, { ...st0, scanning: true });
   const ok = await readPoliciesInTabs(site, originTabId, verdict).catch(() => false);
@@ -235,7 +281,9 @@ async function readInTab(site: string, originTabId: number, verdict: SiteVerdict
   const st = await tabState(originTabId);
   st.scanning = false;
   st.verdict = await verdictFor(site);
-  await evaluateTab(originTabId, st, settings);
+  await evaluateTab(originTabId, st, settings, !swan);
+  void ok;
+  await finishSwan(originTabId, settings, swan, url);
 }
 
 // ------------------------------------------------------------ messages
@@ -265,8 +313,17 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       const settings = await getSettings();
       if (!settings.policyVerdicts) return false;
       const site = siteOf(sender.tab?.url ?? msg.site);
-      const list = await getVerdictList();
-      if (list && lookupSite(list.sites, site)) return true; // reviewed list wins
+      const url = sender.tab?.url;
+      const swan = await startSwan(tabId, site, settings, url);
+      const list = await reviewedList();
+      if (list && lookupSite(list.sites, site)) {
+        // members: the reviewed list wins
+        const st = await tabState(tabId);
+        st.verdict = await verdictFor(site);
+        await evaluateTab(tabId, st, settings, !swan);
+        await finishSwan(tabId, settings, swan, url);
+        return true;
+      }
       const cached = lookupSite(await getAutoVerdicts(), site);
       let verdict = cached;
       if (!isFresh(cached) && settings.autoScan) {
@@ -277,9 +334,13 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       const st = await tabState(tabId);
       st.scanning = false;
       st.verdict = verdict;
-      await evaluateTab(tabId, st, settings);
+      await evaluateTab(tabId, st, settings, !swan);
       // Backup: the policy couldn't be read in the background, so read it in a background tab.
-      if (settings.autoScan && settings.openPolicyTabs && needsTabRead(verdict)) void readInTab(site, tabId, verdict!);
+      if (settings.autoScan && settings.openPolicyTabs && needsTabRead(verdict)) {
+        void readInTab(site, tabId, verdict!, swan, url);
+        return true;
+      }
+      await finishSwan(tabId, settings, swan, url);
       return true;
     }
 
@@ -299,8 +360,8 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       const settings = await getSettings();
       if (!settings.policyVerdicts || !settings.autoScan) return false;
       const site = siteOf(sender.tab?.url ?? msg.site);
-      const list = await getVerdictList();
-      if (list && lookupSite(list.sites, site)) return true; // reviewed list wins
+      const list = await reviewedList();
+      if (list && lookupSite(list.sites, site)) return true; // members: the reviewed list wins
       // Only accept clauses from the page the tab is actually on.
       if ((sender.tab?.url ?? "").split("#")[0] !== msg.url) return false;
       await mergeRendered(site, msg);

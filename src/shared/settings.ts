@@ -16,13 +16,13 @@ export const DEFAULT_SETTINGS: Settings = {
   openPolicyTabs: true,
   saysVsDoesNotice: true,
   changeAlerts: true,
-  pro: false,
+  member: false,
   theme: "auto",
-  pageBar: "concerns",
+  pagePeek: "always",
 };
 
 /** Settings from earlier versions that no longer exist. */
-export const RETIRED_SETTINGS = ["manuscriptRedact", "manuscriptAutoRedact"] as const;
+export const RETIRED_SETTINGS = ["manuscriptRedact", "manuscriptAutoRedact", "pro", "pageBar"] as const;
 
 /** Merge stored settings over defaults so new settings get sane values after an update. */
 export function withDefaults(stored: Partial<Settings> | undefined): Settings {
@@ -30,6 +30,10 @@ export function withDefaults(stored: Partial<Settings> | undefined): Settings {
   // Only known groups: drops ones removed in later versions (e.g. "manuscripts").
   s.groups = { ...DEFAULT_SETTINGS.groups };
   for (const k of Object.keys(s.groups) as (keyof Settings["groups"])[]) if (typeof stored?.groups?.[k] === "boolean") s.groups[k] = stored.groups[k];
+  // "pro" became "member" in 0.4.0.
+  if (stored && !("member" in stored) && (stored as Record<string, unknown>).pro === true) s.member = true;
+  // "pageBar" became "pagePeek" in 0.4.0: only "never" carries over, the rest get the new swan on every site.
+  if (stored && !("pagePeek" in stored) && (stored as Record<string, unknown>).pageBar === "never") s.pagePeek = "never";
   for (const k of RETIRED_SETTINGS) delete (s as unknown as Record<string, unknown>)[k];
   return s;
 }
@@ -56,9 +60,7 @@ export function lookupSite<T>(map: Record<string, T>, site: string): T | undefin
   return undefined;
 }
 
-/** Pro-only settings are ignored (not deleted) when Pro is off, so turning Pro back on restores them. */
 export function effectiveRule(s: Settings, site: string): SiteRule {
-  if (!s.pro) return {};
   return lookupSite(s.siteRules, site) ?? {};
 }
 
@@ -68,13 +70,12 @@ export function modeFor(s: Settings, site: string): Mode {
 
 export function groupEnabled(s: Settings, group: DetectorGroup, site: string): boolean {
   if (!s.groups[group]) return false;
-  if (group === "custom" && !s.pro) return false;
   const rule = effectiveRule(s, site);
   return !rule.skipGroups?.includes(group);
 }
 
 export function activeCustomWords(s: Settings): string[] {
-  return s.pro && s.groups.custom ? s.customWords.filter((w) => w.trim().length > 0) : [];
+  return s.groups.custom ? s.customWords.filter((w) => w.trim().length > 0) : [];
 }
 
 // Two-label public suffixes common enough to matter (a full public suffix list is overkill here).

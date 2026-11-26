@@ -98,7 +98,7 @@ export function Popup() {
           <div className="row" style={{ gap: 8 }}>
             <Mark inv />
             <span style={{ fontSize: 18, fontWeight: 600 }}>Black Swan</span>
-            {settings.pro && <span className="pill pro">Pro</span>}
+            {settings.member && <span className="pill pro">Member</span>}
           </div>
           <button className="btn btn-link" onClick={() => openOptions()}>
             Settings
@@ -203,7 +203,7 @@ export function Popup() {
 
       <footer className="row between" style={{ margin: "16px 0 0", padding: "12px 18px 14px", borderTop: "1px solid var(--line-soft)", gap: 12 }}>
         <span className="notice-legal">
-          {settings.pro ? `Caught ${caught} ${caught === 1 ? "leak" : "leaks"} this month. ` : ""}What the policy says, not legal advice. Black Swan never calls a site
+          {caught ? `Caught ${caught} ${caught === 1 ? "leak" : "leaks"} this month. ` : ""}What the policy says, not legal advice. Black Swan never calls a site
           safe.
         </span>
       </footer>

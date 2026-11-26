@@ -6,17 +6,18 @@ import type { DetectorGroup, Mode, Settings, Stats } from "../shared/types";
 import { formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useSettings, useStored, useTheme } from "../ui/components";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
+import { PRICE_MONTHLY, PRICE_YEARLY } from "../shared/config";
 
 type Section = "welcome" | "protection" | "words" | "sites" | "blocking" | "policies" | "alerts" | "plan" | "privacy";
 
-const NAV: { id: Section; label: string; pro?: boolean }[] = [
+const NAV: { id: Section; label: string; member?: boolean }[] = [
   { id: "protection", label: "Protection" },
-  { id: "words", label: "Private words", pro: true },
+  { id: "words", label: "Private words" },
   { id: "sites", label: "Site rules" },
   { id: "blocking", label: "Hidden AI scripts" },
   { id: "policies", label: "Policy verdicts" },
-  { id: "alerts", label: "Policy alerts", pro: true },
-  { id: "plan", label: "Plan" },
+  { id: "alerts", label: "Policy alerts", member: true },
+  { id: "plan", label: "Membership" },
   { id: "privacy", label: "Privacy" },
 ];
 
@@ -44,13 +45,13 @@ function Page({ title, intro, children, kicker = "Settings" }: { title: string; 
   );
 }
 
-function ProGate({ settings, children, text }: { settings: Settings; children: ReactNode; text?: string }) {
-  if (settings.pro) return <>{children}</>;
+function MemberGate({ settings, children, text }: { settings: Settings; children: ReactNode; text?: string }) {
+  if (settings.member) return <>{children}</>;
   return (
     <div className="card tinted row between">
-      <p className="small">{text ?? "This is a Black Swan Pro feature."} Sanity Pro includes Black Swan Pro.</p>
+      <p className="small">{text ?? "This is part of Black Swan membership."}</p>
       <a className="btn btn-primary btn-sm" href="#plan">
-        See plans
+        See membership
       </a>
     </div>
   );
@@ -120,8 +121,7 @@ function Words({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
   const [draft, setDraft] = useState(s.customWords.join("\n"));
   return (
     <Page title="Private words" intro="Client names, project code names, unreleased products, a family member's name: anything you'd rather not hand to an AI.">
-      <ProGate settings={s}>
-        <section className="card stack">
+      <section className="card stack">
           <Setting label="Check for private words">
             <Switch label="Check for private words" checked={s.groups.custom} onChange={(v) => update({ groups: { ...s.groups, custom: v } })} />
           </Setting>
@@ -133,7 +133,6 @@ function Words({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
             </button>
           </div>
         </section>
-      </ProGate>
     </Page>
   );
 }
@@ -156,7 +155,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
     void update({ siteRules: { ...s.siteRules, [site]: { ...r, skipGroups: [...skip] } } });
   };
   return (
-    <Page title="Site rules" intro="Use a different mode on one site, and (on Pro) choose exactly what Black Swan checks there.">
+    <Page title="Site rules" intro="Use a different mode on one site, and choose exactly what Black Swan checks there.">
       <section className="card stack">
         <h2>Mode per site</h2>
         <div className="row wrap">
@@ -201,7 +200,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
                     </button>
                   </div>
                 </div>
-                {s.pro && (
+                {(
                   <div className="row wrap small" style={{ marginTop: 8, gap: 12 }}>
                     <span className="muted">Check:</span>
                     {groups.map((g) => (
@@ -226,11 +225,8 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
         )}
       </section>
       <section className="card stack">
-        <div className="row between">
-          <h2>Protect another AI site</h2>
-          <span className="pill pro">Pro</span>
-        </div>
-        <ProGate settings={s}>
+        <h2>Protect another AI site</h2>
+        <>
           <div className="row">
             <input type="text" placeholder="chat.mistral.ai" value={extra} onChange={(e) => setExtra(e.target.value)} aria-label="AI site" />
             <button className="btn btn-outline" disabled={!extra.trim()} onClick={() => { void update({ extraAiSites: [...new Set([...s.extraAiSites, siteOf(extra.trim())])] }); setExtra(""); }}>
@@ -249,7 +245,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
               ))}
             </ul>
           )}
-        </ProGate>
+        </>
       </section>
     </Page>
   );
@@ -353,10 +349,10 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
       intro="Black Swan reads each site's terms and privacy policy to tell you whether it may use or share your data for AI. Every flag quotes the exact clause."
     >
       <section className="card">
-        <Setting label="Show policy verdicts" help="Sanity reviews the 200 to 300 most-used sites by hand. Black Swan downloads that list whole, so nobody learns which sites you visit.">
+        <Setting label="Show policy verdicts" help="Black Swan reads each site's terms and privacy policy and tells you what they say about AI. Members also get human-reviewed verdicts for the 200 to 300 most-used sites, downloaded as one whole list so nobody learns which sites you visit.">
           <Switch label="Show policy verdicts" checked={s.policyVerdicts} onChange={(v) => update({ policyVerdicts: v })} />
         </Setting>
-        <Setting label="Auto-check other sites" help="For sites not on the reviewed list, Black Swan opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
+        <Setting label="Auto-check sites" help="For every site you visit (members: every site not on the reviewed list), Black Swan opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
           <Switch label="Auto-check other sites" checked={s.autoScan} disabled={!s.policyVerdicts} onChange={(v) => update({ autoScan: v })} />
         </Setting>
         <Setting
@@ -365,16 +361,16 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
         >
           <Switch label="Read policies that need the browser" checked={s.openPolicyTabs} disabled={!s.policyVerdicts || !s.autoScan} onChange={(v) => update({ openPolicyTabs: v })} />
         </Setting>
-        <Setting label="Show the bar after a policy check" help="A small bar slides in once Black Swan has read a site's policy, with the key answers and a Details button. It shows once per site, and again only if the policy changes.">
+        <Setting label="Show the swan when you open a site" help="A small swan appears at the top right while Black Swan reads the site's policy, then shows a green check (no AI found) or a red cross (AI found), and opens into a short summary. Once per site you open in a tab, not on every page.">
           <Segmented
-            label="Show the bar after a policy check"
-            value={s.pageBar}
+            label="Show the swan when you open a site"
+            value={s.pagePeek}
             options={[
-              { value: "concerns", label: "When it trains or shares" },
               { value: "always", label: "Every site" },
+              { value: "ai", label: "Only when AI is found" },
               { value: "never", label: "Never" },
             ]}
-            onChange={(v) => update({ pageBar: v })}
+            onChange={(v) => update({ pagePeek: v })}
           />
         </Setting>
         <Setting label="Says vs does notice" help="Tell me once per site when a policy doesn't mention AI but the page loads an AI chat widget.">
@@ -394,7 +390,7 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
   }, [alerts]);
   return (
     <Page title="Policy alerts" intro="When a reviewed site you've visited changes its policy, Black Swan tells you and shows the new clauses.">
-      <ProGate settings={s}>
+      <MemberGate settings={s} text="Policy change alerts come with membership: when a site on the human-reviewed list changes its policy, you're told what changed.">
         <section className="card">
           <Setting label="Alert me about policy changes" help={`Black Swan keeps the list of reviewed sites you've visited on this device only (${Object.keys(visited).length} so far). It never leaves.`}>
             <Switch label="Alert me about policy changes" checked={s.changeAlerts} onChange={(v) => update({ changeAlerts: v })} />
@@ -418,7 +414,7 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
             </section>
           ))
         )}
-      </ProGate>
+      </MemberGate>
     </Page>
   );
 }
@@ -426,25 +422,26 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
 function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const stats = useStored<Stats>(KEYS.stats, { months: {} });
   const rows: [string, string, string][] = [
-    ["Personal, financial, password and API key checks on AI sites", "Yes", "Yes"],
-    ["Warn, block and redact modes", "Yes", "Yes"],
-    ["Hidden AI script blocking and per-site report", "Yes", "Yes"],
-    ["Policy verdicts, auto-check and says-vs-does warnings", "Yes", "Yes"],
-    ["Private word lists", "No", "Yes"],
-    ["Custom per-site rules", "No", "Yes"],
-    ["Policy change alerts for visited sites", "No", "Yes"],
-    ["Monthly stats", "No", "Yes"],
+    ["Checks for personal, financial and secret data when you type, paste or upload on AI sites", "Yes", "Yes"],
+    ["Warn, block and redact modes, site rules and private words", "Yes", "Yes"],
+    ["Blocking hidden AI chat and recording scripts, and the per-site report", "Yes", "Yes"],
+    ["Automatic policy reading on every site you visit, with quotes", "Yes", "Yes"],
+    ["Human-reviewed verdicts for the most-used sites", "No", "Yes"],
+    ["Alerts when a reviewed site changes its policy", "No", "Yes"],
   ];
   const months = Object.entries(stats.months).sort().reverse().slice(0, 6);
   return (
-    <Page title="Plan" intro="Black Swan has its own Free and Pro plans. Sanity Pro includes Black Swan Pro.">
+    <Page
+      title="Membership"
+      intro={`Everything that protects you on this device is free. Membership (${PRICE_YEARLY}, or ${PRICE_MONTHLY}) pays for the people who review site policies by hand and keep Black Swan working when AI sites change.`}
+    >
       <section className="card">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
           <thead>
             <tr style={{ textAlign: "left" }}>
-              <th style={{ padding: "6px 0" }}>Feature</th>
+              <th style={{ padding: "6px 0" }}>What you get</th>
               <th>Free</th>
-              <th>Pro</th>
+              <th>Member</th>
             </tr>
           </thead>
           <tbody>
@@ -459,43 +456,45 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
         </table>
       </section>
       <section className="card">
-        <Setting label="Black Swan Pro" help="Pro is a local switch for now, while accounts and licensing are built. The licence check will only ever send a licence token, never anything typed.">
-          <Switch label="Black Swan Pro" checked={s.pro} onChange={(v) => update({ pro: v })} />
-        </Setting>
-        <Setting label="Link your Sanity account" help="Sanity Pro subscribers will unlock Black Swan Pro by signing in with Sanity.">
-          <button className="btn btn-outline btn-sm" disabled>
-            Coming soon
+        <Setting label={s.member ? "You're a member" : "Become a member"} help={`${PRICE_YEARLY}, or ${PRICE_MONTHLY}. Paying sends only a licence id to check membership: never anything you type, never the sites you visit.`}>
+          <button className="btn btn-primary btn-sm" disabled title="Payments aren't connected yet">
+            Join: coming soon
           </button>
         </Setting>
+        <Setting label="Membership test switch" help="For testing until payments are connected. Turns on the reviewed list and policy alerts on this device.">
+          <Switch label="Membership test switch" checked={s.member} onChange={(v) => update({ member: v })} />
+        </Setting>
+        <p className="small muted" style={{ marginTop: 10 }}>
+          Black Swan is open source. Developers can build it themselves for free; the official version in the Chrome Web Store is the one we sign and
+          keep updated.
+        </p>
       </section>
-      {s.pro && (
-        <section className="card stack">
-          <h2>Black Swan caught</h2>
-          {months.length === 0 ? (
-            <p className="empty">Nothing yet this month.</p>
-          ) : (
-            <ul className="list">
-              {months.map(([m, c]) => {
-                const total = Object.values(c).reduce((x, y) => x + (y ?? 0), 0);
-                return (
-                  <li key={m}>
-                    <span>{new Date(m + "-01T12:00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>
-                    <span>
-                      <strong>{total}</strong> {total === 1 ? "leak" : "leaks"}{" "}
-                      <span className="small muted">
-                        {Object.entries(c)
-                          .map(([g, n]) => `${g} ${n}`)
-                          .join(" · ")}
-                      </span>
+      <section className="card stack">
+        <h2>Black Swan caught</h2>
+        {months.length === 0 ? (
+          <p className="empty">Nothing yet this month.</p>
+        ) : (
+          <ul className="list">
+            {months.map(([m, c]) => {
+              const total = Object.values(c).reduce((x, y) => x + (y ?? 0), 0);
+              return (
+                <li key={m}>
+                  <span>{new Date(m + "-01T12:00:00").toLocaleDateString(undefined, { month: "long", year: "numeric" })}</span>
+                  <span>
+                    <strong>{total}</strong> {total === 1 ? "leak" : "leaks"}{" "}
+                    <span className="small muted">
+                      {Object.entries(c)
+                        .map(([g, n]) => `${g} ${n}`)
+                        .join(" · ")}
                     </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-          <p className="small muted">Counted on this device only. Black Swan sends no usage stats.</p>
-        </section>
-      )}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        <p className="small muted">Counted on this device only. Black Swan sends no usage stats.</p>
+      </section>
     </Page>
   );
 }
@@ -545,11 +544,11 @@ function Privacy() {
           file reading) runs on this device.
         </p>
         <p>
-          <strong>Three downloads, made by the background worker:</strong> the reviewed policy list, the AI-script blocklist (both downloaded whole,
-          so Sanity never learns which sites you visit) and, once accounts exist, a Pro licence check that sends only a licence token.
+          <strong>Downloads, made by the background worker:</strong> the AI-script blocklist and, for members, the reviewed policy list. Both are
+          downloaded whole, so nobody learns which sites you visit. Members' downloads carry only a licence id, to check membership.
         </p>
         <p>
-          <strong>Auto-check:</strong> for sites not on the reviewed list, Black Swan opens that site's own policy pages, without your cookies. You're
+          <strong>Auto-check:</strong> for each site you visit (members: each site not on the reviewed list), Black Swan opens that site's own policy pages, without your cookies. You're
           already on that site, so this tells it nothing new.
         </p>
         <p>
@@ -603,12 +602,12 @@ export function Options() {
         <a href="#welcome" className="row brand">
           <Mark size={30} inv />
           <span>Black Swan</span>
-          {s.pro && <span className="pill pro">Pro</span>}
+          {s.member && <span className="pill pro">Member</span>}
         </a>
         {NAV.map((n) => (
           <a key={n.id} href={`#${n.id}`} className="nav-item" aria-current={section === n.id ? "page" : undefined}>
             {n.label}
-            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.pro && !s.pro ? <span className="nav-pro">Pro</span> : null}
+            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.member && !s.member ? <span className="nav-pro">Members</span> : null}
           </a>
         ))}
         <p className="muted small side-foot">

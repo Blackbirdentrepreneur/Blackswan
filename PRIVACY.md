@@ -14,15 +14,15 @@ When you attach a file on an AI site (by choosing it, dropping it or pasting it)
 
 ## What Black Swan stores on your device
 
-Your settings, private words (Pro), sites where you allowed a widget, cached policy verdicts, monthly catch counts (Pro), and, if you use policy change alerts (Pro), the list of reviewed sites you've visited. All of it is in your browser's extension storage and never leaves it. Removing the extension deletes it.
+Your settings, private words, sites where you allowed a widget, cached policy verdicts, monthly catch counts, and, if you're a member using policy change alerts, the list of reviewed sites you've visited. All of it is in your browser's extension storage and never leaves it. Removing the extension deletes it.
 
 ## What Black Swan downloads
 
 The background part of Black Swan makes only these requests:
 
-1. **The reviewed policy list** and **the AI-script blocklist**, about once a day. Each is downloaded whole, with no cookies, so Sanity's server never learns which sites you visit.
-2. **A Pro licence check**, once accounts exist. It sends only a licence token, never anything you typed or browsed.
-3. **Auto-check of a site's policy.** For a site that isn't on the reviewed list, Black Swan opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Black Swan first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
+1. **The AI-script blocklist** and, for members, **the reviewed policy list**, about once a day. Each is downloaded whole, with no cookies, so the server never learns which sites you visit. A member's download carries only a licence id, to check membership.
+2. **A membership check**, for members, through the payment service. It sends only a licence id, never anything you typed or browsed.
+3. **Auto-check of a site's policy.** For each site you visit (for members, each site that isn't on the reviewed list), Black Swan opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Black Swan first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
 
 ## What Black Swan doesn't do
 
@@ -32,9 +32,9 @@ No analytics, no telemetry, no advertising, no AI. If anonymous usage stats are 
 
 Black Swan can only act before text leaves your browser. It can't follow text once a site's server has it, and it can't stop another installed extension from reading a page (it can show you which ones are able to).
 
-## Accounts
+## Membership
 
-Black Swan Free and Black Swan Pro will each have a Black Swan account, separate from Sanity. Sanity Pro subscribers unlock Black Swan Pro by linking their Sanity login. The account is never connected to anything you type.
+Everything that runs on your device is free. Membership pays for the human-reviewed policy list and policy change alerts. Payment is handled by a payment service; Black Swan only learns whether this install's licence is active. Membership is never connected to anything you type or the sites you visit.
 
 ## Contact
 

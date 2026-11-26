@@ -26,4 +26,4 @@ Especially:
 
 - Content scripts (`src/content/`) make no network requests; the build fails if they contain a network API.
 - Typed text and file contents are never put in a message, a log or storage.
-- The background worker only downloads the two lists, opens the current site's own policy pages (no cookies) and, later, a Pro licence check.
+- The background worker only downloads the two lists, opens the current site's own policy pages (no cookies) and, for members, a membership check that sends only a licence id.

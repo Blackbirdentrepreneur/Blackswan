@@ -21,6 +21,10 @@ No AI, no tracking, no telemetry. Don't take our word for it: the code is all he
 
 Black Swan acts before text leaves your browser. It can't follow text once a site's server has it, can't stop other extensions from reading a page (it can show you which ones can), and can't read images or scanned PDFs. Policy verdicts report what a policy says, not what a company does, and aren't legal advice.
 
+## Free and membership
+
+Everything that protects you on your device is free and open source: typing, paste and upload checks, script blocking, automatic policy reading, private words and site rules. Membership ($12 a year, or $1.49 a month) adds the human-reviewed policy list and alerts when a reviewed site changes its policy. That's the part that costs people's time to keep up. Developers can build Black Swan themselves; the official version in the Chrome Web Store is the one we sign and keep updated.
+
 ## Install
 
 Black Swan is in a private beta. To run it from source:
@@ -54,7 +58,7 @@ src/
   detect/                  Rules for emails, phones, addresses, cards (Luhn), IBANs (mod-97), keys, entropy, private words.
   files/                   Reads files before upload, on the device: zip-based Office (.docx reader in docx.ts)/OpenDocument, PDF text, RTF, plain text.
   policy/analyze.ts        Policy keyword rules (shared with the server via data/policy-rules.json).
-  background/              Daily list downloads, declarativeNetRequest rules, auto-scan fetches, Pro alerts, local stats.
+  background/              Daily list downloads, declarativeNetRequest rules, auto-scan fetches, membership (licence.ts), policy change alerts, local stats.
   popup/, options/         React UI in the Black Swan theme (tokens in src/ui/).
 data/
   policy-rules.json        Keyword rules used by both the extension and the crawler.
@@ -63,7 +67,7 @@ data/
 server/                    Crawler, review CLI and publisher for the reviewed list. See server/README.md.
 ```
 
-Network traffic, all from the background worker: the verdict list and blocklist (downloaded whole, daily, from `LIST_BASE_URL` in `src/shared/config.ts`), a Pro licence check (stubbed: Pro is a local toggle for now), and auto-scan fetches of the current site's own policy pages, without cookies. When a policy only appears after its page's scripts run, Black Swan first reads the text the page carries as data, and as a backup opens the policy in a background tab for a few seconds, reads it and closes it (`src/background/policytab.ts`, can be turned off in settings).
+Network traffic, all from the background worker: the blocklist for everyone and the reviewed verdict list for members (downloaded whole, daily, from `LIST_BASE_URL` in `src/shared/config.ts`), a membership check (`src/background/licence.ts`; a local test switch until payments are wired up), and auto-scan fetches of the current site's own policy pages, without cookies. When a policy only appears after its page's scripts run, Black Swan first reads the text the page carries as data, and as a backup opens the policy in a background tab for a few seconds, reads it and closes it (`src/background/policytab.ts`, can be turned off in settings).
 
 ## Not in v1
 
@@ -77,7 +81,7 @@ Port with Apple's converter once Chrome is stable:
 xcrun safari-web-extension-converter dist --app-name "Black Swan" --bundle-identifier com.sanityquery.blackswan
 ```
 
-This needs the Apple Developer Program. Safari supports `declarativeNetRequest` and `storage.session`; check `chrome.scripting.registerContentScripts` (Pro extra sites) and the optional `management` permission, which Safari does not offer.
+This needs the Apple Developer Program. Safari supports `declarativeNetRequest` and `storage.session`; check `chrome.scripting.registerContentScripts` (extra AI sites) and the optional `management` permission, which Safari does not offer.
 
 ## Fonts
 

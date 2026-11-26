@@ -138,6 +138,12 @@ await context.route("**/*", async (route) => {
     if (url.pathname === "/legal/privacy") return route.fulfill({ contentType: "text/html", body: JS_POLICY });
     return route.fulfill({ status: 404, body: "" });
   }
+  if (url.hostname === "shop-d.test") {
+    // A site with a policy that doesn't involve AI and no AI widget: the swan's green check.
+    if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: shopPage("/privacy").replace(/<script src[^>]*><\/script>/, "") });
+    if (url.pathname === "/privacy") return route.fulfill({ contentType: "text/html", body: POLICY_SILENT });
+    return route.fulfill({ status: 404, body: "" });
+  }
   if (url.hostname === "shop-a.test" || url.hostname === "shop-b.test") {
     if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: shopPage("/privacy") });
     if (url.pathname === "/privacy") return route.fulfill({ contentType: "text/html", body: url.hostname === "shop-a.test" ? POLICY_TRAINS : POLICY_SILENT });
@@ -421,12 +427,73 @@ await check("layer 2: allowing a widget on one site lets it load there", async (
   assert(!(await shopB.evaluate(() => !!window.__intercom)), "still blocked on shop-b");
 });
 
-await check("page bar: slides in on a site whose policy trains AI, once", async () => {
+const uiStateOf = (url) =>
+  sw.evaluate(async (u) => {
+    const [tab] = await chrome.tabs.query({ url: u });
+    return tab ? chrome.tabs.sendMessage(tab.id, { type: "uiState" }).catch(() => "") : "";
+  }, url);
+
+/** Polls what the page shows until `want` (a string or a test) appears, collecting every state seen. */
+async function watchUi(url, want, ms = 12000) {
+  const seen = [];
+  const until = Date.now() + ms;
+  while (Date.now() < until) {
+    const s = await uiStateOf(url);
+    if (s && seen[seen.length - 1] !== s) seen.push(s);
+    if (typeof want === "function" ? want(s) : s.includes(want)) return seen;
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  throw new Error(`never saw ${want}; saw ${JSON.stringify(seen)}`);
+}
+
+await check("swan: dots while reading, then a red cross, then the summary; once per site in a tab", async () => {
   const p = await context.newPage();
-  await p.goto("https://shop-a.test/");
-  await p.waitForTimeout(3000);
-  // shop-a was visited earlier (bar already shown there), so it must not show again
-  assert(!(await p.evaluate(() => !!document.querySelector("black-swan-ui"))), "bar should show once per site");
+  await p.goto("https://shop-a.test/?swan");
+  const seen = await watchUi("https://shop-a.test/?swan", "bar:");
+  assert(seen.some((s) => s.includes("peek:loading")), `dots first: ${JSON.stringify(seen)}`);
+  assert(seen.some((s) => s.includes("peek:red")), `red cross: ${JSON.stringify(seen)}`);
+  assert(seen[seen.length - 1].includes("bar:AI found on Shop-a"), `summary: ${JSON.stringify(seen)}`);
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: join(shots, "swan-red-bar.png") });
+  // Another page of the same site in the same tab: no swan.
+  await p.goto("https://shop-a.test/?again");
+  await p.waitForTimeout(4000);
+  assert(!(await uiStateOf("https://shop-a.test/?again")).includes("peek"), "once per site in a tab");
+  await p.close();
+});
+
+await check("swan: a green check on a site whose policy doesn't involve AI", async () => {
+  const p = await context.newPage();
+  await p.goto("https://shop-d.test/");
+  const seen = await watchUi("https://shop-d.test/", (s) => s.includes("peek:green") || s.includes("bar:"));
+  await p.screenshot({ path: join(shots, "swan-green-check.png") });
+  const done = await watchUi("https://shop-d.test/", "bar:");
+  assert(seen.some((s) => s.includes("peek:green")), `green: ${JSON.stringify(seen)}`);
+  assert(done[done.length - 1].includes("bar:No AI found in"), `summary: ${JSON.stringify(done)}`);
+  await p.close();
+});
+
+await check("swan: not on AI chat sites, and never when turned off", async () => {
+  assert(!(await uiStateOf("https://chatgpt.com/c/1")).includes("peek"), "no swan on ChatGPT");
+  await setSettings({ pagePeek: "never" });
+  const p = await context.newPage();
+  await p.goto("https://shop-d.test/?off");
+  await p.waitForTimeout(4000);
+  assert(!(await uiStateOf("https://shop-d.test/?off")), "no swan when off");
+  await setSettings({ pagePeek: "always" });
+  await p.close();
+});
+
+await check("swan: the dots, close up", async () => {
+  const p = await context.newPage();
+  await p.goto("https://shop-a.test/?dots");
+  await p.waitForTimeout(300);
+  await sw.evaluate(async () => {
+    const [t] = await chrome.tabs.query({ url: "https://shop-a.test/?dots" });
+    await chrome.tabs.sendMessage(t.id, { type: "peek", state: "loading" });
+  });
+  await p.waitForTimeout(250);
+  await p.screenshot({ path: join(shots, "swan-loading.png"), clip: { x: 1100, y: 0, width: 100, height: 100 } });
   await p.close();
 });
 
@@ -449,7 +516,7 @@ for (const theme of ["light", "dark"]) {
     await popup.waitForTimeout(500);
     await popup.screenshot({ path: join(shots, `popup-${name}-${theme}.png`), fullPage: true });
   }
-  for (const s of ["welcome", "protection", "policies", "words"]) {
+  for (const s of ["welcome", "protection", "policies", "words", "plan"]) {
     await opts.goto(`chrome-extension://${extId}/options.html#${s}`);
     await opts.waitForTimeout(400);
     await opts.screenshot({ path: join(shots, `options-${s}-${theme}.png`), fullPage: true });
@@ -460,9 +527,9 @@ for (const theme of ["light", "dark"]) {
   await bar.waitForTimeout(300);
   await sw.evaluate(async (u) => {
     const [t] = await chrome.tabs.query({ url: u });
-    await chrome.tabs.sendMessage(t.id, { type: "policyBar", site: "shop-a.test", name: "Shop-a", chips: [{ label: "Trains AI: yes", tone: "red" }, { label: "Shares: not mentioned", tone: "grey" }, { label: "Opt-out: yes", tone: "green" }] });
+    await chrome.tabs.sendMessage(t.id, { type: "peek", state: "done", tone: "red", site: "shop-a.test", name: "Shop-a", title: "AI found on Shop-a", chips: [{ label: "Trains AI: yes", tone: "red" }, { label: "Shares: not mentioned", tone: "grey" }, { label: "Opt-out: yes", tone: "green" }] });
   }, "https://shop-a.test/?" + theme);
-  await bar.waitForTimeout(400);
+  await bar.waitForTimeout(2600);
   await bar.screenshot({ path: join(shots, `page-bar-${theme}.png`) });
   await bar.close();
   await chat.bringToFront();

@@ -41,9 +41,9 @@ export interface Finding {
 }
 
 export interface SiteRule {
-  /** Data groups not checked on this site (Pro custom rule). */
+  /** Data groups not checked on this site. */
   skipGroups?: DetectorGroup[];
-  /** Turn Black Swan's typing checks off on this site entirely (Pro custom rule). */
+  /** Turn Black Swan's typing checks off on this site entirely. */
   off?: boolean;
 }
 
@@ -51,9 +51,9 @@ export interface Settings {
   mode: Mode;
   /** Per-site mode override (Free). Key: hostname without www. */
   siteModes: Record<string, Mode>;
-  /** Custom per-site rules (Pro). */
+  /** Custom per-site rules. */
   siteRules: Record<string, SiteRule>;
-  /** Extra AI sites to protect besides the launch list (Pro custom rule). */
+  /** Extra AI sites to protect besides the launch list. */
   extraAiSites: string[];
   groups: Record<DetectorGroup, boolean>;
   /** Flag random-looking strings that might be secrets (lower confidence). */
@@ -70,12 +70,18 @@ export interface Settings {
   openPolicyTabs: boolean;
   saysVsDoesNotice: boolean;
   changeAlerts: boolean;
-  /** Pro is stubbed with a local toggle until licensing exists. */
-  pro: boolean;
+  /**
+   * Membership ($12/year or $1.49/month): the human-reviewed policy list and policy change alerts.
+   * Everything that runs on the device is free. Until payments are wired up this is a local test switch.
+   */
+  member: boolean;
   /** Kept so older saved settings load; Black Swan has one dark theme. */
   theme: "auto" | "light" | "dark";
-  /** When the bar slides in after a policy check: only for sites that train on or share your data, always, or never. */
-  pageBar: "concerns" | "always" | "never";
+  /**
+   * The swan at the top right when you open a site: on every site (dots while reading, then a check or a
+   * cross, then the compact summary), only on sites whose policy involves AI, or never.
+   */
+  pagePeek: "always" | "ai" | "never";
 }
 
 /** Policy verdict levels, most serious first. */

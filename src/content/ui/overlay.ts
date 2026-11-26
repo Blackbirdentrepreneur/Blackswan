@@ -56,9 +56,48 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .chip.green { background: var(--chip-green-bg); color: var(--chip-green-ink); border-color: var(--chip-green-line); }
 .chip.cream { background: var(--chip-cream-bg); color: var(--chip-cream-ink); border-color: var(--chip-cream-line); }
 .chip.grey { background: var(--inv-fill); color: var(--inv-muted); border-color: var(--inv-line); }
+.peek {
+  position: fixed; right: 20px; top: 20px; z-index: 2147483647; width: 52px; height: 52px; box-sizing: border-box;
+  border-radius: 999px; background: var(--inv-bg); box-shadow: var(--float-shadow); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; animation: pop .28s cubic-bezier(.23,1,.32,1); border: 0; padding: 0;
+}
+@keyframes pop { from { opacity: 0; transform: translateY(-6px) scale(.85) } to { opacity: 1; transform: none } }
+.mark { position: relative; display: inline-flex; flex: none; }
+.status { position: absolute; right: -5px; bottom: -4px; height: 16px; min-width: 16px; box-sizing: border-box; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; gap: 2px; padding: 0 3px; border: 2px solid var(--inv-bg); }
+.status.loading { background: var(--fill-2); padding: 0 4px; }
+.status.loading i { width: 3px; height: 3px; border-radius: 50%; background: var(--ink); display: block; animation: hop 1s infinite ease-in-out; }
+.status.loading i:nth-child(2) { animation-delay: .15s } .status.loading i:nth-child(3) { animation-delay: .3s }
+@keyframes hop { 0%, 60%, 100% { transform: translateY(0); opacity: .55 } 30% { transform: translateY(-3px); opacity: 1 } }
+.status.green { background: #22c55e; } .status.red { background: oklch(0.704 0.191 22.216); } .status.grey { background: #52525b; }
+.status svg { stroke: #ffffff; }
+.status.done { animation: pop .25s cubic-bezier(.23,1,.32,1); }
+.bar.grow { animation: grow .42s cubic-bezier(.23,1,.32,1); }
+@keyframes grow { from { clip-path: inset(0 0 calc(100% - 52px) calc(100% - 52px) round 26px); } to { clip-path: inset(0 round 14px); } }
+@media (prefers-reduced-motion: reduce) { .peek, .bar.grow, .status.done { animation: none } .status.loading i { animation: none; opacity: 1 } }
 .mute { justify-self: start; background: none; color: var(--inv-muted); font-size: 12px; min-height: 22px; padding: 0; }
 .mute:hover { color: var(--inv-ink); text-decoration: underline; }
 `;
+
+const CHECK_SVG = `<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>`;
+const CROSS_SVG = `<svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>`;
+const QUESTION = `<svg width="8" height="9" viewBox="0 0 24 24" fill="none" stroke-width="4" stroke-linecap="round" aria-hidden="true"><path d="M8.5 8.5a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1.2-1.5 2.3v.5M12 19.5v.01"></path></svg>`;
+
+export type PeekTone = "green" | "red" | "grey";
+
+/** The swan with a small status badge at its bottom-right: jumping dots while reading, then a check, cross or "?". */
+function markWithStatus(size: number, status: "loading" | PeekTone): HTMLElement {
+  const m = el("span", "mark");
+  m.innerHTML = SWAN_SVG(size);
+  const s = el("span", `status ${status}`);
+  if (status === "loading") s.append(el("i"), el("i"), el("i"));
+  else {
+    s.classList.add("done");
+    s.innerHTML = status === "green" ? CHECK_SVG : status === "red" ? CROSS_SVG : QUESTION;
+  }
+  m.append(s);
+  return m;
+}
 
 const CLOSE_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"></path></svg>`;
 
@@ -199,13 +238,15 @@ export interface BarChip {
 }
 
 /** The page bar: slides in at the top right after a policy check. */
-export function showBar(opts: { title: string; chips?: BarChip[]; text?: string; onDetails?: () => void; onMute?: () => void; muteLabel?: string; ms?: number }): void {
+export function showBar(opts: { title: string; chips?: BarChip[]; text?: string; onDetails?: () => void; onMute?: () => void; muteLabel?: string; ms?: number; tone?: PeekTone; grow?: boolean }): void {
   const c = container();
   c.querySelector(".bar")?.remove();
-  const bar = el("div", "bar");
+  c.querySelector(".peek")?.remove();
+  const bar = el("div", opts.grow ? "bar grow" : "bar");
   bar.setAttribute("role", "status");
   const top = el("div", "top");
-  top.innerHTML = SWAN_SVG(22);
+  if (opts.tone) top.append(markWithStatus(22, opts.tone));
+  else top.innerHTML = SWAN_SVG(22);
   top.append(el("span", "title", opts.title));
   if (opts.onDetails) {
     const d = el("button", "details", "Details");
@@ -240,4 +281,61 @@ export function showBar(opts: { title: string; chips?: BarChip[]; text?: string;
   }
   c.append(bar);
   setTimeout(() => bar.remove(), opts.ms ?? 15000);
+}
+
+// ------------------------------------------------------------ the peek: a small swan while the policy is read
+
+let peekStarted = 0;
+let peekTimer: ReturnType<typeof setTimeout> | undefined;
+
+/** The small swan at the top right with jumping dots while Black Swan reads the site's policy. */
+export function showPeekLoading(onClick: () => void): void {
+  const c = container();
+  if (c.querySelector(".bar")) return;
+  c.querySelector(".peek")?.remove();
+  const p = el("button", "peek");
+  p.type = "button";
+  p.setAttribute("aria-label", "Black Swan is reading this site's policy");
+  p.append(markWithStatus(30, "loading"));
+  p.addEventListener("click", onClick);
+  c.append(p);
+  peekStarted = Date.now();
+  clearTimeout(peekTimer);
+  // Never leave the dots spinning if no answer comes.
+  peekTimer = setTimeout(() => p.remove(), 45000);
+}
+
+/**
+ * The answer: the dots turn into a green check, a red cross or a grey "?", then the swan opens into the
+ * compact bar. Dots show for at least a moment so the change reads as an answer.
+ */
+export function showPeekResult(tone: PeekTone, bar: Parameters<typeof showBar>[0]): void {
+  const c = container();
+  clearTimeout(peekTimer);
+  const wait = Math.max(0, 700 - (Date.now() - peekStarted));
+  peekTimer = setTimeout(() => {
+    let p = c.querySelector(".peek") as HTMLElement | null;
+    if (!p) {
+      p = el("button", "peek");
+      (p as HTMLButtonElement).type = "button";
+      c.append(p);
+    }
+    p.setAttribute("aria-label", bar.title);
+    p.replaceChildren(markWithStatus(30, tone));
+    peekTimer = setTimeout(() => showBar({ ...bar, tone, grow: true }), 1100);
+  }, wait);
+}
+
+/** What the in-page UI is showing, for tests and the diagnostic report. Never sent to the page. */
+export function uiState(): string {
+  const c = shadow?.querySelector(".root");
+  if (!c) return "";
+  const parts: string[] = [];
+  const peek = c.querySelector(".peek .status");
+  if (peek) parts.push("peek:" + [...peek.classList].filter((x) => x !== "status" && x !== "done").join(""));
+  const bar = c.querySelector(".bar");
+  if (bar) parts.push("bar:" + (bar.querySelector(".title")?.textContent ?? ""));
+  if (c.querySelector(".badge")) parts.push("badge");
+  if (c.querySelector(".card")) parts.push("dialog");
+  return parts.join("|");
 }

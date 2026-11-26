@@ -21,6 +21,8 @@ export interface TabState {
   report?: PageReport;
   verdict?: SiteVerdict;
   scanning?: boolean;
+  /** The site the swan was shown for in this tab, so it shows once per site you open, not on every page. */
+  peek?: string;
   /** Says-vs-does: the policy doesn't mention AI but the page loads an AI chat widget. */
   mismatch?: { services: string[] };
 }

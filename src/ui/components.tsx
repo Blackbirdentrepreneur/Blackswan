@@ -59,13 +59,13 @@ export const MODE_HELP: Record<Mode, string> = {
   redact: "Found items are swapped for placeholders like [EMAIL] before sending.",
 };
 
-export function Setting(props: { label: ReactNode; help?: ReactNode; children: ReactNode; pro?: boolean }) {
+export function Setting(props: { label: ReactNode; help?: ReactNode; children: ReactNode; member?: boolean }) {
   return (
     <div className="setting">
       <div className="grow">
         <div className="label row">
           {props.label}
-          {props.pro && <span className="pill pro">Pro</span>}
+          {props.member && <span className="pill pro">Members</span>}
         </div>
         {props.help && <p className="muted small">{props.help}</p>}
       </div>

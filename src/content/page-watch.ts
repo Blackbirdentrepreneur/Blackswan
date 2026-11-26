@@ -8,7 +8,7 @@ import type { Blocklist, PageReport, Settings } from "../shared/types";
 import { analyzePolicy, htmlToText, looksEnglish } from "../policy/analyze";
 import { isPolicyPage, looksLikePolicyLink } from "../policy/links";
 import { alive, sendSafe, whenOrphaned } from "./runtime";
-import { setTheme, showBar } from "./ui/overlay";
+import { setTheme, showBar, showPeekLoading, showPeekResult, uiState } from "./ui/overlay";
 
 const site = siteOf(location.hostname);
 let settings: Settings | null = null;
@@ -142,7 +142,12 @@ function sendPolicyLinks(): void {
   sendSafe({ type: "policyLinks", site, links: findPolicyLinks() });
 }
 
-chrome.runtime.onMessage.addListener((msg) => {
+chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
+  // Extension-only: lets tests check what's on screen. The page itself can't send this.
+  if (msg?.type === "uiState") {
+    reply(uiState());
+    return;
+  }
   const details = () => sendSafe({ type: "openDetails" });
   if (msg?.type === "saysVsDoes") {
     showBar({
@@ -151,10 +156,13 @@ chrome.runtime.onMessage.addListener((msg) => {
       onDetails: details,
     });
   }
-  if (msg?.type === "policyBar") {
-    showBar({
-      title: `${msg.name}'s policy checked`,
+  // The swan: jumping dots while the policy is read, then a check or a cross, then the compact summary.
+  if (msg?.type === "peek" && msg.state === "loading") showPeekLoading(details);
+  if (msg?.type === "peek" && msg.state === "done") {
+    showPeekResult(msg.tone, {
+      title: msg.title,
       chips: msg.chips,
+      text: msg.text,
       onDetails: details,
       onMute: () => sendSafe({ type: "muteBar", site: msg.site }),
       muteLabel: `Don't show this for ${msg.site}`,

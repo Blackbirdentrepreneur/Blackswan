@@ -1,10 +1,12 @@
-// Downloads the reviewed verdict list and the AI-script blocklist, whole, about once a day.
-// Downloading whole lists means the server never learns which sites a user visits.
+// Downloads the AI-script blocklist (everyone) and the reviewed verdict list (members), whole, about once a day.
+// Downloading whole lists means the server never learns which sites a user visits. The reviewed list's
+// request carries only the membership token, so the server learns who is a member, never what they browse.
 import bundledBlocklist from "../../data/blocklist.json";
 import bundledVerdicts from "../../data/verdicts.json";
 import { LIST_FILES } from "../shared/config";
 import { KEYS, get, getBlocklist, getVerdictList, set } from "../shared/storage";
 import type { Blocklist, VerdictList } from "../shared/types";
+import type { Membership } from "./licence";
 
 function isBlocklist(x: unknown): x is Blocklist {
   const b = x as Blocklist;
@@ -16,9 +18,10 @@ function isVerdictList(x: unknown): x is VerdictList {
   return !!v && typeof v.version === "number" && typeof v.sites === "object" && v.sites !== null;
 }
 
-async function download(url: string): Promise<unknown> {
+async function download(url: string, token?: string): Promise<unknown> {
   // No cookies, no referrer: the request says nothing about the user.
-  const res = await fetch(url, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer" });
+  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+  const res = await fetch(url, { cache: "no-store", credentials: "omit", referrerPolicy: "no-referrer", headers });
   if (!res.ok) throw new Error(`${res.status} ${url}`);
   return res.json();
 }
@@ -30,7 +33,7 @@ export async function ensureLists(): Promise<void> {
 }
 
 /** Returns the previous verdict list when a new one was stored (for change alerts). */
-export async function refreshLists(): Promise<{ previous?: VerdictList; next?: VerdictList }> {
+export async function refreshLists(member: Membership): Promise<{ previous?: VerdictList; next?: VerdictList }> {
   const out: { previous?: VerdictList; next?: VerdictList } = {};
   try {
     const b = await download(LIST_FILES.blocklist);
@@ -38,8 +41,12 @@ export async function refreshLists(): Promise<{ previous?: VerdictList; next?: V
   } catch (e) {
     console.info("[Black Swan] blocklist not refreshed:", String(e));
   }
+  if (!member.active) {
+    await set(KEYS.listsUpdatedAt, new Date().toISOString());
+    return out;
+  }
   try {
-    const v = await download(LIST_FILES.verdicts);
+    const v = await download(LIST_FILES.verdicts, member.token);
     if (isVerdictList(v)) {
       out.previous = await getVerdictList();
       if (!out.previous || out.previous.generatedAt !== v.generatedAt) {
