@@ -46,6 +46,8 @@ describe("analyzePolicy", () => {
 });
 
 test("a sentence wrapped across lines is one sentence (DeepSeek)", () => {
-  const text = "We use your inputs for\nfoundation model training and optimization, analytics, customer and\nservice improvements.\nContact us.";
-  expect(sentences(text)[0]).toBe("We use your inputs for foundation model training and optimization, analytics, customer and service improvements.");
+  const text = "Sources for us, as necessary to provide certain functions, such as storage, content delivery,\nfoundation model training and optimization, analytics, customer and technical support.\nContact us.";
+  expect(sentences(text)[0]).toBe("Sources for us, as necessary to provide certain functions, such as storage, content delivery, foundation model training and optimization, analytics, customer and technical support.");
+  const items = "Don't do these things:\nphishing\ncreating fake accounts or content\nmisleading others into thinking that generative AI content was created by a human";
+  expect(sentences(items).at(-1)).not.toContain("phishing");
 });

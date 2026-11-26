@@ -53,7 +53,7 @@
       "site": "copilot.microsoft.com",
       "name": "Microsoft Copilot",
       "group": "ai_chat",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -133,7 +133,7 @@
       "site": "microsoft.com",
       "name": "Microsoft",
       "group": "big_tech",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -229,7 +229,7 @@
       "site": "outlook.live.com",
       "name": "Outlook",
       "group": "email",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -281,7 +281,7 @@
       "policies": [
         {
           "kind": "privacy",
-          "url": "https://www.grammarly.com/privacy-policy"
+          "url": "https://superhuman.com/legal/privacy-policy"
         },
         {
           "kind": "terms",
@@ -353,7 +353,7 @@
       "site": "twitch.tv",
       "name": "Twitch",
       "group": "social",
-      "approved": true,
+      "approved": false,
       "policies": [
         {
           "kind": "privacy",

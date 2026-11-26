@@ -177,11 +177,24 @@ export function embeddedText(html: string, baseUrl: string, links: string[]): st
 }
 
 /** Split into sentences, keeping each sentence's exact text. */
+/**
+ * A long line that doesn't end a sentence, followed by one starting in lower case, is the same sentence
+ * wrapped by the page's layout (DeepSeek's policy breaks lines mid-sentence). Short lines are list items
+ * and stay apart. Same rule as join_wrapped in rules.py.
+ */
+function joinWrapped(text: string): string {
+  const out: string[] = [];
+  for (const line of text.split(/\n+/)) {
+    const prev = out[out.length - 1];
+    if (prev !== undefined && prev.length >= 60 && !/[.!?:;]\s*$/.test(prev) && /^[a-z(“"]/.test(line.trim())) out[out.length - 1] = prev.trimEnd() + " " + line.trim();
+    else out.push(line);
+  }
+  return out.join("\n");
+}
+
 export function sentences(text: string): string[] {
   const out: string[] = [];
-  // A line that doesn't end a sentence, followed by one starting in lower case, is the same sentence
-  // wrapped by the page's layout (DeepSeek's policy breaks lines mid-sentence). Same rule in rules.py.
-  for (const block of text.replace(/(?<![.!?:;])\n+(?=[a-z(“"])/g, " ").split(/\n+/)) {
+  for (const block of joinWrapped(text).split(/\n+/)) {
     const parts = block.split(/(?<=[.!?;])\s+(?=["“(]?[A-Z0-9])/);
     for (const p of parts) {
       const s = p.trim();

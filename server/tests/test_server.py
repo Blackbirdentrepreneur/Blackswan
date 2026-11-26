@@ -132,5 +132,8 @@ def test_compressed_pages_are_read():
 
 
 def test_wrapped_lines_join_into_one_sentence():
-    text = "We use your inputs for\nfoundation model training and optimization, analytics, customer and\nservice improvements.\nContact us."
-    assert rules.sentences(text)[0] == "We use your inputs for foundation model training and optimization, analytics, customer and service improvements."
+    text = "Sources for us, as necessary to provide certain functions, such as storage, content delivery,\nfoundation model training and optimization, analytics, customer and technical support.\nContact us."
+    assert rules.sentences(text)[0] == "Sources for us, as necessary to provide certain functions, such as storage, content delivery, foundation model training and optimization, analytics, customer and technical support."
+    # Short list items stay apart.
+    items = "Don't do these things:\nphishing\ncreating fake accounts or content\nmisleading others into thinking that generative AI content was created by a human"
+    assert "phishing" not in rules.sentences(items)[-1]

@@ -137,14 +137,24 @@ def policy_text(html: str, base_url: str, use_embedded: bool = True):
 _SPLIT = re.compile(r"(?<=[.!?;])\s+(?=[\"“(]?[A-Z0-9])")
 
 
-# A line that doesn't end a sentence, followed by one starting in lower case, is the same sentence
-# wrapped by the page's layout (DeepSeek's policy breaks lines mid-sentence). Same rule in analyze.ts.
-_WRAPPED = re.compile(r"(?<![.!?:;])\n+(?=[a-z(“\"])")
+def join_wrapped(text: str) -> str:
+    """A long line that doesn't end a sentence, followed by one starting in lower case, is the same
+    sentence wrapped by the page's layout (DeepSeek's policy breaks lines mid-sentence). Short lines
+    are list items and stay apart. Same rule as joinWrapped in analyze.ts."""
+    lines = [l for l in re.split(r"\n+", text)]
+    out = []
+    for line in lines:
+        prev = out[-1] if out else ""
+        if prev and len(prev.split("\n")[-1]) >= 60 and not re.search(r"[.!?:;]\s*$", prev) and re.match(r"[a-z(“\"]", line.strip()):
+            out[-1] = prev.rstrip() + " " + line.strip()
+        else:
+            out.append(line)
+    return "\n".join(out)
 
 
 def sentences(text: str):
     out = []
-    for block in re.split(r"\n+", _WRAPPED.sub(" ", text)):
+    for block in re.split(r"\n+", join_wrapped(text)):
         for part in _SPLIT.split(block):
             s = part.strip()
             if len(s) >= 25:
