@@ -239,6 +239,10 @@ def fetch_conditional(url: str, etag=None, last_modified=None, _retried: bool = 
         if e.code in (401, 403):
             _blocked_domains.add(domain)
             return FetchResult(e.code, note="refused_domain_blocked")
+        if 300 <= e.code < 400 and e.headers.get("Location"):
+            # A redirect to another site, or to a path robots.txt disallows: not followed, but say where.
+            target = urllib.parse.urljoin(url, e.headers["Location"])
+            return FetchResult(e.code, note=f"moved to {target}: update sites.json if that's the policy")
         return FetchResult(e.code)
     except Exception as e:  # timeouts, DNS, TLS: a failed check, not a crash
         _last_fetch_at[domain] = time.monotonic()

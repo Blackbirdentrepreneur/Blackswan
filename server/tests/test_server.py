@@ -129,3 +129,8 @@ def test_compressed_pages_are_read():
     assert fetch_page._read(Resp(gz.compress(text.encode()), "gzip")) == text
     assert fetch_page._read(Resp(gz.compress(text.encode()), "")) == text  # gzip without the header
     assert fetch_page._read(Resp(text.encode(), "")) == text
+
+
+def test_wrapped_lines_join_into_one_sentence():
+    text = "We use your inputs for\nfoundation model training and optimization, analytics, customer and\nservice improvements.\nContact us."
+    assert rules.sentences(text)[0] == "We use your inputs for foundation model training and optimization, analytics, customer and service improvements."

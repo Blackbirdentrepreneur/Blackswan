@@ -57,7 +57,7 @@
       "policies": [
         {
           "kind": "privacy",
-          "url": "https://privacy.microsoft.com/en-us/privacystatement"
+          "url": "https://www.microsoft.com/en-us/privacy/privacystatement"
         }
       ]
     },
@@ -89,7 +89,7 @@
       "site": "chat.deepseek.com",
       "name": "DeepSeek",
       "group": "ai_chat",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -137,7 +137,7 @@
       "policies": [
         {
           "kind": "privacy",
-          "url": "https://privacy.microsoft.com/en-us/privacystatement"
+          "url": "https://www.microsoft.com/en-us/privacy/privacystatement"
         }
       ]
     },
@@ -233,7 +233,7 @@
       "policies": [
         {
           "kind": "privacy",
-          "url": "https://privacy.microsoft.com/en-us/privacystatement"
+          "url": "https://www.microsoft.com/en-us/privacy/privacystatement"
         }
       ]
     },
@@ -293,7 +293,7 @@
       "site": "prowritingaid.com",
       "name": "ProWritingAid",
       "group": "writer_tools",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "other",

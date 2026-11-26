@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import casesJson from "./fixtures/policy-cases.json";
-import { analyzePolicy, classifySentence, clauseLink, htmlToText, levelsOf, looksEnglish, policySilentOnAi } from "../src/policy/analyze";
+import { analyzePolicy, classifySentence, clauseLink, htmlToText, levelsOf, looksEnglish, policySilentOnAi, sentences } from "../src/policy/analyze";
 
 describe("classifySentence", () => {
   const cases = (casesJson as { cases: [string, string | null][] }).cases;
@@ -43,4 +43,9 @@ describe("analyzePolicy", () => {
       "https://a.test/p#:~:text=We%20may%20use%20the%20content,to%20train%20our%20models.",
     );
   });
+});
+
+test("a sentence wrapped across lines is one sentence (DeepSeek)", () => {
+  const text = "We use your inputs for\nfoundation model training and optimization, analytics, customer and\nservice improvements.\nContact us.";
+  expect(sentences(text)[0]).toBe("We use your inputs for foundation model training and optimization, analytics, customer and service improvements.");
 });

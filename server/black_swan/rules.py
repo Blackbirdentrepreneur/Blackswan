@@ -137,9 +137,14 @@ def policy_text(html: str, base_url: str, use_embedded: bool = True):
 _SPLIT = re.compile(r"(?<=[.!?;])\s+(?=[\"“(]?[A-Z0-9])")
 
 
+# A line that doesn't end a sentence, followed by one starting in lower case, is the same sentence
+# wrapped by the page's layout (DeepSeek's policy breaks lines mid-sentence). Same rule in analyze.ts.
+_WRAPPED = re.compile(r"(?<![.!?:;])\n+(?=[a-z(“\"])")
+
+
 def sentences(text: str):
     out = []
-    for block in re.split(r"\n+", text):
+    for block in re.split(r"\n+", _WRAPPED.sub(" ", text)):
         for part in _SPLIT.split(block):
             s = part.strip()
             if len(s) >= 25:

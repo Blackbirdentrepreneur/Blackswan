@@ -19,6 +19,7 @@ Usage:
     python3 crawl.py                 # every approved site
     python3 crawl.py --site grammarly.com
     python3 crawl.py --dry-run       # list what would be fetched
+    python3 crawl.py --full          # ignore saved copies (after a crawler fix)
 """
 
 import argparse
@@ -36,7 +37,7 @@ def _parse(ts):
     return datetime.fromisoformat(ts) if ts else None
 
 
-def crawl_site(site: dict, dry_run=False) -> dict:
+def crawl_site(site: dict, dry_run=False, full=False) -> dict:
     name = site["site"]
     review = load_review(name)
     review["name"] = site.get("name", name)
@@ -47,7 +48,7 @@ def crawl_site(site: dict, dry_run=False) -> dict:
     for pol in site.get("policies", []):
         url = pol["url"]
         snap = load_snapshot(name, url)
-        full_due = not snap or not snap.get("last_full_fetch_at") or datetime.now(timezone.utc) - _parse(snap["last_full_fetch_at"]) >= FULL_FETCH_EVERY
+        full_due = full or not snap or not snap.get("last_full_fetch_at") or datetime.now(timezone.utc) - _parse(snap["last_full_fetch_at"]) >= FULL_FETCH_EVERY
         if dry_run:
             print(f"  would fetch ({'full' if full_due else 'conditional'}) {url}")
             continue
@@ -120,6 +121,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--site")
     ap.add_argument("--dry-run", action="store_true")
+    ap.add_argument("--full", action="store_true", help="fetch every page in full, ignoring saved copies")
     args = ap.parse_args()
     sites = load_sites()
     if args.site:
@@ -130,7 +132,7 @@ def main():
         sys.exit("No approved sites. Set approved: true in sites.json after checking each site's policy URLs.")
     for s in sites:
         print(f"{s['site']}")
-        r = crawl_site(s, args.dry_run)
+        r = crawl_site(s, args.dry_run, args.full)
         if r:
             print(f"  {'CHANGED' if r['changed'] else 'unchanged'}; {r['pending']} clause(s) waiting for review")
             for p in r["problems"]:

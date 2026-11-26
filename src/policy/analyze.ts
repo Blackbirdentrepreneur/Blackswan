@@ -179,7 +179,9 @@ export function embeddedText(html: string, baseUrl: string, links: string[]): st
 /** Split into sentences, keeping each sentence's exact text. */
 export function sentences(text: string): string[] {
   const out: string[] = [];
-  for (const block of text.split(/\n+/)) {
+  // A line that doesn't end a sentence, followed by one starting in lower case, is the same sentence
+  // wrapped by the page's layout (DeepSeek's policy breaks lines mid-sentence). Same rule in rules.py.
+  for (const block of text.replace(/(?<![.!?:;])\n+(?=[a-z(“"])/g, " ").split(/\n+/)) {
     const parts = block.split(/(?<=[.!?;])\s+(?=["“(]?[A-Z0-9])/);
     for (const p of parts) {
       const s = p.trim();

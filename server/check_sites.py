@@ -8,7 +8,7 @@ User-Agent) and prints whether it loads and looks like a policy. Nothing is save
 Usage:
     python3 check_sites.py                  # check every site
     python3 check_sites.py --site twitch.tv
-    python3 check_sites.py --approve        # approve each site whose policies all load
+    python3 check_sites.py --approve        # approve each site whose policies all load (and un-approve ones that stopped)
 """
 
 import argparse
@@ -57,6 +57,10 @@ def main():
             approved.append(s["site"])
         elif not ok_all:
             needs_work.append(s["site"])
+            if args.approve and s.get("approved"):
+                # It stopped loading: crawling it would keep stale clauses alive.
+                s["approved"] = False
+                print("  → no longer approved")
     if args.approve:
         SITES.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
         print(f"\nApproved for crawling: {len(approved)} site(s).")
