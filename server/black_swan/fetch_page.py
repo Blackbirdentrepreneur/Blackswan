@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compliant single-page fetcher, reused from Sanity's agent crawler (agent_crawl/scripts/fetch_page.py).
 
-Shield changes: the User-Agent names Shield's own bot. Everything else is unchanged and
+Black Swan changes: the User-Agent names Black Swan's own bot. Everything else is unchanged and
 follows the same politeness rules as Sanity's crawler (CRAWLER_CONSTRAINTS.md):
 - identifies itself with the SanityQueryBot User-Agent (never a fake browser UA)
 - checks robots.txt before the first fetch to a domain
@@ -31,7 +31,7 @@ import certifi
 # Contact comes from the environment (CRAWLER_CONTACT_EMAIL) so it can change
 # without a code edit; the fallback is only for the old one-off scripts.
 USER_AGENT = (
-    "SanityShieldBot/1.0 (+https://sanityquery.com; contact: "
+    "BlackSwanBot/1.0 (+https://sanityquery.com; contact: "
     + os.environ.get("CRAWLER_CONTACT_EMAIL", "agents@sanityquery.com")
     + ")"
 )

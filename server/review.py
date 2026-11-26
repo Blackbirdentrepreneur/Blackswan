@@ -19,7 +19,7 @@ import os
 import sys
 import textwrap
 
-from sanity_shield.store import all_reviews, now, save_review
+from black_swan.store import all_reviews, now, save_review
 
 CATEGORIES = {
     "1": ("trains_ai", "Says it may train AI on your content"),

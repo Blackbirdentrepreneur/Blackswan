@@ -1,16 +1,12 @@
 import type { DetectorGroup, Mode, Settings, SiteRule } from "./types";
 
-export const FREE_MANUSCRIPT_LIMIT = 1;
-
 export const DEFAULT_SETTINGS: Settings = {
   mode: "warn",
   siteModes: {},
   siteRules: {},
   extraAiSites: [],
-  groups: { personal: true, financial: true, secrets: true, manuscripts: true, custom: true },
+  groups: { personal: true, financial: true, secrets: true, custom: true },
   entropyCheck: true,
-  manuscriptRedact: "whole",
-  manuscriptAutoRedact: false,
   checkUploads: true,
   customWords: [],
   scriptBlocking: true,
@@ -25,10 +21,16 @@ export const DEFAULT_SETTINGS: Settings = {
   pageBar: "concerns",
 };
 
+/** Settings from earlier versions that no longer exist. */
+export const RETIRED_SETTINGS = ["manuscriptRedact", "manuscriptAutoRedact"] as const;
+
 /** Merge stored settings over defaults so new settings get sane values after an update. */
 export function withDefaults(stored: Partial<Settings> | undefined): Settings {
   const s = { ...DEFAULT_SETTINGS, ...(stored ?? {}) };
-  s.groups = { ...DEFAULT_SETTINGS.groups, ...(stored?.groups ?? {}) };
+  // Only known groups: drops ones removed in later versions (e.g. "manuscripts").
+  s.groups = { ...DEFAULT_SETTINGS.groups };
+  for (const k of Object.keys(s.groups) as (keyof Settings["groups"])[]) if (typeof stored?.groups?.[k] === "boolean") s.groups[k] = stored.groups[k];
+  for (const k of RETIRED_SETTINGS) delete (s as unknown as Record<string, unknown>)[k];
   return s;
 }
 

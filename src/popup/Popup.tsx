@@ -97,7 +97,7 @@ export function Popup() {
         <div className="row between">
           <div className="row" style={{ gap: 8 }}>
             <Mark inv />
-            <span style={{ fontSize: 18, fontWeight: 900 }}>Shield</span>
+            <span style={{ fontSize: 18, fontWeight: 600 }}>Black Swan</span>
             {settings.pro && <span className="pill pro">Pro</span>}
           </div>
           <button className="btn btn-link" onClick={() => openOptions()}>
@@ -117,7 +117,7 @@ export function Popup() {
         )}
         {web && !state.scanning && readUrl && (
           <a className="btn btn-primary btn-block" href={readUrl} target="_blank" rel="noreferrer">
-            Open the policy so Shield can read it
+            Open the policy so Black Swan can read it
           </a>
         )}
       </header>
@@ -132,7 +132,7 @@ export function Popup() {
               </span>
             </div>
             <p className="small muted" style={{ marginBottom: 10 }}>
-              Shield checks what you paste and send here, on this device. Nothing you type leaves it.
+              Black Swan checks what you paste and send here, on this device. Nothing you type leaves it.
             </p>
             <Segmented
               label="Mode on this site"
@@ -148,7 +148,7 @@ export function Popup() {
             <h3 style={{ marginBottom: 4 }}>Says one thing, does another</h3>
             <p className="small">
               The policy doesn't mention AI, but this page loads {state.mismatch.services.join(" and ")}, an AI chat widget that can read what you type
-              {services.filter((s) => s.category === "ai_chat").every((s) => s.blocked) ? ". Shield blocked it." : "."}
+              {services.filter((s) => s.category === "ai_chat").every((s) => s.blocked) ? ". Black Swan blocked it." : "."}
             </p>
           </section>
         )}
@@ -165,7 +165,7 @@ export function Popup() {
             <section className="card row" style={{ gap: 12 }} aria-label="What's watching you">
               <div className="icon-tile green">{CHECK}</div>
               <div className="grow">
-                <div style={{ fontSize: 15, fontWeight: 900 }}>Nothing hidden is watching</div>
+                <div style={{ fontSize: 15, fontWeight: 600 }}>Nothing hidden is watching</div>
                 <div className="small muted">No AI chat widgets or session recorders on this page.</div>
               </div>
             </section>
@@ -174,7 +174,7 @@ export function Popup() {
               <div className="row" style={{ gap: 12 }}>
                 <div className="icon-tile red">{EYE}</div>
                 <div className="grow">
-                  <div style={{ fontSize: 15, fontWeight: 900 }}>
+                  <div style={{ fontSize: 15, fontWeight: 600 }}>
                     {services.length} hidden {services.length === 1 ? "service" : "services"} on this page
                   </div>
                   <div className="small muted">{settings.scriptBlocking ? "Blocked unless you allow it here." : "Blocking is off in settings."}</div>
@@ -186,7 +186,7 @@ export function Popup() {
                   return (
                     <li key={s.id}>
                       <div className="grow">
-                        <div style={{ fontWeight: 900 }}>{s.name}</div>
+                        <div style={{ fontWeight: 600 }}>{s.name}</div>
                         <div className="small muted">{s.category === "ai_chat" ? "AI chat widget: reads what you type in it" : "Session recorder: can capture keystrokes"}</div>
                       </div>
                       <div className="row" style={{ gap: 8 }}>
@@ -203,12 +203,9 @@ export function Popup() {
 
       <footer className="row between" style={{ margin: "16px 0 0", padding: "12px 18px 14px", borderTop: "1px solid var(--line-soft)", gap: 12 }}>
         <span className="notice-legal">
-          {settings.pro ? `Caught ${caught} ${caught === 1 ? "leak" : "leaks"} this month. ` : ""}What the policy says, not legal advice. Shield never calls a site
+          {settings.pro ? `Caught ${caught} ${caught === 1 ? "leak" : "leaks"} this month. ` : ""}What the policy says, not legal advice. Black Swan never calls a site
           safe.
         </span>
-        <button className="btn btn-link small" onClick={() => openOptions("#manuscripts")} style={{ whiteSpace: "nowrap" }}>
-          Manuscripts
-        </button>
       </footer>
     </div>
   );

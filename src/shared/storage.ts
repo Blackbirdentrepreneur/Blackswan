@@ -1,12 +1,9 @@
-// Thin wrappers over chrome.storage.local. Everything Shield keeps lives here, on this device.
+// Thin wrappers over chrome.storage.local. Everything Black Swan keeps lives here, on this device.
 import { withDefaults } from "./settings";
-import type { Blocklist, ManuscriptRecord, Settings, SiteVerdict, Stats, VerdictList } from "./types";
+import type { Blocklist, Settings, SiteVerdict, Stats, VerdictList } from "./types";
 
 export const KEYS = {
   settings: "settings",
-  manuscripts: "manuscripts", // ManuscriptRecord[]
-  manuscriptHashes: (id: string) => `mshash:${id}`, // string[] of truncated hashes
-  hashSalt: "hashSalt",
   verdicts: "verdictList", // VerdictList (reviewed list, downloaded whole)
   blocklist: "blocklist", // Blocklist
   autoVerdicts: "autoVerdicts", // Record<site, SiteVerdict>
@@ -46,10 +43,6 @@ export async function updateSettings(patch: Partial<Settings>): Promise<Settings
   return next;
 }
 
-export async function getManuscripts(): Promise<ManuscriptRecord[]> {
-  return (await get<ManuscriptRecord[]>(KEYS.manuscripts)) ?? [];
-}
-
 export async function getVerdictList(): Promise<VerdictList | undefined> {
   return get<VerdictList>(KEYS.verdicts);
 }
@@ -62,13 +55,9 @@ export async function getStats(): Promise<Stats> {
   return (await get<Stats>(KEYS.stats)) ?? { months: {} };
 }
 
-/** A random salt made once per install, mixed into manuscript hashes so they match nothing outside this device. */
-export async function getHashSalt(): Promise<string> {
-  let salt = await get<string>(KEYS.hashSalt);
-  if (!salt) {
-    const bytes = crypto.getRandomValues(new Uint8Array(16));
-    salt = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-    await set(KEYS.hashSalt, salt);
-  }
-  return salt;
+/** Removes data kept by features taken out of Black Swan (protected manuscripts: names and passage hashes). */
+export async function removeRetiredData(): Promise<void> {
+  const all = await chrome.storage.local.get(null);
+  const keys = Object.keys(all).filter((k) => k === "manuscripts" || k === "hashSalt" || k.startsWith("mshash:"));
+  if (keys.length) await chrome.storage.local.remove(keys);
 }

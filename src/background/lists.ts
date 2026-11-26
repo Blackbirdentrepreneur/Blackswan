@@ -36,7 +36,7 @@ export async function refreshLists(): Promise<{ previous?: VerdictList; next?: V
     const b = await download(LIST_FILES.blocklist);
     if (isBlocklist(b)) await set(KEYS.blocklist, b);
   } catch (e) {
-    console.info("[Sanity Shield] blocklist not refreshed:", String(e));
+    console.info("[Black Swan] blocklist not refreshed:", String(e));
   }
   try {
     const v = await download(LIST_FILES.verdicts);
@@ -48,7 +48,7 @@ export async function refreshLists(): Promise<{ previous?: VerdictList; next?: V
       }
     }
   } catch (e) {
-    console.info("[Sanity Shield] verdict list not refreshed:", String(e));
+    console.info("[Black Swan] verdict list not refreshed:", String(e));
   }
   await set(KEYS.listsUpdatedAt, new Date().toISOString());
   return out;

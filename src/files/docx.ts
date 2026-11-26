@@ -1,6 +1,6 @@
 // Reads the text of a .docx file entirely in the browser. A .docx is a zip archive;
 // the body text lives in word/document.xml. No library and no network needed.
-import { readEntries, readEntry } from "../files/zip";
+import { readEntries, readEntry } from "./zip";
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
@@ -33,7 +33,7 @@ export async function docxToText(buf: ArrayBuffer): Promise<string> {
   const doc = entries.find((e) => e.name === "word/document.xml");
   if (!doc) throw new Error("This file has no Word document body.");
   const xml = new TextDecoder().decode(await readEntry(buf, doc));
-  // Footnotes are part of the manuscript too.
+  // Footnotes are part of the document too.
   const notes = entries.find((e) => e.name === "word/footnotes.xml");
   const notesText = notes ? textFromDocumentXml(new TextDecoder().decode(await readEntry(buf, notes))) : "";
   return [textFromDocumentXml(xml), notesText].filter(Boolean).join("\n");

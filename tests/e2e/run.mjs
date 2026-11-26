@@ -101,11 +101,6 @@ const JS_POLICY = `<!doctype html><html lang="en"><head><title>Privacy Policy</t
 const RUNTIME_POLICY = `<!doctype html><html lang="en"><head><title>Privacy Policy</title></head><body><div id="app">Loading…</div>
 <script>fetch('/policy-body').then(r => r.text()).then(t => setTimeout(() => { document.getElementById('app').innerHTML = t; }, 500));</script></body></html>`;
 
-const MANUSCRIPT =
-  "The lighthouse at Corran Point had not been lit in forty years, but on the night Mara arrived it burned like a second moon. " +
-  "She stood on the ferry rail with her brother and counted the beats of the lamp, one, two, three, as if it were a heart. " +
-  "Nobody in the village would say who had climbed the stairs, and nobody would say who had paid for the oil.";
-
 const shopE = http.createServer((req, res) => {
   const body =
     req.url === "/" ? shopPage("/privacy").replace(/<script src[^>]*><\/script>/, "")
@@ -168,7 +163,7 @@ await chat.goto("https://chatgpt.com/c/1");
 await chat.waitForTimeout(500);
 const sent = () => chat.evaluate(() => window.sent.slice());
 const composer = () => chat.locator("#prompt-textarea").inputValue();
-const dialogOpen = () => chat.evaluate(() => !!document.querySelector("sanity-shield-ui"));
+const dialogOpen = () => chat.evaluate(() => !!document.querySelector("black-swan-ui"));
 const paste = (text) =>
   chat.evaluate((t) => {
     const ta = document.getElementById("prompt-textarea");
@@ -320,35 +315,6 @@ await check("redact: paste is cleaned automatically", async () => {
   await chat.waitForTimeout(300);
   assert((await composer()) === "call me on [PHONE] tomorrow", `composer=${await composer()}`);
   await chat.locator("#prompt-textarea").fill("");
-});
-
-await check("manuscript: registered in settings, pasted passage triggers warn even in redact mode", async () => {
-  const opts = await context.newPage();
-  await opts.goto(`chrome-extension://${extId}/options.html#manuscripts`);
-  await opts.getByLabel("Manuscript title").first().fill("Luminary");
-  await opts.locator("textarea").fill(MANUSCRIPT);
-  await opts.getByRole("button", { name: "Protect this manuscript" }).click();
-  await opts.getByText("words · added").waitFor({ timeout: 5000 });
-  await opts.screenshot({ path: join(shots, "options-manuscripts.png"), fullPage: true });
-  const stored = await sw.evaluate(async () => {
-    const all = await chrome.storage.local.get(null);
-    return JSON.stringify(all);
-  });
-  assert(!stored.includes("Corran Point"), "manuscript text must not be stored");
-  await opts.close();
-  await chat.bringToFront();
-  await chat.waitForTimeout(400);
-  await paste("Can you tighten this? The lighthouse at Corran Point had not been lit in forty years, but on the night Mara arrived it burned like a second moon.");
-  await chat.waitForTimeout(500);
-  assert(await dialogOpen(), "manuscript dialog should open (redact mode falls back to warn)");
-  await chat.screenshot({ path: join(shots, "manuscript-dialog.png") });
-  // actions: Paste anyway, Remove matching passages, Remove whole excerpt, Cancel. Default style "whole" is the outline button next to Cancel.
-  await chat.keyboard.press("Shift+Tab");
-  await chat.keyboard.press("Enter");
-  await chat.waitForTimeout(300);
-  const v = await composer();
-  assert(v.startsWith("Can you tighten this?") && v.includes("[MANUSCRIPT: Luminary]") && !v.includes("Corran"), `composer=${v}`);
-  await chat.locator("#prompt-textarea").fill("");
   await setSettings({ mode: "warn" });
 });
 
@@ -402,7 +368,7 @@ await shopB.waitForTimeout(3500);
 await check("says vs does: silent policy + AI widget shows a notice once", async () => {
   const st = await tabStateFor("https://shop-b.test/");
   assert(st?.mismatch?.services?.length === 1, `state=${JSON.stringify(st)}`);
-  assert(await shopB.evaluate(() => !!document.querySelector("sanity-shield-ui")), "notice should show");
+  assert(await shopB.evaluate(() => !!document.querySelector("black-swan-ui")), "notice should show");
   await shopB.screenshot({ path: join(shots, "says-vs-does.png") });
 });
 
@@ -418,7 +384,7 @@ await check("policy carried in page data: read in the background, no extra tab; 
   await shopC.close();
 });
 
-await check("policy drawn at runtime (background fetch fails): Shield reads it in a background tab, closes it and tells you", async () => {
+await check("policy drawn at runtime (background fetch fails): Black Swan reads it in a background tab, closes it and tells you", async () => {
   const shopEPage = await context.newPage();
   const opened = [];
   context.on("page", (p) => { opened.push(p); p.on("console", (m) => process.env.DEBUG && console.log("READER:", m.text())); });
@@ -430,7 +396,7 @@ await check("policy drawn at runtime (background fetch fails): Shield reads it i
   assert(!v.problem && v.flags.some((f) => f.category === "trains_ai"), `verdict=${JSON.stringify(v)} opened=${opened.length} urls=${opened.map((p) => p.url())} attempts=${JSON.stringify(attempts)}`);
   // Privacy and Terms links both need the browser here, so up to two reading tabs open, one at a time, and all close.
   assert(opened.length >= 1 && opened.length <= 2 && opened.every((p) => p.isClosed()), `reading tabs opened=${opened.length} closed=${opened.map((p) => p.isClosed())}`);
-  assert(await shopEPage.evaluate(() => !!document.querySelector("sanity-shield-ui")), "notice on the original tab");
+  assert(await shopEPage.evaluate(() => !!document.querySelector("black-swan-ui")), "notice on the original tab");
   await shopEPage.screenshot({ path: join(shots, "policy-read-notice.png") });
   const tabId = await sw.evaluate(async () => (await chrome.tabs.query({ url: "http://shop-e.test/" }))[0]?.id);
   const popupE = await context.newPage();
@@ -460,7 +426,7 @@ await check("page bar: slides in on a site whose policy trains AI, once", async 
   await p.goto("https://shop-a.test/");
   await p.waitForTimeout(3000);
   // shop-a was visited earlier (bar already shown there), so it must not show again
-  assert(!(await p.evaluate(() => !!document.querySelector("sanity-shield-ui"))), "bar should show once per site");
+  assert(!(await p.evaluate(() => !!document.querySelector("black-swan-ui"))), "bar should show once per site");
   await p.close();
 });
 
@@ -483,7 +449,7 @@ for (const theme of ["light", "dark"]) {
     await popup.waitForTimeout(500);
     await popup.screenshot({ path: join(shots, `popup-${name}-${theme}.png`), fullPage: true });
   }
-  for (const s of ["welcome", "protection", "policies", "manuscripts"]) {
+  for (const s of ["welcome", "protection", "policies", "words"]) {
     await opts.goto(`chrome-extension://${extId}/options.html#${s}`);
     await opts.waitForTimeout(400);
     await opts.screenshot({ path: join(shots, `options-${s}-${theme}.png`), fullPage: true });
@@ -514,7 +480,7 @@ await check("diagnostic report: shows versions and switches, no private data", a
   await p.getByRole("button", { name: "Show report" }).click();
   const text = await p.getByLabel("Diagnostic report").inputValue();
   assert(text.includes("Detector self-test: passed") && text.includes("Version: "), text.slice(0, 300));
-  assert(text.includes("manuscripts: 1") && !text.includes("Luminary") && !text.includes("Corran"), "no manuscript names or text");
+  assert(text.includes("private words: ") && !/manuscript/i.test(text), "no manuscript lines");
   await p.screenshot({ path: join(shots, "diagnostic-report.png"), fullPage: true });
   await p.close();
 });

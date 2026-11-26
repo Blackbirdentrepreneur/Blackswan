@@ -1,11 +1,11 @@
-# Shield list server
+# Black Swan list server
 
 Builds the two files the extension downloads whole each day:
 
 - `verdicts.json`: human-reviewed policy verdicts for the top 200–300 sites
 - `blocklist.json`: AI chat and session-replay services (from `../data/blocklist.json`)
 
-It reuses Sanity's crawler: `sanity_shield/fetch_page.py` and `sanity_shield/clean_page.py` are copies of
+It reuses Sanity's crawler: `black_swan/fetch_page.py` and `black_swan/clean_page.py` are copies of
 `sanity-query/agent_crawl/scripts/` (robots.txt, 3 s per domain, honest User-Agent, ETag / Last-Modified,
 weekly full fetch, content hashing). The keyword rules are the same file the extension uses
 (`../data/policy-rules.json`), so reviewed and auto-checked verdicts agree.
@@ -30,4 +30,4 @@ python3 publish.py                  # write out/verdicts.json and out/blocklist.
 
 ## Supabase
 
-This version keeps its state in files, so anyone can rerun the pipeline from the open-source repo. To run it next to Sanity's monitor instead, the same steps map onto `monitored_pages` / `page_snapshots`-style tables (`shield_policy_pages`, `shield_policy_snapshots`, `shield_clauses`). Write that migration for Buddy to apply; don't push it.
+This version keeps its state in files, so anyone can rerun the pipeline from the open-source repo. To run it next to Sanity's monitor instead, the same steps map onto `monitored_pages` / `page_snapshots`-style tables (`blackswan_policy_pages`, `blackswan_policy_snapshots`, `blackswan_clauses`). Write that migration for Buddy to apply; don't push it.

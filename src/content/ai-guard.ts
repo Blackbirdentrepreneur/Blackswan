@@ -1,10 +1,8 @@
 // Layer 1: runs on AI chat sites. Checks text on paste and on send, entirely on this device.
 // This script makes no network requests and never puts typed text in a message.
 import { groupsOf, LABEL, maskValue, redact, scanText } from "../detect";
-import { loadManuscriptsForMatching } from "../manuscript/store";
-import { matchManuscripts, CHUNK_WORDS, tokenize, type LoadedManuscript } from "../manuscript/fingerprint";
 import { activeCustomWords, effectiveRule, groupEnabled, modeFor, siteOf } from "../shared/settings";
-import { KEYS, getHashSalt, getSettings } from "../shared/storage";
+import { KEYS, getSettings } from "../shared/storage";
 import type { Finding, Mode, Settings } from "../shared/types";
 import { readFileText } from "../files/extract";
 import { EDITABLE, GENERIC_SEND, siteForHost, type AiSite } from "./ai-sites";
@@ -14,12 +12,10 @@ import { setTheme, showBadge, showDialog, type DialogItem } from "./ui/overlay";
 type Kind = "paste" | "send";
 
 let settings: Settings | null = null;
-let manuscripts: LoadedManuscript[] = [];
-let salt = "";
 let bypassPaste = false;
 let bypassSend = false;
 let busy = false;
-const approved = { path: location.pathname, values: new Set<string>(), manuscripts: new Set<string>() };
+const approved = { path: location.pathname, values: new Set<string>() };
 
 const host = location.hostname;
 const site = siteOf(host);
@@ -37,13 +33,11 @@ function active(): boolean {
 async function loadState(): Promise<void> {
   settings = await getSettings();
   setTheme(settings.theme);
-  salt = await getHashSalt();
-  manuscripts = groupEnabled(settings, "manuscripts", site) ? await loadManuscriptsForMatching(settings.pro) : [];
 }
 
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "local") return;
-  if (KEYS.settings in changes || KEYS.manuscripts in changes || Object.keys(changes).some((k) => k.startsWith("mshash:"))) {
+  if (KEYS.settings in changes) {
     void loadState();
   }
 });
@@ -53,7 +47,6 @@ function approvals() {
   if (approved.path !== location.pathname) {
     approved.path = location.pathname;
     approved.values.clear();
-    approved.manuscripts.clear();
   }
   return approved;
 }
@@ -69,30 +62,6 @@ function quickScan(text: string): Finding[] {
   const a = approvals();
   return scanText(text, { groups, entropyCheck: s.entropyCheck, customWords: activeCustomWords(s) }).filter((f) => !a.values.has(f.value));
 }
-
-function mightHaveManuscript(text: string): boolean {
-  return manuscripts.length > 0 && tokenize(text).length >= CHUNK_WORDS;
-}
-
-async function manuscriptScan(text: string): Promise<Finding[]> {
-  const a = approvals();
-  const live = manuscripts.filter((m) => !a.manuscripts.has(m.id));
-  const matches = await matchManuscripts(text, live, salt);
-  return matches.flatMap((m) =>
-    m.ranges.map(([start, end]) => ({
-      type: "manuscript" as const,
-      start,
-      end,
-      value: text.slice(start, end),
-      confidence: "high" as const,
-      detail: m.name,
-      msId: m.id,
-      msMatches: m.matches,
-    })),
-  );
-}
-
-type MsFinding = Finding & { msId?: string; msMatches?: number };
 
 // ---------------------------------------------------------------- editor helpers
 
@@ -206,32 +175,10 @@ function triggerSend(el: HTMLElement, button: HTMLElement | null): void {
 
 // ---------------------------------------------------------------- decisions
 
-function redactManuscripts(text: string, findings: MsFinding[], style: "whole" | "passages"): Finding[] {
-  const ms = findings.filter((f) => f.type === "manuscript");
-  const other = findings.filter((f) => f.type !== "manuscript");
-  if (!ms.length || style === "passages") return findings;
-  // "Whole excerpt": one placeholder from the first matching passage to the last.
-  const start = Math.min(...ms.map((f) => f.start));
-  const end = Math.max(...ms.map((f) => f.end));
-  const names = [...new Set(ms.map((f) => f.detail))].join(", ");
-  return [...other.filter((f) => f.end <= start || f.start >= end), { type: "manuscript", start, end, value: text.slice(start, end), confidence: "high", detail: names }];
-}
-
-function describe(findings: MsFinding[]): { title: string; body: string; items: DialogItem[] } {
-  const ms = findings.filter((f) => f.type === "manuscript");
-  const other = findings.filter((f) => f.type !== "manuscript");
-  const items: DialogItem[] = [];
-  const msNames = new Map<string, number>();
-  for (const f of ms) msNames.set(f.detail!, Math.max(msNames.get(f.detail!) ?? 0, f.msMatches ?? 0));
-  for (const [name, n] of msNames) items.push({ what: `From ${name}`, value: `${n} matching passages` });
-  for (const f of other) items.push({ what: f.detail && f.type === "api_key" ? f.detail : LABEL[f.type], value: maskValue(f), low: f.confidence === "low" });
-  const firstMs = [...msNames.keys()][0];
-  const title = firstMs
-    ? `This looks like it's from ${firstMs}`
-    : other.length === 1
-      ? `This includes a ${LABEL[other[0].type].toLowerCase()}`
-      : "This includes private information";
-  const body = `${site} is an AI site. Once it's sent, Shield can't take it back.`;
+function describe(findings: Finding[]): { title: string; body: string; items: DialogItem[] } {
+  const items: DialogItem[] = findings.map((f) => ({ what: f.detail && f.type === "api_key" ? f.detail : LABEL[f.type], value: maskValue(f), low: f.confidence === "low" }));
+  const title = findings.length === 1 ? `This includes a ${LABEL[findings[0].type].toLowerCase()}` : "This includes private information";
+  const body = `${site} is an AI site. Once it's sent, Black Swan can't take it back.`;
   return { title, body, items };
 }
 
@@ -240,12 +187,9 @@ function summary(findings: Finding[]): string {
   return labels.length > 2 ? `${labels.slice(0, 2).join(", ")} and more` : labels.join(" and ");
 }
 
-async function decide(kind: Kind, text: string, findings: MsFinding[], saved: Saved, button: HTMLElement | null): Promise<void> {
+async function decide(kind: Kind, text: string, findings: Finding[], saved: Saved, button: HTMLElement | null): Promise<void> {
   const s = settings!;
-  let mode: Mode = modeFor(s, site);
-  const hasMs = findings.some((f) => f.type === "manuscript");
-  // Manuscripts default to warn/block: auto-redact only when the user turned it on.
-  if (mode === "redact" && hasMs && !s.manuscriptAutoRedact) mode = "warn";
+  const mode: Mode = modeFor(s, site);
   void sendSafe({ type: "caught", groups: groupsOf(findings) });
 
   const apply = (text2: string) => {
@@ -258,30 +202,22 @@ async function decide(kind: Kind, text: string, findings: MsFinding[], saved: Sa
   };
 
   if (mode === "block") {
-    showBadge(`Shield stopped this ${kind}: ${summary(findings)}.`);
+    showBadge(`Black Swan stopped this ${kind}: ${summary(findings)}.`);
     return;
   }
   if (mode === "redact") {
-    apply(redact(text, redactManuscripts(text, findings, s.manuscriptRedact)));
-    showBadge(`Shield replaced ${summary(findings)} before ${kind === "paste" ? "pasting" : "sending"}.`);
+    apply(redact(text, findings));
+    showBadge(`Black Swan replaced ${summary(findings)} before ${kind === "paste" ? "pasting" : "sending"}.`);
     return;
   }
 
   const { title, body, items } = describe(findings);
-  type Choice = "cancel" | "redact" | "redact_whole" | "redact_passages" | "anyway";
+  type Choice = "cancel" | "redact" | "anyway";
   const actions: { id: Choice; label: string; style: "primary" | "outline" | "ghost" }[] = [
     { id: "anyway", label: kind === "paste" ? "Paste anyway" : "Send anyway", style: "ghost" },
+    { id: "redact", label: "Redact", style: "outline" },
+    { id: "cancel", label: "Cancel", style: "primary" },
   ];
-  if (hasMs) {
-    const preferWhole = s.manuscriptRedact === "whole";
-    actions.push(
-      { id: preferWhole ? "redact_passages" : "redact_whole", label: preferWhole ? "Remove matching passages" : "Remove whole excerpt", style: "outline" },
-      { id: preferWhole ? "redact_whole" : "redact_passages", label: preferWhole ? "Remove whole excerpt" : "Remove matching passages", style: "outline" },
-    );
-  } else {
-    actions.push({ id: "redact", label: "Redact", style: "outline" });
-  }
-  actions.push({ id: "cancel", label: "Cancel", style: "primary" });
 
   const choice = await showDialog<Choice>({
     title,
@@ -297,10 +233,7 @@ async function decide(kind: Kind, text: string, findings: MsFinding[], saved: Sa
   }
   if (choice === "anyway") {
     const a = approvals();
-    for (const f of findings) {
-      if (f.type === "manuscript" && f.msId) a.manuscripts.add(f.msId);
-      else a.values.add(f.value);
-    }
+    for (const f of findings) a.values.add(f.value);
     if (kind === "paste") {
       restoreSelection(saved);
       insertText(saved.el, text);
@@ -310,13 +243,12 @@ async function decide(kind: Kind, text: string, findings: MsFinding[], saved: Sa
     }
     return;
   }
-  const style = choice === "redact_whole" ? "whole" : "passages";
-  apply(redact(text, redactManuscripts(text, findings, style)));
+  apply(redact(text, findings));
 }
 
 /**
- * Shared flow for paste and send. Must call preventDefault synchronously, so the quick
- * rule-based scan runs first; the manuscript check (hashing) is async and runs after.
+ * Shared flow for paste and send. The scan is synchronous, so preventDefault is called
+ * before the site sees the event.
  */
 function intercept(e: Event, kind: Kind, el: HTMLElement, text: string, button: HTMLElement | null): void {
   if (!text.trim()) return;
@@ -326,26 +258,17 @@ function intercept(e: Event, kind: Kind, el: HTMLElement, text: string, button: 
     e.stopImmediatePropagation();
     return;
   }
-  const quick = quickScan(text);
-  const maybeMs = groupEnabled(settings!, "manuscripts", site) && mightHaveManuscript(text);
-  if (!quick.length && !maybeMs) return;
+  const findings = quickScan(text).sort((a, b) => a.start - b.start);
+  if (!findings.length) return;
   e.preventDefault();
   e.stopImmediatePropagation();
   const saved = saveSelection(el);
   busy = true;
   (async () => {
-    const ms = maybeMs ? await manuscriptScan(text) : [];
-    const findings = [...ms, ...quick.filter((q) => !ms.some((m) => q.start < m.end && m.start < q.end))].sort((a, b) => a.start - b.start);
-    if (!findings.length) {
-      restoreSelection(saved);
-      if (kind === "paste") insertText(el, text);
-      else triggerSend(el, button);
-      return;
-    }
     await decide(kind, text, findings, saved, button);
   })()
     .catch((err) => {
-      console.warn("[Sanity Shield]", err);
+      console.warn("[Black Swan]", err);
       void sendSafe({ type: "reportError", where: "ai-guard", message: String((err as Error)?.message ?? err).slice(0, 200) });
     })
     .finally(() => (busy = false));
@@ -413,7 +336,7 @@ const fileKey = (f: File) => `${f.name}|${f.size}|${f.lastModified}`;
 
 interface FileCheck {
   file: File;
-  findings: MsFinding[];
+  findings: Finding[];
   unread?: string;
 }
 
@@ -423,10 +346,7 @@ async function checkFile(file: File): Promise<FileCheck> {
     const why = r.reason === "too_big" ? "it's too large to read" : r.reason === "no_text" ? "it has no readable text (a scan or images)" : r.reason === "unreadable" ? "it couldn't be opened" : "";
     return { file, findings: [], unread: why || undefined };
   }
-  const quick = quickScan(r.text);
-  const ms = groupEnabled(settings!, "manuscripts", site) && mightHaveManuscript(r.text) ? await manuscriptScan(r.text) : [];
-  const findings = [...ms, ...quick.filter((q) => !ms.some((m) => q.start < m.end && m.start < q.end))];
-  return { file, findings };
+  return { file, findings: quickScan(r.text) };
 }
 
 function fileItems(checks: FileCheck[]): DialogItem[] {
@@ -434,12 +354,9 @@ function fileItems(checks: FileCheck[]): DialogItem[] {
   const items: DialogItem[] = [];
   for (const c of checks) {
     const prefix = many ? `${c.file.name}: ` : "";
-    const ms = new Map<string, number>();
-    for (const f of c.findings) if (f.type === "manuscript") ms.set(f.detail!, Math.max(ms.get(f.detail!) ?? 0, f.msMatches ?? 0));
-    for (const [name, n] of ms) items.push({ what: `${prefix}From ${name}`, value: `${n} matching passages` });
     // One line per kind of data, with a count, so a spreadsheet of 500 emails stays readable.
     const byType = new Map<string, Finding[]>();
-    for (const f of c.findings) if (f.type !== "manuscript") byType.set(f.type, [...(byType.get(f.type) ?? []), f]);
+    for (const f of c.findings) byType.set(f.type, [...(byType.get(f.type) ?? []), f]);
     for (const [, list] of byType) {
       const f = list[0];
       const label = f.detail && f.type === "api_key" ? f.detail : LABEL[f.type];
@@ -485,7 +402,7 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
     const unread = checks.filter((c) => c.unread && /\.(pdf|docx?|xlsx?|pptx?|txt|csv|rtf|odt)$/i.test(c.file.name));
     if (!flagged.length) {
       proceed();
-      if (unread.length) showBadge(`Shield couldn't check ${unread[0].file.name}: ${unread[0].unread}.`, 6000);
+      if (unread.length) showBadge(`Black Swan couldn't check ${unread[0].file.name}: ${unread[0].unread}.`, 6000);
       return;
     }
     const all = flagged.flatMap((c) => c.findings);
@@ -495,33 +412,32 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
     // Files can't be redacted in place, so Redact mode asks instead.
     if (modeFor(settings!, site) === "block") {
       cancel();
-      showBadge(`Shield stopped this upload: ${fileLabel} includes ${summary(all)}.`, 6000);
+      showBadge(`Black Swan stopped this upload: ${fileLabel} includes ${summary(all)}.`, 6000);
       return;
     }
-    const ms = all.find((f) => f.type === "manuscript");
     const choice = await showDialog<"cancel" | "anyway">({
-      title: ms ? `${fileLabel} looks like it's from ${ms.detail}` : `${fileLabel} includes private information`,
-      body: `${site} is an AI site. Once a file is uploaded, Shield can't take it back.`,
+      title: `${fileLabel} includes private information`,
+      body: `${site} is an AI site. Once a file is uploaded, Black Swan can't take it back.`,
       items: fileItems(flagged),
       actions: [
         { id: "anyway", label: "Upload anyway", style: "ghost" },
         { id: "cancel", label: "Don't upload", style: "primary" },
       ],
       cancelId: "cancel",
-      foot: modeFor(settings!, site) === "redact" ? "Shield can't redact inside a file, so it asks instead." : undefined,
+      foot: modeFor(settings!, site) === "redact" ? "Black Swan can't redact inside a file, so it asks instead." : undefined,
     });
     if (choice === "anyway") proceed();
     else cancel();
   })().catch((err) => {
-    console.warn("[Sanity Shield]", err);
+    console.warn("[Black Swan]", err);
     void sendSafe({ type: "reportError", where: "upload-check", message: String((err as Error)?.message ?? err).slice(0, 200) });
     proceed(); // never lose the user's file because a check failed
   });
 }
 
-// The site's file picker. "input" and "change" can't be cancelled, so Shield holds them until the
+// The site's file picker. "input" and "change" can't be cancelled, so Black Swan holds them until the
 // check is done, then hands the same files to the site. The picker may sit inside a web component's
-// shadow DOM: "input" still reaches the window (it's composed), "change" doesn't, so Shield also holds
+// shadow DOM: "input" still reaches the window (it's composed), "change" doesn't, so Black Swan also holds
 // "change" on the element itself. (picker-bridge.ts brings pickers that aren't on the page onto it.)
 const pendingInputs = new WeakSet<HTMLInputElement>();
 
@@ -547,7 +463,7 @@ function onPickerInput(e: Event): void {
   pendingInputs.add(input);
   // Capture listeners on the target run before the site's own listeners on it.
   input.addEventListener("change", holdChange, true);
-  console.info(`[Sanity Shield] checking ${files.length} file(s) before upload`);
+  console.info(`[Black Swan] checking ${files.length} file(s) before upload`);
   interceptFiles(e, files, "picker", () => {
     pendingInputs.delete(input);
     input.dispatchEvent(new Event("input", { bubbles: true, composed: true }));

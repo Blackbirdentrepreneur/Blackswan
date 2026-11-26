@@ -5,7 +5,7 @@ import pytest
 
 import crawl
 import publish
-from sanity_shield import fetch_page, rules, store
+from black_swan import fetch_page, rules, store
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = json.loads((ROOT / "tests" / "fixtures" / "policy-cases.json").read_text())["cases"]

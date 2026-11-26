@@ -1,5 +1,5 @@
 // Build the extension into dist/. Run with Bun: `bun run build` (add --watch to rebuild on change).
-// Output is not minified on purpose: anyone can read exactly what Shield runs.
+// Output is not minified on purpose: anyone can read exactly what Black Swan runs.
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync, watch } from "node:fs";
 import { join } from "node:path";
 import { aiMatchPatterns } from "../src/content/ai-sites";

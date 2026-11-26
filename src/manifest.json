@@ -1,15 +1,15 @@
 {
   "manifest_version": 3,
-  "name": "Sanity Shield",
-  "short_name": "Shield",
-  "version": "0.1.0",
+  "name": "Black Swan",
+  "short_name": "Black Swan",
+  "version": "0.3.0",
   "description": "Stops what you type from reaching AI without your say-so. Every check runs on your device.",
   "homepage_url": "https://sanityquery.com",
   "minimum_chrome_version": "120",
   "icons": { "16": "icons/icon-16.png", "32": "icons/icon-32.png", "48": "icons/icon-48.png", "128": "icons/icon-128.png" },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Sanity Shield",
+    "default_title": "Black Swan",
     "default_icon": { "16": "icons/icon-16.png", "32": "icons/icon-32.png" }
   },
   "options_page": "options.html",

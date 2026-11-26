@@ -25,8 +25,8 @@ import argparse
 import sys
 from datetime import datetime, timedelta, timezone
 
-from sanity_shield import clean_page, fetch_page, rules
-from sanity_shield.store import clause_id, load_review, load_sites, load_snapshot, now, save_review, save_snapshot
+from black_swan import clean_page, fetch_page, rules
+from black_swan.store import clause_id, load_review, load_sites, load_snapshot, now, save_review, save_snapshot
 
 FULL_FETCH_EVERY = timedelta(days=7)  # same safety net as Sanity's monitor_fetch.py
 CANDIDATES_PER_CATEGORY = 10  # reviewers see more candidates than auto-scan shows

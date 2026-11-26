@@ -1,7 +1,7 @@
 {
   "version": 1,
   "generatedAt": "2026-11-24T00:00:00Z",
-  "note": "Starter list bundled with the extension. The live list is downloaded daily from the Shield list server. Review before launch.",
+  "note": "Starter list bundled with the extension. The live list is downloaded daily from the Black Swan list server. Review before launch.",
   "services": [
     { "id": "intercom", "name": "Intercom (Fin AI)", "category": "ai_chat", "domains": ["intercom.io", "intercomcdn.com", "intercomassets.com"] },
     { "id": "drift", "name": "Drift", "category": "ai_chat", "domains": ["drift.com", "driftt.com", "driftcdn.com"] },

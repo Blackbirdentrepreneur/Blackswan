@@ -8,7 +8,7 @@ import { levelsOf, policySilentOnAi } from "../policy/analyze";
 import { answers, hasConcern, siteName } from "../policy/summary";
 import type { Message, TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
-import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, set, type PolicyAlert } from "../shared/storage";
+import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, removeRetiredData, set, type PolicyAlert } from "../shared/storage";
 import type { PageReport, Settings, SiteVerdict, VerdictList } from "../shared/types";
 import { LIST_REFRESH_MINUTES } from "../shared/config";
 import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh, mergeRendered } from "./autoscan";
@@ -48,7 +48,7 @@ async function updateBadge(tabId: number, st: TabState): Promise<void> {
   await chrome.action.setBadgeBackgroundColor({ tabId, color: st.mismatch ? "#B8860B" : "#943B1F" }).catch(() => {});
   await chrome.action.setBadgeText({ tabId, text }).catch(() => {});
   const levels = levelsOf(st.verdict);
-  const title = ["Sanity Shield", blocked ? `${blocked} AI/recording service${blocked > 1 ? "s" : ""} blocked` : "", st.verdict && levels[0] !== "unknown" ? `Policy: ${levels[0].replace("_", " ")}` : ""]
+  const title = ["Black Swan", blocked ? `${blocked} AI/recording service${blocked > 1 ? "s" : ""} blocked` : "", st.verdict && levels[0] !== "unknown" ? `Policy: ${levels[0].replace("_", " ")}` : ""]
     .filter(Boolean)
     .join(" · ");
   await chrome.action.setTitle({ tabId, title }).catch(() => {});
@@ -75,7 +75,7 @@ async function evaluateTab(tabId: number, st: TabState, settings: Settings, allo
 }
 
 /**
- * The page bar: once Shield has a verdict for the site, slide in the key answers.
+ * The page bar: once Black Swan has a verdict for the site, slide in the key answers.
  * By default only when the policy says it trains on or shares your data. Once per site,
  * and again only when the flagged clauses change.
  */
@@ -131,7 +131,7 @@ export async function checkPolicyChanges(next: VerdictList): Promise<PolicyAlert
           type: "basic",
           iconUrl: chrome.runtime.getURL("icons/icon-128.png"),
           title: `${a.name ?? a.site} changed its policy`,
-          message: a.flags.length ? `New AI clause: “${a.flags[0].quote.slice(0, 140)}”` : "Open Shield to see what changed.",
+          message: a.flags.length ? `New AI clause: “${a.flags[0].quote.slice(0, 140)}”` : "Open Black Swan to see what changed.",
           priority: 1,
         })
         .catch(() => {});
@@ -148,7 +148,7 @@ chrome.notifications?.onClicked.addListener((id) => {
 
 /**
  * Pro licence check. For now Pro is a local toggle in settings. When accounts exist this will call
- * the Shield licence endpoint with only a licence token (never anything typed) and cache the answer.
+ * the Black Swan licence endpoint with only a licence token (never anything typed) and cache the answer.
  */
 async function checkLicence(): Promise<boolean> {
   return (await getSettings()).pro;
@@ -170,7 +170,7 @@ async function syncExtraSites(settings: Settings): Promise<void> {
         { id: id + "-bridge", matches, js: ["content/picker-bridge.js"], runAt: "document_start", allFrames: false, persistAcrossSessions: true, world: "MAIN" },
         { id, matches, js: ["content/ai-guard.js"], runAt: "document_start", allFrames: false, persistAcrossSessions: true },
       ])
-      .catch((e) => console.warn("[Sanity Shield] could not register extra AI sites", e));
+      .catch((e) => console.warn("[Black Swan] could not register extra AI sites", e));
   }
 }
 
@@ -206,6 +206,8 @@ async function setup(): Promise<void> {
 }
 
 chrome.runtime.onInstalled.addListener((details) => {
+  // Protected manuscripts were removed in 0.3.0: delete their names and hashes from earlier installs.
+  if (details.reason === "update") void removeRetiredData();
   void setup().then(() => refreshAll());
   if (details.reason === "install") void chrome.tabs.create({ url: chrome.runtime.getURL("options.html#welcome") });
 });
@@ -247,7 +249,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
 
     case "pageReport": {
       if (tabId === undefined || sender.frameId !== 0) return false;
-      if (isReadingTab(tabId)) return false; // a tab Shield opened to read a policy
+      if (isReadingTab(tabId)) return false; // a tab Black Swan opened to read a policy
       const settings = await getSettings();
       const report: PageReport = { ...msg.report, site: siteOf(sender.tab?.url ?? msg.report.site) };
       const st = await tabState(tabId);
@@ -359,7 +361,7 @@ chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {
   // Only this extension's own scripts and pages may talk to the worker.
   if (sender.id !== chrome.runtime.id) return false;
   handle(msg, sender).then(sendResponse, (e) => {
-    console.warn("[Sanity Shield]", e);
+    console.warn("[Black Swan]", e);
     void recordError(`background:${(msg as Message)?.type ?? "?"}`, e);
     sendResponse(undefined);
   });

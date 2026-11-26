@@ -10,8 +10,8 @@ Rules, so the published list can be trusted:
   - isNew marks clauses first seen at the latest policy change (for Pro change alerts).
 
 Upload out/ to the Cloudflare location in src/shared/config.ts (LIST_BASE_URL), e.g.
-    npx wrangler r2 object put shield-lists/shield/v1/verdicts.json --file out/verdicts.json
-    npx wrangler r2 object put shield-lists/shield/v1/blocklist.json --file out/blocklist.json
+    npx wrangler r2 object put blackswan-lists/blackswan/v1/verdicts.json --file out/verdicts.json
+    npx wrangler r2 object put blackswan-lists/blackswan/v1/blocklist.json --file out/blocklist.json
 
 Usage:
     python3 publish.py
@@ -24,8 +24,8 @@ import re
 import shutil
 import sys
 
-from sanity_shield import rules
-from sanity_shield.store import OUT, all_reviews, load_sites, load_snapshot, now
+from black_swan import rules
+from black_swan.store import OUT, all_reviews, load_sites, load_snapshot, now
 
 ROOT_DATA = rules.ROOT / "data"
 

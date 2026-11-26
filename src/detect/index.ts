@@ -20,7 +20,6 @@ export const PLACEHOLDER: Record<DataType, string> = {
   secret: "[SECRET]",
   password: "[PASSWORD]",
   custom_word: "[REDACTED]",
-  manuscript: "[MANUSCRIPT]",
 };
 
 export const LABEL: Record<DataType, string> = {
@@ -33,7 +32,6 @@ export const LABEL: Record<DataType, string> = {
   secret: "Possible secret",
   password: "Password",
   custom_word: "Private word",
-  manuscript: "Manuscript text",
 };
 
 function escapeRe(s: string): string {
@@ -68,7 +66,7 @@ export function resolveOverlaps(findings: Finding[]): Finding[] {
   return kept.sort((a, b) => a.start - b.start);
 }
 
-/** Every rule-based check (all but manuscripts, which need hashing). Pure and synchronous. */
+/** Every check. Pure and synchronous. */
 export function scanText(text: string, opts: ScanOptions): Finding[] {
   const on = (g: DetectorGroup) => opts.groups[g] !== false;
   const all: Finding[] = [];
@@ -86,8 +84,7 @@ export function scanText(text: string, opts: ScanOptions): Finding[] {
 export function redact(text: string, findings: Finding[]): string {
   let out = text;
   for (const f of [...resolveOverlaps(findings)].sort((a, b) => b.start - a.start)) {
-    const ph = f.type === "manuscript" && f.detail ? `[MANUSCRIPT: ${f.detail}]` : PLACEHOLDER[f.type];
-    out = out.slice(0, f.start) + ph + out.slice(f.end);
+    out = out.slice(0, f.start) + PLACEHOLDER[f.type] + out.slice(f.end);
   }
   return out;
 }
@@ -99,7 +96,6 @@ export function groupsOf(findings: Finding[]): DetectorGroup[] {
 /** A preview that shows what was found without repeating the whole value on screen. */
 export function maskValue(f: Finding): string {
   const v = f.value.replace(/\s+/g, " ");
-  if (f.type === "manuscript") return `“${v.length > 60 ? v.slice(0, 57) + "…" : v}”`;
   if (f.type === "custom_word") return v;
   if (f.type === "email") {
     const [user, domain] = v.split("@");

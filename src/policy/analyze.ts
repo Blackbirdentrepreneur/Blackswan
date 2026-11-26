@@ -2,7 +2,7 @@
 // and the server crawler applies the same file, so auto-scan and the reviewed list agree.
 // Runs in the background worker, which has no DOM, so HTML is handled with plain string rules.
 import rulesJson from "../../data/policy-rules.json";
-import { decodeXmlEntities } from "../manuscript/docx";
+import { decodeXmlEntities } from "../files/docx";
 import type { PolicyCategory, PolicyFlag, SiteVerdict } from "../shared/types";
 
 interface RawRules {

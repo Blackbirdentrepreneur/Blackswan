@@ -1,4 +1,4 @@
-// Shared types for every part of Sanity Shield.
+// Shared types for every part of Black Swan.
 
 export type Mode = "warn" | "block" | "redact";
 
@@ -11,11 +11,10 @@ export type DataType =
   | "api_key"
   | "secret"
   | "password"
-  | "custom_word"
-  | "manuscript";
+  | "custom_word";
 
 /** Detector groups, as the user sees them in settings. */
-export type DetectorGroup = "personal" | "financial" | "secrets" | "manuscripts" | "custom";
+export type DetectorGroup = "personal" | "financial" | "secrets" | "custom";
 
 export const GROUP_OF: Record<DataType, DetectorGroup> = {
   email: "personal",
@@ -27,7 +26,6 @@ export const GROUP_OF: Record<DataType, DetectorGroup> = {
   secret: "secrets",
   password: "secrets",
   custom_word: "custom",
-  manuscript: "manuscripts",
 };
 
 export interface Finding {
@@ -38,14 +36,14 @@ export interface Finding {
   value: string;
   /** "high" = format + checksum or known key prefix; "low" = heuristic (e.g. random-looking string). */
   confidence: "high" | "low";
-  /** Extra detail shown to the user, e.g. "OpenAI key" or the manuscript name. */
+  /** Extra detail shown to the user, e.g. "OpenAI key". */
   detail?: string;
 }
 
 export interface SiteRule {
   /** Data groups not checked on this site (Pro custom rule). */
   skipGroups?: DetectorGroup[];
-  /** Turn Shield's typing checks off on this site entirely (Pro custom rule). */
+  /** Turn Black Swan's typing checks off on this site entirely (Pro custom rule). */
   off?: boolean;
 }
 
@@ -60,10 +58,6 @@ export interface Settings {
   groups: Record<DetectorGroup, boolean>;
   /** Flag random-looking strings that might be secrets (lower confidence). */
   entropyCheck: boolean;
-  /** Manuscripts: what Redact removes. */
-  manuscriptRedact: "whole" | "passages";
-  /** Manuscripts default to warn/block. Only auto-redact them when the user turns this on. */
-  manuscriptAutoRedact: boolean;
   /** Check files attached on AI sites (documents, spreadsheets, PDFs, text and code files). */
   checkUploads: boolean;
   customWords: string[];
@@ -78,18 +72,10 @@ export interface Settings {
   changeAlerts: boolean;
   /** Pro is stubbed with a local toggle until licensing exists. */
   pro: boolean;
-  /** Light, dark, or follow the system. */
+  /** Kept so older saved settings load; Black Swan has one dark theme. */
   theme: "auto" | "light" | "dark";
   /** When the bar slides in after a policy check: only for sites that train on or share your data, always, or never. */
   pageBar: "concerns" | "always" | "never";
-}
-
-export interface ManuscriptRecord {
-  id: string;
-  name: string;
-  createdAt: string;
-  wordCount: number;
-  chunkCount: number;
 }
 
 /** Policy verdict levels, most serious first. */

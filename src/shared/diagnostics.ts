@@ -1,8 +1,8 @@
 // "Copy diagnostic report": what a tester pastes into a bug report. Built on the device, shown in full
-// before copying, and never sent anywhere by Shield. It holds no typed text, file contents, manuscript
-// names, private words or browsing history: only versions, switches, counts and recent error messages.
+// before copying, and never sent anywhere by Black Swan. It holds no typed text, file contents,
+// private words or browsing history: only versions, switches, counts and recent error messages.
 import { scanText } from "../detect";
-import { KEYS, get, getBlocklist, getManuscripts, getSettings, getVerdictList } from "./storage";
+import { KEYS, get, getBlocklist, getSettings, getVerdictList } from "./storage";
 import type { SiteVerdict } from "./types";
 
 export const ERRORS_KEY = "recentErrors"; // chrome.storage.session: { at, where, message }[]
@@ -38,9 +38,8 @@ function selfTest(): string {
 }
 
 export async function buildDiagnosticReport(): Promise<string> {
-  const [settings, manuscripts, blocklist, verdicts, autoVerdicts, listsUpdatedAt] = await Promise.all([
+  const [settings, blocklist, verdicts, autoVerdicts, listsUpdatedAt] = await Promise.all([
     getSettings(),
-    getManuscripts(),
     getBlocklist(),
     getVerdictList(),
     get<Record<string, SiteVerdict>>(KEYS.autoVerdicts),
@@ -52,16 +51,15 @@ export async function buildDiagnosticReport(): Promise<string> {
   for (const v of Object.values(autoVerdicts ?? {})) if (v.problem) problems[v.problem] = (problems[v.problem] ?? 0) + 1;
 
   const lines = [
-    "Sanity Shield diagnostic report",
+    "Black Swan diagnostic report",
     `Generated: ${new Date().toISOString()}`,
     `Version: ${chrome.runtime.getManifest().version}`,
     `Browser: ${navigator.userAgent}`,
     `Detector self-test: ${selfTest()}`,
     "",
     "Settings",
-    `  mode=${settings.mode} theme=${settings.theme} pro=${settings.pro}`,
+    `  mode=${settings.mode} pro=${settings.pro}`,
     `  checks: ${Object.entries(settings.groups).map(([k, v]) => `${k}=${v ? "on" : "off"}`).join(" ")} randomStrings=${settings.entropyCheck} uploads=${settings.checkUploads}`,
-    `  manuscripts: ${manuscripts.length} (redact=${settings.manuscriptRedact}, autoRedact=${settings.manuscriptAutoRedact})`,
     `  private words: ${settings.customWords.length}`,
     `  per-site modes: ${Object.keys(settings.siteModes).length}, Pro site rules: ${Object.keys(settings.siteRules).length}, extra AI sites: ${settings.extraAiSites.length}`,
     `  script blocking=${settings.scriptBlocking}, sites with allowed widgets: ${Object.keys(settings.allowedServices).length}, blocking rules active: ${rules.length}`,
@@ -76,7 +74,7 @@ export async function buildDiagnosticReport(): Promise<string> {
     `Recent errors (this browser session): ${errors.length ? "" : "none"}`,
     ...errors.map((e) => `  ${e.at} [${e.where}] ${e.message}`),
     "",
-    "This report has no typed text, file contents, manuscript names, private words or list of sites you visited.",
+    "This report has no typed text, file contents, private words or list of sites you visited.",
   ];
   return lines.join("\n");
 }

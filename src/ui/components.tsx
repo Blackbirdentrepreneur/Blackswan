@@ -1,28 +1,24 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { KEYS, getSettings, updateSettings } from "../shared/storage";
 import type { Mode, Settings } from "../shared/types";
+import { SWAN_PATH, WING_PATH } from "./tokens";
 
-/** The shield with its halo. `inv` colors it for the dark header (white in dark mode). */
-export function Mark({ size = 26, inv = false }: { size?: number; inv?: boolean }) {
+/** The Black Swan mark: the swan on its gold disc. `inv` is kept for older call sites; the mark is the same everywhere. */
+export function Mark({ size = 26 }: { size?: number; inv?: boolean }) {
   return (
-    <svg className="shield-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <ellipse cx="16" cy="5.5" rx="9" ry="2.8" fill="none" stroke={inv ? "var(--inv-halo)" : "var(--yellow-edge)"} strokeWidth="2.6" />
-      <path d="M16 10 6.5 13.5v6c0 5.4 4 9 9.5 10.5 5.5-1.5 9.5-5.1 9.5-10.5v-6z" fill={inv ? "var(--inv-shield)" : "var(--ink)"} />
+    <svg className="shield-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" style={{ width: size, height: size }}>
+      <circle cx="16" cy="16" r="16" fill="#e3af35" />
+      <path fill="#09090b" d={SWAN_PATH} />
+      <path fill="none" stroke="#e3af35" strokeWidth="0.9" strokeLinecap="round" d={WING_PATH} />
     </svg>
   );
 }
 
-/** Apply the theme setting (auto follows the system) to <html data-theme>. */
-export function useTheme(setting: "auto" | "light" | "dark" | undefined): void {
+/** Black Swan has one (dark) theme; this keeps <html data-theme> set for any CSS that reads it. */
+export function useTheme(_setting?: "auto" | "light" | "dark"): void {
   useEffect(() => {
-    const mq = matchMedia("(prefers-color-scheme: dark)");
-    const apply = () => {
-      document.documentElement.dataset.theme = setting === "light" || setting === "dark" ? setting : mq.matches ? "dark" : "light";
-    };
-    apply();
-    mq.addEventListener("change", apply);
-    return () => mq.removeEventListener("change", apply);
-  }, [setting]);
+    document.documentElement.dataset.theme = "dark";
+  }, []);
 }
 
 export function Switch(props: { checked: boolean; onChange: (v: boolean) => void; label: string; disabled?: boolean }) {
@@ -60,7 +56,7 @@ export const MODE_OPTIONS: { value: Mode; label: string }[] = [
 export const MODE_HELP: Record<Mode, string> = {
   warn: "A pop-up shows what was found. You choose Send anyway, Redact, or Cancel.",
   block: "The paste or send is stopped, with a small note explaining why.",
-  redact: "Found items are swapped for placeholders like [EMAIL] before sending. Manuscript text still asks first unless you allow auto-redact.",
+  redact: "Found items are swapped for placeholders like [EMAIL] before sending.",
 };
 
 export function Setting(props: { label: ReactNode; help?: ReactNode; children: ReactNode; pro?: boolean }) {

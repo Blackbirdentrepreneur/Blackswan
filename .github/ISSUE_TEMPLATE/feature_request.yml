@@ -1,5 +1,5 @@
 name: Idea or request
-description: Suggest something Shield should do
+description: Suggest something Black Swan should do
 labels: [idea]
 body:
   - type: textarea
@@ -11,7 +11,7 @@ body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like Shield to do?
+      label: What would you like Black Swan to do?
   - type: markdown
     attributes:
-      value: Requests that would send typed text off the device, or use AI to read it, can't be accepted. Shield's promise is that every check runs locally.
+      value: Requests that would send typed text off the device, or use AI to read it, can't be accepted. Black Swan's promise is that every check runs locally.

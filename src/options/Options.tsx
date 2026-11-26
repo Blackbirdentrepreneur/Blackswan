@@ -1,25 +1,21 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { AI_SITES } from "../content/ai-sites";
-import { docxToText } from "../manuscript/docx";
-import { addManuscript, ManuscriptLimitError, removeManuscript, renameManuscript } from "../manuscript/store";
-import { FREE_MANUSCRIPT_LIMIT, siteOf } from "../shared/settings";
+import { siteOf } from "../shared/settings";
 import { KEYS, set, type PolicyAlert } from "../shared/storage";
-import type { DetectorGroup, ManuscriptRecord, Mode, Settings, Stats } from "../shared/types";
+import type { DetectorGroup, Mode, Settings, Stats } from "../shared/types";
 import { formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useSettings, useStored, useTheme } from "../ui/components";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
 
-type Section = "welcome" | "protection" | "manuscripts" | "words" | "sites" | "blocking" | "policies" | "alerts" | "appearance" | "plan" | "privacy";
+type Section = "welcome" | "protection" | "words" | "sites" | "blocking" | "policies" | "alerts" | "plan" | "privacy";
 
 const NAV: { id: Section; label: string; pro?: boolean }[] = [
   { id: "protection", label: "Protection" },
-  { id: "manuscripts", label: "Manuscripts" },
   { id: "words", label: "Private words", pro: true },
   { id: "sites", label: "Site rules" },
   { id: "blocking", label: "Hidden AI scripts" },
   { id: "policies", label: "Policy verdicts" },
   { id: "alerts", label: "Policy alerts", pro: true },
-  { id: "appearance", label: "Appearance" },
   { id: "plan", label: "Plan" },
   { id: "privacy", label: "Privacy" },
 ];
@@ -52,7 +48,7 @@ function ProGate({ settings, children, text }: { settings: Settings; children: R
   if (settings.pro) return <>{children}</>;
   return (
     <div className="card tinted row between">
-      <p className="small">{text ?? "This is a Shield Pro feature."} Sanity Pro includes Shield Pro.</p>
+      <p className="small">{text ?? "This is a Black Swan Pro feature."} Sanity Pro includes Black Swan Pro.</p>
       <a className="btn btn-primary btn-sm" href="#plan">
         See plans
       </a>
@@ -64,10 +60,10 @@ function ProGate({ settings, children, text }: { settings: Settings; children: R
 
 function Welcome() {
   return (
-    <Page kicker="Welcome" title="Welcome to Sanity Shield" intro="Shield stops what you type from reaching AI without your say-so.">
+    <Page kicker="Welcome" title="Welcome to Black Swan" intro="Black Swan stops what you type from reaching AI without your say-so.">
       <div className="card hdr stack" style={{ border: 0, padding: 22 }}>
         <p>
-          <strong>On AI chat sites</strong> it warns before personal data, card numbers, passwords, API keys or your manuscript are pasted or sent.
+          <strong>On AI chat sites</strong> it warns before personal data, card numbers, passwords or API keys are pasted, sent or uploaded.
         </p>
         <p>
           <strong>On every other site</strong> it blocks known AI chat widgets and session recorders, and shows you what each site's policy says
@@ -77,11 +73,8 @@ function Welcome() {
           <strong>Nothing you type ever leaves this device.</strong> Every check runs here. The code is open source so anyone can confirm it.
         </p>
         <div className="row">
-          <a className="btn btn-primary" href="#manuscripts">
-            Protect a manuscript
-          </a>
-          <a className="btn btn-outline" href="#protection">
-            Choose how Shield responds
+          <a className="btn btn-primary" href="#protection">
+            Choose how Black Swan responds
           </a>
         </div>
       </div>
@@ -92,14 +85,14 @@ function Welcome() {
 function Protection({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const group = (g: DetectorGroup, v: boolean) => update({ groups: { ...s.groups, [g]: v } });
   return (
-    <Page title="Protection" intro={`Shield watches these AI sites: ${AI_SITES.map((a) => a.name).join(", ")}.`}>
+    <Page title="Protection" intro={`Black Swan watches these AI sites: ${AI_SITES.map((a) => a.name).join(", ")}.`}>
       <section className="card stack">
-        <h2>When Shield finds something</h2>
+        <h2>When Black Swan finds something</h2>
         <Segmented label="Default mode" value={s.mode} options={MODE_OPTIONS} onChange={(m) => update({ mode: m })} />
         <p className="small muted">{MODE_HELP[s.mode]}</p>
       </section>
       <section className="card">
-        <h2 style={{ marginBottom: 10 }}>What Shield looks for</h2>
+        <h2 style={{ marginBottom: 10 }}>What Black Swan looks for</h2>
         <Setting label="Personal data" help="Email addresses, phone numbers and postal addresses.">
           <Switch label="Personal data" checked={s.groups.personal} onChange={(v) => group("personal", v)} />
         </Setting>
@@ -118,151 +111,7 @@ function Protection({ s, update }: { s: Settings; update: (p: Partial<Settings>)
         >
           <Switch label="Files you upload" checked={s.checkUploads} onChange={(v) => update({ checkUploads: v })} />
         </Setting>
-        <Setting label="Manuscript text" help="Passages from manuscripts you've registered.">
-          <Switch label="Manuscript text" checked={s.groups.manuscripts} onChange={(v) => group("manuscripts", v)} />
-        </Setting>
       </section>
-      <section className="card">
-        <h2 style={{ marginBottom: 10 }}>Manuscript catches</h2>
-        <Setting label="What Redact removes" help="The whole excerpt, or only the passages that match your manuscript.">
-          <Segmented
-            label="Manuscript redaction"
-            value={s.manuscriptRedact}
-            options={[
-              { value: "whole", label: "Whole excerpt" },
-              { value: "passages", label: "Matching passages" },
-            ]}
-            onChange={(v) => update({ manuscriptRedact: v })}
-          />
-        </Setting>
-        <Setting label="Redact manuscripts without asking" help="Off by default: manuscript catches warn (or block) even in Redact mode, so you always decide.">
-          <Switch label="Redact manuscripts without asking" checked={s.manuscriptAutoRedact} onChange={(v) => update({ manuscriptAutoRedact: v })} />
-        </Setting>
-      </section>
-    </Page>
-  );
-}
-
-function Manuscripts({ s }: { s: Settings }) {
-  const list = useStored<ManuscriptRecord[]>(KEYS.manuscripts, []);
-  const [name, setName] = useState("");
-  const [text, setText] = useState("");
-  const [fileName, setFileName] = useState("");
-  const [progress, setProgress] = useState<number | null>(null);
-  const [error, setError] = useState("");
-  const fileRef = useRef<HTMLInputElement>(null);
-  const atLimit = !s.pro && list.length >= FREE_MANUSCRIPT_LIMIT;
-
-  const onFile = async (f: File) => {
-    setError("");
-    try {
-      const t = f.name.toLowerCase().endsWith(".docx") ? await docxToText(await f.arrayBuffer()) : await f.text();
-      setText(t);
-      setFileName(f.name);
-      if (!name) setName(f.name.replace(/\.(docx|txt)$/i, ""));
-    } catch (e) {
-      setError((e as Error).message);
-    }
-  };
-
-  const save = async () => {
-    setError("");
-    setProgress(0);
-    try {
-      await addManuscript(name, text, (done, total) => setProgress(total ? done / total : 1));
-      // The text is dropped here: only the fingerprints were stored.
-      setText("");
-      setName("");
-      setFileName("");
-      if (fileRef.current) fileRef.current.value = "";
-    } catch (e) {
-      setError(e instanceof ManuscriptLimitError ? e.message : (e as Error).message);
-    } finally {
-      setProgress(null);
-    }
-  };
-
-  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
-
-  return (
-    <Page
-      title="Manuscripts"
-      intro="Register a manuscript once, and Shield flags you when you paste chunks of it into an AI site. Shield stores fingerprints of the text (hashes of every 8-word passage), never the text itself."
-    >
-      <section className="card stack">
-        <h2>Add a manuscript</h2>
-        {atLimit ? (
-          <ProGate settings={s} text="Shield Free protects 1 manuscript. Shield Pro protects as many as you like.">{null}</ProGate>
-        ) : (
-          <>
-            <input type="text" placeholder="Title, e.g. Luminary" value={name} onChange={(e) => setName(e.target.value)} aria-label="Manuscript title" />
-            <textarea
-              placeholder="Paste the full text here, or upload a .docx or .txt file below."
-              value={fileName ? `${fileName}: ${words.toLocaleString()} words loaded` : text}
-              readOnly={!!fileName}
-              onChange={(e) => setText(e.target.value)}
-              aria-label="Manuscript text"
-            />
-            <div className="row between wrap">
-              <div className="row">
-                <input ref={fileRef} type="file" accept=".docx,.txt,text/plain" onChange={(e) => e.target.files?.[0] && void onFile(e.target.files[0])} />
-                {fileName && (
-                  <button className="btn btn-link small" onClick={() => { setFileName(""); setText(""); if (fileRef.current) fileRef.current.value = ""; }}>
-                    Clear
-                  </button>
-                )}
-              </div>
-              <button className="btn btn-primary" disabled={words < 8 || progress !== null} onClick={() => void save()}>
-                {progress !== null ? "Fingerprinting…" : "Protect this manuscript"}
-              </button>
-            </div>
-            {progress !== null && (
-              <div className="progress" role="progressbar" aria-valuenow={Math.round(progress * 100)} aria-valuemin={0} aria-valuemax={100}>
-                <div style={{ width: `${progress * 100}%` }} />
-              </div>
-            )}
-            {error && <p className="small" style={{ color: "var(--red-ink)", fontWeight: 800 }}>{error}</p>}
-            <p className="small muted">All processing happens on this device. The text is discarded as soon as the fingerprints are made.</p>
-          </>
-        )}
-      </section>
-
-      <section className="card stack">
-        <div className="row between">
-          <h2>Protected</h2>
-          <span className="small muted">{s.pro ? "Unlimited on Pro" : `${Math.min(list.length, FREE_MANUSCRIPT_LIMIT)} of ${FREE_MANUSCRIPT_LIMIT} on Free`}</span>
-        </div>
-        {list.length === 0 ? (
-          <p className="empty">No manuscripts yet.</p>
-        ) : (
-          <ul className="list">
-            {list.map((m, i) => (
-              <li key={m.id}>
-                <div className="grow">
-                  <input
-                    type="text"
-                    defaultValue={m.name}
-                    aria-label="Manuscript title"
-                    onBlur={(e) => e.target.value !== m.name && void renameManuscript(m.id, e.target.value)}
-                    style={{ background: "transparent", border: 0, padding: 0, fontWeight: 600 }}
-                  />
-                  <div className="small muted">
-                    {m.wordCount.toLocaleString()} words · added {formatDate(m.createdAt)}
-                    {!s.pro && i >= FREE_MANUSCRIPT_LIMIT && " · paused on Free"}
-                  </div>
-                </div>
-                <button className="btn btn-ghost btn-sm btn-danger" onClick={() => confirm(`Stop protecting “${m.name}”? Its fingerprints will be deleted.`) && void removeManuscript(m.id)}>
-                  Remove
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-      <p className="small muted">
-        Limits: a reworded passage won't match, and short quotes under about 8 words won't match. Shield needs 3 or more matching passages to flag a
-        paste. Hashes can't be turned back into the book.
-      </p>
     </Page>
   );
 }
@@ -270,13 +119,13 @@ function Manuscripts({ s }: { s: Settings }) {
 function Words({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const [draft, setDraft] = useState(s.customWords.join("\n"));
   return (
-    <Page title="Private words" intro="Character names, unpublished titles, invented places: anything you'd rather not hand to an AI.">
+    <Page title="Private words" intro="Client names, project code names, unreleased products, a family member's name: anything you'd rather not hand to an AI.">
       <ProGate settings={s}>
         <section className="card stack">
           <Setting label="Check for private words">
             <Switch label="Check for private words" checked={s.groups.custom} onChange={(v) => update({ groups: { ...s.groups, custom: v } })} />
           </Setting>
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={"One per line\nMara Quill\nCorran Point"} aria-label="Private words" />
+          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={"One per line\nProject Falcon\nAcme merger"} aria-label="Private words" />
           <div className="row between">
             <span className="small muted">Matches whole words, ignoring case. Stored only on this device.</span>
             <button className="btn btn-primary" onClick={() => void update({ customWords: [...new Set(draft.split("\n").map((w) => w.trim()).filter(Boolean))] })}>
@@ -297,7 +146,6 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
     { id: "personal", label: "Personal" },
     { id: "financial", label: "Financial" },
     { id: "secrets", label: "Keys" },
-    { id: "manuscripts", label: "Manuscripts" },
     { id: "custom", label: "Words" },
   ];
   const ruleSites = [...new Set([...Object.keys(s.siteRules), ...Object.keys(s.siteModes)])].sort();
@@ -308,7 +156,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
     void update({ siteRules: { ...s.siteRules, [site]: { ...r, skipGroups: [...skip] } } });
   };
   return (
-    <Page title="Site rules" intro="Use a different mode on one site, and (on Pro) choose exactly what Shield checks there.">
+    <Page title="Site rules" intro="Use a different mode on one site, and (on Pro) choose exactly what Black Swan checks there.">
       <section className="card stack">
         <h2>Mode per site</h2>
         <div className="row wrap">
@@ -368,7 +216,7 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
                         checked={!!s.siteRules[site]?.off}
                         onChange={(e) => void update({ siteRules: { ...s.siteRules, [site]: { ...(s.siteRules[site] ?? {}), off: e.target.checked } } })}
                       />
-                      Turn Shield off here
+                      Turn Black Swan off here
                     </label>
                   </div>
                 )}
@@ -412,16 +260,16 @@ function Blocking({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
   return (
     <Page
       title="Hidden AI scripts"
-      intro="Many ordinary sites load AI chat widgets and session-recording scripts that can read what you type before you press submit. Shield stops known ones from loading."
+      intro="Many ordinary sites load AI chat widgets and session-recording scripts that can read what you type before you press submit. Black Swan stops known ones from loading."
     >
       <section className="card">
-        <Setting label="Block known AI chat and recording services" help="Uses Chrome's built-in blocking rules, so Shield never sees the blocked requests.">
+        <Setting label="Block known AI chat and recording services" help="Uses Chrome's built-in blocking rules, so Black Swan never sees the blocked requests.">
           <Switch label="Block known AI chat and recording services" checked={s.scriptBlocking} onChange={(v) => update({ scriptBlocking: v })} />
         </Setting>
       </section>
       <section className="card stack">
         <h2>Allowed on these sites</h2>
-        <p className="small muted">Need a site's support chat? Allow it from the Shield button on that site. It stays blocked everywhere else.</p>
+        <p className="small muted">Need a site's support chat? Allow it from the Black Swan button on that site. It stays blocked everywhere else.</p>
         {entries.length === 0 ? (
           <p className="empty">Nothing allowed yet.</p>
         ) : (
@@ -472,14 +320,14 @@ function OtherExtensions() {
     <section className="card stack">
       <h2>Other extensions</h2>
       <p className="small muted">
-        Shield can't stop another installed extension from reading the page. It can show you which ones are able to read every site, so you can decide.
+        Black Swan can't stop another installed extension from reading the page. It can show you which ones are able to read every site, so you can decide.
       </p>
       {list === null ? (
         <div>
           <button className="btn btn-outline" onClick={() => void check()}>
             Check my extensions
           </button>
-          {denied && <p className="small muted" style={{ marginTop: 6 }}>Shield needs your OK to list extensions. Nothing was checked.</p>}
+          {denied && <p className="small muted" style={{ marginTop: 6 }}>Black Swan needs your OK to list extensions. Nothing was checked.</p>}
         </div>
       ) : list.length === 0 ? (
         <p className="empty">No other extensions can read every site.</p>
@@ -502,22 +350,22 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
   return (
     <Page
       title="Policy verdicts"
-      intro="Shield reads each site's terms and privacy policy to tell you whether it may use or share your data for AI. Every flag quotes the exact clause."
+      intro="Black Swan reads each site's terms and privacy policy to tell you whether it may use or share your data for AI. Every flag quotes the exact clause."
     >
       <section className="card">
-        <Setting label="Show policy verdicts" help="Sanity reviews the 200 to 300 most-used sites by hand. Shield downloads that list whole, so nobody learns which sites you visit.">
+        <Setting label="Show policy verdicts" help="Sanity reviews the 200 to 300 most-used sites by hand. Black Swan downloads that list whole, so nobody learns which sites you visit.">
           <Switch label="Show policy verdicts" checked={s.policyVerdicts} onChange={(v) => update({ policyVerdicts: v })} />
         </Setting>
-        <Setting label="Auto-check other sites" help="For sites not on the reviewed list, Shield opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
+        <Setting label="Auto-check other sites" help="For sites not on the reviewed list, Black Swan opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
           <Switch label="Auto-check other sites" checked={s.autoScan} disabled={!s.policyVerdicts} onChange={(v) => update({ autoScan: v })} />
         </Setting>
         <Setting
           label="Read policies that need the browser"
-          help="Some policies only appear after the page's scripts run. When Shield can't read one in the background, it opens it in a tab next to yours for a few seconds, reads it on this device, closes it and tells you what it found. The site sees an ordinary visit to its policy page."
+          help="Some policies only appear after the page's scripts run. When Black Swan can't read one in the background, it opens it in a tab next to yours for a few seconds, reads it on this device, closes it and tells you what it found. The site sees an ordinary visit to its policy page."
         >
           <Switch label="Read policies that need the browser" checked={s.openPolicyTabs} disabled={!s.policyVerdicts || !s.autoScan} onChange={(v) => update({ openPolicyTabs: v })} />
         </Setting>
-        <Setting label="Show the bar after a policy check" help="A small bar slides in once Shield has read a site's policy, with the key answers and a Details button. It shows once per site, and again only if the policy changes.">
+        <Setting label="Show the bar after a policy check" help="A small bar slides in once Black Swan has read a site's policy, with the key answers and a Details button. It shows once per site, and again only if the policy changes.">
           <Segmented
             label="Show the bar after a policy check"
             value={s.pageBar}
@@ -533,7 +381,7 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
           <Switch label="Says vs does notice" checked={s.saysVsDoesNotice} disabled={!s.policyVerdicts} onChange={(v) => update({ saysVsDoesNotice: v })} />
         </Setting>
       </section>
-      <p className="notice-legal">Verdicts report what a policy says. They aren't legal advice, and Shield never calls a site “safe”: silence isn't a guarantee.</p>
+      <p className="notice-legal">Verdicts report what a policy says. They aren't legal advice, and Black Swan never calls a site “safe”: silence isn't a guarantee.</p>
     </Page>
   );
 }
@@ -545,10 +393,10 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
     if (alerts.some((a) => !a.seen)) void set(KEYS.alerts, alerts.map((a) => ({ ...a, seen: true })));
   }, [alerts]);
   return (
-    <Page title="Policy alerts" intro="When a reviewed site you've visited changes its policy, Shield tells you and shows the new clauses.">
+    <Page title="Policy alerts" intro="When a reviewed site you've visited changes its policy, Black Swan tells you and shows the new clauses.">
       <ProGate settings={s}>
         <section className="card">
-          <Setting label="Alert me about policy changes" help={`Shield keeps the list of reviewed sites you've visited on this device only (${Object.keys(visited).length} so far). It never leaves.`}>
+          <Setting label="Alert me about policy changes" help={`Black Swan keeps the list of reviewed sites you've visited on this device only (${Object.keys(visited).length} so far). It never leaves.`}>
             <Switch label="Alert me about policy changes" checked={s.changeAlerts} onChange={(v) => update({ changeAlerts: v })} />
           </Setting>
           <div className="row" style={{ justifyContent: "flex-end" }}>
@@ -575,27 +423,6 @@ function Alerts({ s, update }: { s: Settings; update: (p: Partial<Settings>) => 
   );
 }
 
-function Appearance({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
-  return (
-    <Page title="Appearance" intro="Shield follows your computer's light or dark mode unless you choose one here. In dark mode, the header and the page bar turn white so they stand out.">
-      <section className="card">
-        <Setting label="Theme">
-          <Segmented
-            label="Theme"
-            value={s.theme}
-            options={[
-              { value: "auto", label: "Match system" },
-              { value: "light", label: "Light" },
-              { value: "dark", label: "Dark" },
-            ]}
-            onChange={(v) => update({ theme: v })}
-          />
-        </Setting>
-      </section>
-    </Page>
-  );
-}
-
 function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const stats = useStored<Stats>(KEYS.stats, { months: {} });
   const rows: [string, string, string][] = [
@@ -603,7 +430,6 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
     ["Warn, block and redact modes", "Yes", "Yes"],
     ["Hidden AI script blocking and per-site report", "Yes", "Yes"],
     ["Policy verdicts, auto-check and says-vs-does warnings", "Yes", "Yes"],
-    ["Protected manuscripts", "1", "Unlimited"],
     ["Private word lists", "No", "Yes"],
     ["Custom per-site rules", "No", "Yes"],
     ["Policy change alerts for visited sites", "No", "Yes"],
@@ -611,7 +437,7 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
   ];
   const months = Object.entries(stats.months).sort().reverse().slice(0, 6);
   return (
-    <Page title="Plan" intro="Shield has its own Free and Pro plans. Sanity Pro includes Shield Pro.">
+    <Page title="Plan" intro="Black Swan has its own Free and Pro plans. Sanity Pro includes Black Swan Pro.">
       <section className="card">
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13.5 }}>
           <thead>
@@ -633,10 +459,10 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
         </table>
       </section>
       <section className="card">
-        <Setting label="Shield Pro" help="Pro is a local switch for now, while accounts and licensing are built. The licence check will only ever send a licence token, never anything typed.">
-          <Switch label="Shield Pro" checked={s.pro} onChange={(v) => update({ pro: v })} />
+        <Setting label="Black Swan Pro" help="Pro is a local switch for now, while accounts and licensing are built. The licence check will only ever send a licence token, never anything typed.">
+          <Switch label="Black Swan Pro" checked={s.pro} onChange={(v) => update({ pro: v })} />
         </Setting>
-        <Setting label="Link your Sanity account" help="Sanity Pro subscribers will unlock Shield Pro by signing in with Sanity.">
+        <Setting label="Link your Sanity account" help="Sanity Pro subscribers will unlock Black Swan Pro by signing in with Sanity.">
           <button className="btn btn-outline btn-sm" disabled>
             Coming soon
           </button>
@@ -644,7 +470,7 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
       </section>
       {s.pro && (
         <section className="card stack">
-          <h2>Shield caught</h2>
+          <h2>Black Swan caught</h2>
           {months.length === 0 ? (
             <p className="empty">Nothing yet this month.</p>
           ) : (
@@ -667,7 +493,7 @@ function Plan({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Pr
               })}
             </ul>
           )}
-          <p className="small muted">Counted on this device only. Shield sends no usage stats.</p>
+          <p className="small muted">Counted on this device only. Black Swan sends no usage stats.</p>
         </section>
       )}
     </Page>
@@ -690,7 +516,7 @@ function Diagnostics() {
       <div className="row between wrap">
         <div>
           <h2>Diagnostic report</h2>
-          <p className="small muted">For bug reports. You see exactly what's in it before you share it. Shield never sends it anywhere.</p>
+          <p className="small muted">For bug reports. You see exactly what's in it before you share it. Black Swan never sends it anywhere.</p>
         </div>
         <div className="row">
           {!report && (
@@ -712,25 +538,25 @@ function Privacy() {
   const updated = useStored<string | undefined>(KEYS.listsUpdatedAt, undefined);
   const [busy, setBusy] = useState(false);
   return (
-    <Page title="Privacy" intro="Shield's promise: nothing you type ever leaves your device. Here is everything it does on the network.">
+    <Page title="Privacy" intro="Black Swan's promise: nothing you type ever leaves your device. Here is everything it does on the network.">
       <section className="card stack">
         <p>
           <strong>Typing side: no network at all.</strong> The scripts that read text fields make zero requests. Every check (patterns, checksums,
-          manuscript hashes) runs on this device.
+          file reading) runs on this device.
         </p>
         <p>
           <strong>Three downloads, made by the background worker:</strong> the reviewed policy list, the AI-script blocklist (both downloaded whole,
           so Sanity never learns which sites you visit) and, once accounts exist, a Pro licence check that sends only a licence token.
         </p>
         <p>
-          <strong>Auto-check:</strong> for sites not on the reviewed list, Shield opens that site's own policy pages, without your cookies. You're
+          <strong>Auto-check:</strong> for sites not on the reviewed list, Black Swan opens that site's own policy pages, without your cookies. You're
           already on that site, so this tells it nothing new.
         </p>
         <p>
           <strong>No telemetry.</strong> No usage stats, no AI anywhere. Monthly stats are counted on this device.
         </p>
         <p className="small muted">
-          Shield can't stop another installed extension from reading a page, and it can't follow text once a site's server has it.
+          Black Swan can't stop another installed extension from reading a page, and it can't follow text once a site's server has it.
         </p>
       </section>
       <section className="card row between">
@@ -763,13 +589,11 @@ export function Options() {
   const body: Record<Section, ReactNode> = {
     welcome: <Welcome />,
     protection: <Protection s={s} update={update} />,
-    manuscripts: <Manuscripts s={s} />,
     words: <Words s={s} update={update} />,
     sites: <Sites s={s} update={update} />,
     blocking: <Blocking s={s} update={update} />,
     policies: <Policies s={s} update={update} />,
     alerts: <Alerts s={s} update={update} />,
-    appearance: <Appearance s={s} update={update} />,
     plan: <Plan s={s} update={update} />,
     privacy: <Privacy />,
   };
@@ -778,7 +602,7 @@ export function Options() {
       <nav aria-label="Settings sections" className="hdr side">
         <a href="#welcome" className="row brand">
           <Mark size={30} inv />
-          <span>Sanity Shield</span>
+          <span>Black Swan</span>
           {s.pro && <span className="pill pro">Pro</span>}
         </a>
         {NAV.map((n) => (

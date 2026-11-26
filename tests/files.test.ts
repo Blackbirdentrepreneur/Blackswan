@@ -2,6 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { readFileText } from "../src/files/extract";
 import { scanText } from "../src/detect";
+import { docxToText } from "../src/files/docx";
 
 function fixture(name: string, type = "") {
   const buf = readFileSync(new URL(`./fixtures/${name}`, import.meta.url));
@@ -65,5 +66,15 @@ BT /F4 16 Tf 1 0 0 -1 0 .52 Tm 94.56 -14.48 Td <0003> Tj ET
 BT /F4 16 Tf 1 0 0 -1 0 .52 Tm 99.0 -14.48 Td <0014> Tj 7.71 0 Td <0014> Tj 7.71 0 Td <0014> Tj 7.71 0 Td <0014> Tj ET
 BT /F4 16 Tf 1 0 0 -1 0 .52 Tm 0 -40 Td <0030005C> Tj ET`;
     expect(contentText(content, fonts)).toBe("My 4111 1111\nMy");
+  });
+});
+
+describe("docx", () => {
+  test("reads paragraphs, entities, tabs; skips deleted text", async () => {
+    const buf = readFileSync(new URL("./fixtures/sample.docx", import.meta.url));
+    const text = await docxToText(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength));
+    expect(text).toBe(
+      "Chapter One\nThe lighthouse at Corran Point had not been lit in forty years, but on the night Mara arrived it burned like a second moon.\nShe & her brother watched it\tfrom the ferry rail.",
+    );
   });
 });
