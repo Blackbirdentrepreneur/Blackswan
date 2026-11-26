@@ -5,7 +5,7 @@
       "site": "chatgpt.com",
       "name": "ChatGPT (OpenAI)",
       "group": "ai_chat",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -21,7 +21,7 @@
       "site": "gemini.google.com",
       "name": "Gemini",
       "group": "ai_chat",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -37,7 +37,7 @@
       "site": "claude.ai",
       "name": "Claude (Anthropic)",
       "group": "ai_chat",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -90,13 +90,22 @@
       "name": "DeepSeek",
       "group": "ai_chat",
       "approved": false,
-      "policies": []
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://cdn.deepseek.com/policies/en-US/deepseek-privacy-policy.html"
+        },
+        {
+          "kind": "terms",
+          "url": "https://cdn.deepseek.com/policies/en-US/deepseek-terms-of-use.html"
+        }
+      ]
     },
     {
       "site": "grok.com",
       "name": "Grok (xAI)",
       "group": "ai_chat",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -108,7 +117,7 @@
       "site": "google.com",
       "name": "Google",
       "group": "big_tech",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -208,7 +217,7 @@
       "site": "mail.google.com",
       "name": "Gmail",
       "group": "email",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -232,7 +241,7 @@
       "site": "mail.yahoo.com",
       "name": "Yahoo Mail",
       "group": "email",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -244,7 +253,7 @@
       "site": "proton.me",
       "name": "Proton Mail",
       "group": "email",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -256,7 +265,7 @@
       "site": "icloud.com",
       "name": "iCloud Mail",
       "group": "email",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -285,7 +294,16 @@
       "name": "ProWritingAid",
       "group": "writer_tools",
       "approved": false,
-      "policies": []
+      "policies": [
+        {
+          "kind": "other",
+          "url": "https://prowritingaid.com/responsible-ai"
+        },
+        {
+          "kind": "other",
+          "url": "https://prowritingaid.com/trust-center"
+        }
+      ]
     },
     {
       "site": "wattpad.com",
@@ -307,7 +325,7 @@
       "site": "substack.com",
       "name": "Substack",
       "group": "writer_tools",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -323,7 +341,7 @@
       "site": "docs.google.com",
       "name": "Google Docs",
       "group": "writer_tools",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",
@@ -335,7 +353,7 @@
       "site": "twitch.tv",
       "name": "Twitch",
       "group": "social",
-      "approved": false,
+      "approved": true,
       "policies": [
         {
           "kind": "privacy",

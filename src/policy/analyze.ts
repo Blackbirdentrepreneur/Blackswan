@@ -32,7 +32,12 @@ export function compileRules(raw: RawRules = rulesJson as unknown as RawRules): 
 
 const RULES = compileRules();
 
+// Email and web addresses aren't words: "privacy@x.ai" or "openai.com/privacy" mention no AI.
+// Kept in step with ADDRESSES in server/black_swan/rules.py.
+const ADDRESSES = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b(?:https?:\/\/|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:ai|com|org|net|io|co|tv|me|app|dev|uk|eu|ch|de|fr|es)\b(?:\/\S*)?/gi;
+
 export function classifySentence(sentence: string, rules = RULES): PolicyCategory | null {
+  sentence = sentence.replace(ADDRESSES, " ");
   for (const c of rules) {
     if (c.all.every((group) => group.some((re) => re.test(sentence))) && !c.none.some((re) => re.test(sentence))) return c.id;
   }

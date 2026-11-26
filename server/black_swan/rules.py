@@ -43,7 +43,13 @@ def load_rules(path: Path = RULES_PATH):
 RULES = load_rules()
 
 
+# Email and web addresses aren't words: "privacy@x.ai" or "openai.com/privacy" mention no AI.
+# Kept in step with ADDRESSES in src/policy/analyze.ts.
+ADDRESSES = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|\b(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:ai|com|org|net|io|co|tv|me|app|dev|uk|eu|ch|de|fr|es)\b(?:/\S*)?", re.I)
+
+
 def classify_sentence(sentence: str, rules=RULES):
+    sentence = ADDRESSES.sub(" ", sentence)
     for c in rules:
         if all(any(r.search(sentence) for r in group) for group in c["all"]) and not any(r.search(sentence) for r in c["none"]):
             return c["id"]

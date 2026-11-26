@@ -83,9 +83,14 @@ def crawl_site(site: dict, dry_run=False) -> dict:
         return {}
 
     by_id = {c["id"]: c for c in review["clauses"]}
+    # A reviewer may have moved a clause to another category; it's still the same clause.
+    by_quote = {(c["url"], c["quote"]): c for c in review["clauses"]}
     seen = set()
     for f in current:
         cid = clause_id(f["category"], f["quote"])
+        known = by_id.get(cid) or by_quote.get((f["url"], f["quote"]))
+        if known:
+            cid = known["id"]
         seen.add(cid)
         if cid in by_id:
             c = by_id[cid]

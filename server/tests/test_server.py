@@ -110,3 +110,22 @@ def test_policy_carried_in_page_data_is_read():
     cats = [f["category"] for f in rules.analyze(page, "https://x.test/privacy")]
     assert cats == ["trains_ai", "opt_out"]
     assert page["links"] == ["https://x.test/settings/ai"]
+
+
+def test_compressed_pages_are_read():
+    """Twitch sent gzip unasked; the crawler must undo it instead of reading bytes as text."""
+    import gzip as gz
+
+    from black_swan import fetch_page
+
+    class Resp:
+        def __init__(self, raw, enc):
+            self.raw, self.headers = raw, {"Content-Encoding": enc}
+
+        def read(self):
+            return self.raw
+
+    text = "We may use your content to train our AI models."
+    assert fetch_page._read(Resp(gz.compress(text.encode()), "gzip")) == text
+    assert fetch_page._read(Resp(gz.compress(text.encode()), "")) == text  # gzip without the header
+    assert fetch_page._read(Resp(text.encode(), "")) == text

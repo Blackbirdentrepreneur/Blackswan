@@ -24,6 +24,9 @@ def check(url: str) -> tuple[bool, str]:
         return False, res.note or f"HTTP {res.status}"
     page = rules.policy_text(res.body, url)
     words = len(page["text"].split())
+    letters = sum(ch.isalpha() or ch.isspace() for ch in page["text"])
+    if page["text"] and letters / len(page["text"]) < 0.85:
+        return False, "the page came back unreadable (scrambled characters)"
     if words < 150:
         return False, f"only {words} words: may need a browser to load, or the address moved"
     return True, f"{words} words"

@@ -22,7 +22,9 @@ import sys
 import time
 import urllib.error
 import urllib.parse
+import gzip
 import urllib.request
+import zlib
 import urllib.robotparser
 from urllib.parse import urlparse
 
@@ -81,6 +83,40 @@ class _SafeRedirects(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(urllib.request.HTTPSHandler(context=_SSL_CONTEXT), _SafeRedirects())
 
 
+class _RobotsRedirects(urllib.request.HTTPRedirectHandler):
+    """robots.txt may redirect to another host (privacy.microsoft.com -> www.microsoft.com):
+    RFC 9309 says to follow up to five redirects. Only to public http(s) hosts."""
+
+    max_redirections = 5
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = urlparse(urllib.parse.urljoin(req.full_url, newurl))
+        if new.scheme not in ("http", "https") or not is_public_host(new.hostname or ""):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+_ROBOTS_OPENER = urllib.request.build_opener(urllib.request.HTTPSHandler(context=_SSL_CONTEXT), _RobotsRedirects())
+
+ACCEPT_ENCODING = "gzip, deflate"
+
+
+def _read(resp) -> str:
+    """The body as text. Some servers compress even unasked (Twitch did), so undo gzip/deflate."""
+    raw = resp.read()
+    enc = (resp.headers.get("Content-Encoding") or "").lower()
+    if enc == "gzip" or raw[:2] == b"\x1f\x8b":
+        raw = gzip.decompress(raw)
+    elif enc == "deflate":
+        try:
+            raw = zlib.decompress(raw)
+        except zlib.error:
+            raw = zlib.decompress(raw, -zlib.MAX_WBITS)
+    elif enc == "br":
+        raise ValueError("compressed with brotli, which this crawler can't read")
+    return raw.decode("utf-8", errors="replace")
+
+
 def _domain(url: str) -> str:
     return urlparse(url).netloc
 
@@ -110,10 +146,10 @@ def _load_robots(url: str):
     rp = urllib.robotparser.RobotFileParser()
     rp.set_url(robots_url)
     try:
-        req = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT})
+        req = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": ACCEPT_ENCODING})
         _wait_for_slot(domain)
-        with _OPENER.open(req, timeout=15) as resp:
-            body = resp.read().decode("utf-8", errors="replace")
+        with _ROBOTS_OPENER.open(req, timeout=15) as resp:
+            body = _read(resp)
         _last_fetch_at[domain] = time.monotonic()
         rp.parse(body.splitlines())
     except urllib.error.HTTPError as e:
@@ -130,11 +166,11 @@ def _load_robots(url: str):
 
 def fetch(url: str, retried: bool = False) -> str:
     domain = _domain(url)
-    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept-Encoding": ACCEPT_ENCODING})
     _wait_for_slot(domain)
     try:
         with _OPENER.open(req, timeout=20) as resp:
-            html = resp.read().decode("utf-8", errors="replace")
+            html = _read(resp)
         _last_fetch_at[domain] = time.monotonic()
         return html
     except urllib.error.HTTPError as e:
@@ -173,7 +209,7 @@ def fetch_conditional(url: str, etag=None, last_modified=None, _retried: bool = 
     if not robots_allows(url):
         return FetchResult(0, note="robots_disallowed")
 
-    headers = {"User-Agent": USER_AGENT}
+    headers = {"User-Agent": USER_AGENT, "Accept-Encoding": ACCEPT_ENCODING}
     if etag:
         headers["If-None-Match"] = etag
     if last_modified:
@@ -182,7 +218,11 @@ def fetch_conditional(url: str, etag=None, last_modified=None, _retried: bool = 
     _wait_for_slot(domain)
     try:
         with _OPENER.open(req, timeout=20) as resp:
-            body = resp.read().decode("utf-8", errors="replace")
+            try:
+                body = _read(resp)
+            except (ValueError, OSError, zlib.error) as e:
+                _last_fetch_at[domain] = time.monotonic()
+                return FetchResult(0, note=f"unreadable: {e}")
             _last_fetch_at[domain] = time.monotonic()
             return FetchResult(resp.status, body, resp.headers.get("ETag"), resp.headers.get("Last-Modified"))
     except urllib.error.HTTPError as e:
