@@ -3,7 +3,7 @@
 
 Black Swan changes: the User-Agent names Black Swan's own bot. Everything else is unchanged and
 follows the same politeness rules as Sanity's crawler (CRAWLER_CONSTRAINTS.md):
-- identifies itself with the SanityQueryBot User-Agent (never a fake browser UA)
+- identifies itself as BlackSwanBot (never a fake browser UA)
 - checks robots.txt before the first fetch to a domain
 - 1 request / 3s per domain, one at a time
 - 429/503 -> wait 60s, retry once, then give up on that domain for this run
@@ -33,8 +33,8 @@ import certifi
 # Contact comes from the environment (CRAWLER_CONTACT_EMAIL) so it can change
 # without a code edit; the fallback is only for the old one-off scripts.
 USER_AGENT = (
-    "BlackSwanBot/1.0 (+https://sanityquery.com; contact: "
-    + os.environ.get("CRAWLER_CONTACT_EMAIL", "agents@sanityquery.com")
+    "BlackSwanBot/1.0 (+https://black-bird.cc; contact: "
+    + os.environ.get("CRAWLER_CONTACT_EMAIL", "crawler@black-bird.cc")
     + ")"
 )
 MIN_DELAY_SECONDS = 3

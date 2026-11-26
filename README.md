@@ -9,7 +9,7 @@ See the LICENSE file for details.
 
 **Stops what you type from reaching AI without your say-so.** Every check runs on your device. Nothing you type or upload ever leaves it.
 
-Black Swan is a free, open-source browser extension from [Sanity](https://sanityquery.com):
+Black Swan is a free, open-source browser extension from [Blackbird](https://black-bird.cc):
 
 - **On AI chat sites** (ChatGPT, Gemini, Claude, Copilot, Perplexity, Meta AI, DeepSeek, Grok) it warns before you paste, send or upload personal data, card numbers, bank details, passwords, API keys or your own private writing. You choose: send anyway, redact, or cancel.
 - **On every other site** it blocks known AI chat widgets and session recorders that can read what you type, and shows what's watching you.
@@ -78,7 +78,7 @@ Company dashboards and fleet policies; Firefox and Edge; AI-based policy reading
 Port with Apple's converter once Chrome is stable:
 
 ```sh
-xcrun safari-web-extension-converter dist --app-name "Black Swan" --bundle-identifier com.sanityquery.blackswan
+xcrun safari-web-extension-converter dist --app-name "Black Swan" --bundle-identifier cc.black-bird.blackswan
 ```
 
 This needs the Apple Developer Program. Safari supports `declarativeNetRequest` and `storage.session`; check `chrome.scripting.registerContentScripts` (extra AI sites) and the optional `management` permission, which Safari does not offer.
@@ -93,4 +93,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Please report security problems privatel
 
 ## Licence
 
-GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE). "Sanity" and "Black Swan" and their logos are not covered by the code licence.
+GNU Affero General Public License v3.0 (AGPL-3.0). See [LICENSE](LICENSE). "Blackbird" and "Black Swan" and their logos are not covered by the code licence.

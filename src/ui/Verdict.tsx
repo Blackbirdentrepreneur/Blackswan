@@ -20,7 +20,7 @@ export function Chips({ verdict }: { verdict?: SiteVerdict }) {
 
 /** Kicker, one-sentence verdict and chips. Sits in the dark header in the popup. */
 export function VerdictHeadline({ verdict, site, scanning }: { verdict?: SiteVerdict; site: string; scanning?: boolean }) {
-  const source = verdict ? (verdict.reviewed ? "Reviewed by Sanity" : "Auto-checked") : "Policy check";
+  const source = verdict ? (verdict.reviewed ? "Reviewed by Blackbird" : "Auto-checked") : "Policy check";
   return (
     <div className="stack" style={{ gap: 10 }}>
       <div className="kicker">

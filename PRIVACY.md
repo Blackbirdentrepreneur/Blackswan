@@ -38,4 +38,4 @@ Everything that runs on your device is free. Membership pays for the human-revie
 
 ## Contact
 
-hello@sanityquery.com
+hello@black-bird.cc

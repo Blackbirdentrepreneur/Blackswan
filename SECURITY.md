@@ -7,7 +7,7 @@ Black Swan can read the pages you visit, so security reports get top priority.
 Please report security problems privately, not in a public issue:
 
 - Use GitHub's **Report a vulnerability** button on this repository's Security tab, or
-- email **hello@sanityquery.com** with "Black Swan security" in the subject.
+- email **security@black-bird.cc** with "Black Swan security" in the subject.
 
 Include the Black Swan version (Settings, bottom of the side panel), your browser and version, and the steps to reproduce. Please don't include anyone's real personal data; test card numbers like 4111 1111 1111 1111 are fine.
 

@@ -10,4 +10,4 @@ for f in verdicts.json blocklist.json; do
   npx wrangler r2 object put "$BUCKET/$PREFIX/$f" --file "out/$f" --remote \
     --content-type "application/json" --cache-control "public, max-age=3600"
 done
-echo "Uploaded. Check: curl -s https://\${BLACKSWAN_LISTS_HOST:-lists.sanityquery.com}/$PREFIX/blocklist.json | head -c 200"
+echo "Uploaded. Check: curl -s https://\${BLACKSWAN_LISTS_HOST:-lists.black-bird.cc}/$PREFIX/blocklist.json | head -c 200"
