@@ -137,3 +137,26 @@ def test_wrapped_lines_join_into_one_sentence():
     # Short list items stay apart.
     items = "Don't do these things:\nphishing\ncreating fake accounts or content\nmisleading others into thinking that generative AI content was created by a human"
     assert "phishing" not in rules.sentences(items)[-1]
+
+
+def test_publish_skips_unapproved_sites_and_thin_no_ai_verdicts(sandbox, monkeypatch):
+    """Twitch (no longer approved) and iCloud (a 234-word hub page) must not show "No AI mention found"."""
+    page = {"html": POLICY_V1}
+    monkeypatch.setattr(fetch_page, "fetch_conditional", lambda url, etag=None, lm=None: FakeResult(page["html"]))
+    site = store.load_sites()[0]
+    crawl.crawl_site(site)
+    rev = store.load_review("writer.test")
+    for c in rev["clauses"]:
+        c["status"] = "rejected"  # no AI clauses left
+    store.save_review("writer.test", rev)
+    verdicts, skipped, _ = publish.build()
+    assert "writer.test" not in verdicts["sites"] and any("too little" in s for s in skipped)
+
+    monkeypatch.setattr(publish, "MIN_WORDS_FOR_NONE", 10)
+    assert "writer.test" in publish.build()[0]["sites"]
+
+    cfg = json.loads(store.SITES.read_text())
+    cfg["sites"][0]["approved"] = False
+    store.SITES.write_text(json.dumps(cfg))
+    verdicts, skipped, _ = publish.build()
+    assert "writer.test" not in verdicts["sites"] and any("not approved" in s for s in skipped)

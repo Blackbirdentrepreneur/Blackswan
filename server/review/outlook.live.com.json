@@ -1,0 +1,296 @@
+{
+  "site": "outlook.live.com",
+  "clauses": [
+    {
+      "id": "aaffe9494de149d9",
+      "category": "shares_ai",
+      "quote": "For example, we collect the image you provide when you use a Bing image-enabled service or upload an image to Microsoft Copilot.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:21.579+00:00"
+    },
+    {
+      "id": "2c35aadae2b8a020",
+      "category": "trains_ai",
+      "quote": "As part of our efforts to improve and develop our products, we may use your data to develop and train our AI models.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:21.694+00:00"
+    },
+    {
+      "id": "53e322e18123b74c",
+      "category": "ai_features",
+      "quote": "For example, we use data, often de-identified, to better understand our customers’ computing and productivity needs, and to train and fine-tune AI models, which can shape the development of new products.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:21.777+00:00"
+    },
+    {
+      "id": "7bafb839944e999f",
+      "category": "trains_ai",
+      "quote": "As part of our efforts to improve and develop our products, we may use your data to develop, train, and fine-tune our AI models, including large language models (LLMs).",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:21.890+00:00"
+    },
+    {
+      "id": "a270942f9b65134c",
+      "category": "ai_features",
+      "quote": "With appropriate safeguards for individuals’ rights and freedoms, we use data for research, including AI and machine learning, for public interest and scientific purposes.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:21.979+00:00"
+    },
+    {
+      "id": "a2e4a0e7c9353ab6",
+      "category": "ai_features",
+      "quote": "For example, to build, train, and improve the accuracy of our automated systems – such as AI - we manually review some of the results against the underlying data.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.086+00:00"
+    },
+    {
+      "id": "34879ba853b4d0d4",
+      "category": "mentions_ai",
+      "quote": "Artificial Intelligence and Copilot capabilities",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.186+00:00"
+    },
+    {
+      "id": "dc4e3f305fb5edc1",
+      "category": "ai_features",
+      "quote": "Microsoft leverages artificial intelligence (AI) in many of our products and services, including by incorporating generative AI features.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.280+00:00"
+    },
+    {
+      "id": "6844ae58ba9dc212",
+      "category": "ai_features",
+      "quote": "“Copilot” is a family of services, products, and solutions that leverage generative AI technologies to generate outputs.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.393+00:00"
+    },
+    {
+      "id": "0a2c96b902c6bd69",
+      "category": "trains_ai",
+      "quote": "Our use of AI is subject to Microsoft’s AI Principles and Microsoft’s Responsible AI Standard, and our collection and use of personal data in developing and deploying our AI features is consistent with our commitments outlined throughout our privacy statement.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.479+00:00"
+    },
+    {
+      "id": "e3722c9362f9ea5a",
+      "category": "mentions_ai",
+      "quote": "You can find out more about the tools, practices, and policies Microsoft has created to uphold our responsible AI principles here.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.602+00:00"
+    },
+    {
+      "id": "6ef49a3968ea8b1b",
+      "category": "ai_features",
+      "quote": "The Microsoft Copilot family of services, products, and solutions leverages generative AI technologies to generate outputs.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.682+00:00"
+    },
+    {
+      "id": "35993f7cabccec75",
+      "category": "shares_ai",
+      "quote": "When you use Microsoft Copilot, it will use your prompts, location, language, and related settings to provide helpful responses and improve services.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.789+00:00"
+    },
+    {
+      "id": "990f986712dd157e",
+      "category": "ai_features",
+      "quote": "Microsoft Copilot also uses prompts and related data to provide and improve services, including relevant advertising.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.872+00:00"
+    },
+    {
+      "id": "d72bf7334c6d4e26",
+      "category": "shares_ai",
+      "quote": "We also use your conversation data to monitor performance, troubleshoot and fix bugs and issues, prevent abuse, and to provide and improve Microsoft Copilot.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:22.979+00:00"
+    },
+    {
+      "id": "28fb0e7496c81b7b",
+      "category": "mentions_ai",
+      "quote": "Please review the Transparency Note for Microsoft Copilot for information on our safety practices and our efforts to ensure that Microsoft Copilot is consistent with our Responsible AI principles.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.095+00:00"
+    },
+    {
+      "id": "a98413c8d08e5925",
+      "category": "shares_ai",
+      "quote": "The Microsoft Copilot features that appear in Microsoft 365 apps as part of a Microsoft 365 Personal, Microsoft 365 Family, or Microsoft 365 Premium subscription provide AI-powered productivity capabilities through real-time conversational experiences.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.178+00:00"
+    },
+    {
+      "id": "5802cf950f0782c0",
+      "category": "ai_features",
+      "quote": "We do so by applying large language model (LLM) processing on the content you choose to provide in Microsoft 365 apps including Word, Excel, OneNote, Outlook, and PowerPoint.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.274+00:00"
+    },
+    {
+      "id": "56812a638973c2ec",
+      "category": "mentions_ai",
+      "quote": "It is not used to develop or train generative AI models, and it is not used for advertising or marketing purposes.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.376+00:00"
+    },
+    {
+      "id": "96892217719a3ba6",
+      "category": "mentions_ai",
+      "quote": "Please see our Artificial Intelligence and Copilot capabilities section for more information.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.473+00:00"
+    },
+    {
+      "id": "836b9150b1705b5f",
+      "category": "mentions_ai",
+      "quote": "For more information on artificial intelligence and Copilot capabilities in Microsoft’s search and browse products, please see Artificial Intelligence and Microsoft Copilot capabilities above.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.583+00:00"
+    },
+    {
+      "id": "e9c2ce182f57c520",
+      "category": "mentions_ai",
+      "quote": "Bing now includes an AI-enhanced web search functionality, Copilot Search, which supports users by reviewing and summarizing search results from across the web, and sparking creativity by helping users create content.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.666+00:00"
+    },
+    {
+      "id": "a8fde11e9fa554e6",
+      "category": "ai_features",
+      "quote": "When using Copilot features in Microsoft Edge, you can choose to allow Microsoft Copilot in Edge to access your browsing activity, including screenshots of webpages you visit, open tabs, and browsing history to provide better answers and enable advanced Copilot features.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.884+00:00"
+    },
+    {
+      "id": "805b39c6617e17a1",
+      "category": "ai_features",
+      "quote": "Microsoft Edge’s use of data connected with Copilot experiences is consistent with the Copilot data use described in the Artificial Intelligence and Microsoft Copilot capabilities section of this privacy statement.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:23.964+00:00"
+    },
+    {
+      "id": "e36740fa2ff47bf6",
+      "category": "ai_features",
+      "quote": "For more details about Windows features and how Windows uses data — including privacy controls, Windows Search, speech recognition, location services, sync and backup, security, Windows apps, AI, and more — see Learn More below.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:24.063+00:00"
+    },
+    {
+      "id": "ca8622e9a3382ee7",
+      "category": "ai_features",
+      "quote": "Click to Do cannot identify the content within screenshots, but you can use local AI or other tools to modify that content if you wish.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:24.182+00:00"
+    },
+    {
+      "id": "63fc8c7b9cc3a21e",
+      "category": "shares_ai",
+      "quote": "All activity remains on your local device unless you explicitly choose, like sending an image for a Bing search, requesting a summary of selected text (which is processed by Microsoft’s Azure AI cloud service), or using another tool to modify a screenshot.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:24.307+00:00"
+    },
+    {
+      "id": "3ed35cfbbac4cf85",
+      "category": "ai_features",
+      "quote": "The app leverages AI and machine learning to better recognize your handwriting that processes data locally on your device.",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:48:58.444+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:24.392+00:00"
+    }
+  ],
+  "name": "Outlook",
+  "checkedAt": "2026-11-26T20:48:58.444+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://www.microsoft.com/en-us/privacy/privacystatement"
+    }
+  ],
+  "changedAt": "2026-11-26T20:48:58.444+00:00",
+  "baselineAt": "2026-11-26T20:48:58.444+00:00",
+  "problems": []
+}

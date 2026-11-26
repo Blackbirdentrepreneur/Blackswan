@@ -1,0 +1,134 @@
+{
+ "ab939fdc7f172966": {
+  "decision": "reject",
+  "why": "Describes the company; nothing about your data."
+ },
+ "af687532cdfda5b4": {
+  "decision": "reject",
+  "why": "The policy's introduction."
+ },
+ "d939e952fc582d91": {
+  "decision": "reject",
+  "why": "Only points to another policy."
+ },
+ "3afbed31eb57f2b8": {
+  "decision": "reject",
+  "why": "Research study answers; not AI sharing."
+ },
+ "50dbf19dec684eaa": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "06df8d53bd9f58ce": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Uses personal data from other sources to train its models."
+ },
+ "8d64130c494af677": {
+  "decision": "reject",
+  "why": "Only points to another policy."
+ },
+ "461457db34fc21ef": {
+  "decision": "reject",
+  "why": "Account administration; not AI."
+ },
+ "85caa196ac3bbf51": {
+  "decision": "reject",
+  "why": "Payments; not AI."
+ },
+ "c87a9f0069a61a2f": {
+  "decision": "reject",
+  "why": "Same point as the clearer training clause."
+ },
+ "a7da3c5d159514cb": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Your inputs and outputs may train the models unless you opt out: the clearest training clause."
+ },
+ "7851b5ec49ebfd41": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Even after opting out, flagged or reported chats are still used: people should see this caveat."
+ },
+ "84b888c59319293e": {
+  "decision": "reject",
+  "why": "A lead-in sentence."
+ },
+ "f026f1055424ced6": {
+  "decision": "reject",
+  "why": "Affiliates; not AI."
+ },
+ "ae11df900dea2710": {
+  "decision": "reject",
+  "why": "Ordinary service providers; not AI companies."
+ },
+ "6ed6fcb8714a6299": {
+  "decision": "reject",
+  "why": "A lead-in sentence."
+ },
+ "19c9e6cf8a7da8db": {
+  "decision": "reject",
+  "why": "Mergers; not AI."
+ },
+ "94885a487ea8d2b3": {
+  "decision": "reject",
+  "why": "Legal requests; not AI."
+ },
+ "08c319c57cfcefc3": {
+  "decision": "reject",
+  "why": "Research publications; not a feature."
+ },
+ "0d88c3b1b8fff352": {
+  "decision": "reject",
+  "why": "About correcting outputs."
+ },
+ "b5557ee14cf4bae8": {
+  "decision": "reject",
+  "why": "Says it does NOT do automated decisions."
+ },
+ "ea422a365f1d5d9a": {
+  "decision": "reject",
+  "why": "About data transfers; training mentioned in passing."
+ },
+ "6128a54c077a2bce": {
+  "decision": "reject",
+  "why": "Same point as the clearer training clause."
+ },
+ "005a5b472512a94e": {
+  "decision": "reject",
+  "why": "About the company's research mission."
+ },
+ "e92891861c312429": {
+  "decision": "reject",
+  "why": "Only points to another policy."
+ },
+ "4f04470eeaabd949": {
+  "decision": "reject",
+  "why": "What the terms cover."
+ },
+ "6ff1e368737cf2f4": {
+  "decision": "reject",
+  "why": "Scope note."
+ },
+ "7d321531c5c98d1e": {
+  "decision": "reject",
+  "why": "Stops users training competing models; not about your data."
+ },
+ "397d609e4e24724f": {
+  "decision": "reject",
+  "why": "Financial advice disclaimer."
+ },
+ "ef3770cb8a38361f": {
+  "decision": "reject",
+  "why": "General statement about AI."
+ },
+ "ceb01cfef6ea4a57": {
+  "decision": "approve",
+  "category": "opt_out",
+  "why": "The terms say you can opt out of training in your account settings."
+ },
+ "c8fc4fa17e2fddc7": {
+  "decision": "reject",
+  "why": "Cancelling a subscription."
+ }
+}

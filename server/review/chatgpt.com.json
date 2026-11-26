@@ -1,0 +1,205 @@
+{
+  "site": "chatgpt.com",
+  "clauses": [
+    {
+      "id": "742dce56afef75b6",
+      "category": "trains_ai",
+      "quote": "For information about how we collect and use training information to develop our language models that power ChatGPT and other Services, and your choices with respect to that information, please see this policy as well as this help center article(opens in a new window).",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T20:59:33.502+00:00"
+    },
+    {
+      "id": "15795f5c7182e559",
+      "category": "trains_ai",
+      "quote": "As noted above, we may use Content you provide us to improve our Services, for example to train the models that power ChatGPT.",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T20:59:37.189+00:00"
+    },
+    {
+      "id": "b2956dd0ccc9642f",
+      "category": "opt_out",
+      "quote": "Read our instructions(opens in a new window) on how you can opt out of our use of your Content to train our models.",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "link": "https://help.openai.com/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T20:59:39.771+00:00"
+    },
+    {
+      "id": "f8204b2fd1640538",
+      "category": "shares_ai",
+      "quote": "Affiliates: We disclose Personal Data to our affiliates, meaning an entity that controls, is controlled by, or is under common control with OpenAI.",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T20:59:54.514+00:00"
+    },
+    {
+      "id": "9aa036317342536f",
+      "category": "trains_ai",
+      "quote": "Once you choose to delete Personal Data, we will remove it from our systems within 30 days unless we need to retain it for longer as described below, or it has already been de-identified and disassociated from your account when you allow us to use your Content to improve our models(opens in a new window).",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:14.382+00:00"
+    },
+    {
+      "id": "6901c1d6d7f5a8a0",
+      "category": "opt_out",
+      "quote": "You can easily choose whether your Content can be used to improve and train our models(opens in a new window).",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "link": "https://help.openai.com/articles/5722486-how-your-data-is-used-to-improve-model-performance",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:22.279+00:00"
+    },
+    {
+      "id": "0f1c8aed6c694726",
+      "category": "trains_ai",
+      "quote": "For information on how to exercise your rights with respect to data we have collected from the internet to train our models, please see this help center article(opens in a new window).",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:39.922+00:00"
+    },
+    {
+      "id": "a0162aff7caaead6",
+      "category": "shares_ai",
+      "quote": "If you have reason to believe that a child under 13 has provided Personal Data to OpenAI through the Services, please email us at privacy@openai.com.",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:48.468+00:00"
+    },
+    {
+      "id": "2642c7f23fd20117",
+      "category": "trains_ai",
+      "quote": "Improve and develop our Services and conduct research, including using your Content to train our models (subject to your control)(opens in a new window)",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:50.518+00:00"
+    },
+    {
+      "id": "53eaccd7340e2be7",
+      "category": "shares_ai",
+      "quote": "To appeal a decision, please send your request to dsar@openai.com.",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "gone": true
+    },
+    {
+      "id": "3970b20f5e7075bb",
+      "category": "trains_ai",
+      "quote": "How your data is used to improve model performance(opens in a new window)",
+      "url": "https://openai.com/policies/privacy-policy/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:53.612+00:00"
+    },
+    {
+      "id": "78654b94389acea8",
+      "category": "mentions_ai",
+      "quote": "OpenAI is an AI research and deployment company.",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:57.323+00:00"
+    },
+    {
+      "id": "68886f944c8488eb",
+      "category": "mentions_ai",
+      "quote": "Due to the nature of our Services and artificial intelligence generally, output may not be unique and other users may receive similar output from our Services.",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:00:59.685+00:00"
+    },
+    {
+      "id": "1c1b75a0207cfc62",
+      "category": "opt_out",
+      "quote": "If you do not want us to use your Content to train our models, you can opt out by following the instructions in this article.",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "link": "https://openai.com/policies/how-your-data-is-used-to-improve-model-performance/",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:02.603+00:00"
+    },
+    {
+      "id": "ab00f7ca398f77ad",
+      "category": "mentions_ai",
+      "quote": "Artificial intelligence and machine learning are rapidly evolving fields of study.",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:08.138+00:00"
+    },
+    {
+      "id": "2ef818c43089b034",
+      "category": "ai_features",
+      "quote": "Given the probabilistic nature of machine learning, use of our Services may, in some situations, result in Output that does not accurately reflect real people, places, or facts.",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:09.732+00:00"
+    },
+    {
+      "id": "aac95a80f9942082",
+      "category": "shares_ai",
+      "quote": "Our Services may provide incomplete, incorrect, or offensive Output that does not represent OpenAI’s views.",
+      "url": "https://openai.com/policies/terms-of-use/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:13:48.768+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:17.748+00:00"
+    }
+  ],
+  "name": "ChatGPT (OpenAI)",
+  "checkedAt": "2026-11-26T20:48:03.034+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://openai.com/policies/privacy-policy/"
+    },
+    {
+      "kind": "terms",
+      "url": "https://openai.com/policies/terms-of-use/"
+    }
+  ],
+  "changedAt": "2026-11-26T20:13:48.768+00:00",
+  "baselineAt": "2026-11-26T20:13:48.768+00:00",
+  "problems": []
+}

@@ -1,0 +1,196 @@
+{
+  "site": "prowritingaid.com",
+  "clauses": [
+    {
+      "id": "8f283420dfb13fda",
+      "category": "mentions_ai",
+      "quote": "ProWritingAid + AI: Our philosophy",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:24.706+00:00"
+    },
+    {
+      "id": "d627ba213891437a",
+      "category": "mentions_ai",
+      "quote": "The vast majority of features in ProWritingAid do not use AI.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:25.015+00:00"
+    },
+    {
+      "id": "689b260f34e45382",
+      "category": "mentions_ai",
+      "quote": "Our users have told us clearly: they don’t want AI to write their stories for them.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:25.210+00:00"
+    },
+    {
+      "id": "142d36d6a7c1070b",
+      "category": "ai_features",
+      "quote": "Deborah Halverson of DearEditor.com says, “Using A.I. to check grammar and spelling is akin to using the spell check and grammar check features” already built into word processors.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:25.364+00:00"
+    },
+    {
+      "id": "16b92946bec42262",
+      "category": "mentions_ai",
+      "quote": "Assistive AI versus generative AI",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:25.526+00:00"
+    },
+    {
+      "id": "78548810193022d1",
+      "category": "ai_features",
+      "quote": "All of ProWritingAid features are classified as assistive AI.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:25.666+00:00"
+    },
+    {
+      "id": "0256aa60dbf684b5",
+      "category": "mentions_ai",
+      "quote": "The publishing industry draws a clear line between generative AI, which is AI that writes for you (not acceptable in some cases), and assistive AI, which is AI that improves your own writing (acceptable).",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:25.816+00:00"
+    },
+    {
+      "id": "852a81b54f4c1ec0",
+      "category": "ai_features",
+      "quote": "Amazon KDP states that if “you created the content yourself, and used AI-based tools to edit, refine, error-check, or otherwise improve that content,” it’s classified as AI-assisted.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:26.189+00:00"
+    },
+    {
+      "id": "26ef9c873ad23d3e",
+      "category": "mentions_ai",
+      "quote": "“You are not required to disclose AI-assisted content.”",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:26.366+00:00"
+    },
+    {
+      "id": "c01e31e954ad1d7f",
+      "category": "mentions_ai",
+      "quote": "The Authors Guild’s model contract clause focuses on AI-generated text.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:26.743+00:00"
+    },
+    {
+      "id": "5cc0016a73854f99",
+      "category": "ai_features",
+      "quote": "None of ProWritingAid’s AI features write for you.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:26.981+00:00"
+    },
+    {
+      "id": "fd85e451799f85c0",
+      "category": "ai_features",
+      "quote": "Some of ProWritingAid’s features use assistive AI to give you feedback to improve work.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:27.114+00:00"
+    },
+    {
+      "id": "b654bfa61cfbe566",
+      "category": "mentions_ai",
+      "quote": "We never use your writing to train AI.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:27.308+00:00"
+    },
+    {
+      "id": "bf31ebb07860ca17",
+      "category": "mentions_ai",
+      "quote": "Will AI make my writing less original?",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:27.410+00:00"
+    },
+    {
+      "id": "f455e28d748d14bb",
+      "category": "ai_features",
+      "quote": "The US Copyright Office has stated that “assistive uses that enhance human expression do not limit copyright protection,” and that small AI-assisted elements in a larger human-written work don’t affect the copyright of the work as a whole.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:27.653+00:00"
+    },
+    {
+      "id": "e0a6b19e0ce69fcd",
+      "category": "mentions_ai",
+      "quote": "Article 50 of the EU AI Act requires providers of generative AI to mark AI-generated content in a machine-readable way so it can be detected.",
+      "url": "https://prowritingaid.com/responsible-ai",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:31:04.489+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:27.743+00:00"
+    }
+  ],
+  "name": "ProWritingAid",
+  "checkedAt": "2026-11-26T20:49:13.389+00:00",
+  "policies": [
+    {
+      "kind": "other",
+      "url": "https://prowritingaid.com/responsible-ai"
+    },
+    {
+      "kind": "other",
+      "url": "https://prowritingaid.com/trust-center"
+    }
+  ],
+  "changedAt": "2026-11-26T20:31:04.489+00:00",
+  "baselineAt": "2026-11-26T20:31:04.489+00:00",
+  "problems": []
+}

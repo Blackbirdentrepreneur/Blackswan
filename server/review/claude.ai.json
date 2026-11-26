@@ -1,0 +1,376 @@
+{
+  "site": "claude.ai",
+  "clauses": [
+    {
+      "id": "ab939fdc7f172966",
+      "category": "mentions_ai",
+      "quote": "Anthropic is an AI safety and research company working to build reliable, interpretable, and steerable AI systems.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:20.243+00:00"
+    },
+    {
+      "id": "af687532cdfda5b4",
+      "category": "shares_ai",
+      "quote": "This Privacy Policy explains how we collect, use, disclose, and process your personal data when you use our website, Claude.ai, or other Anthropic products and services (the “Services”).",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:29.435+00:00"
+    },
+    {
+      "id": "d939e952fc582d91",
+      "category": "trains_ai",
+      "quote": "Please see our Non-User Privacy Policy for information on how our large language models are ‘trained’ and how personal data obtained from third party sources, including where others may submit personal data when using our services, may be used when developing or delivering our products and services.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:46.958+00:00"
+    },
+    {
+      "id": "3afbed31eb57f2b8",
+      "category": "shares_ai",
+      "quote": "Study Participation Data: If you participate in Anthropic research studies, surveys, or interviews (for example our Anthropic Interviewer), we collect the responses you provide, associated account data, and related Technical Information.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:52.319+00:00"
+    },
+    {
+      "id": "50dbf19dec684eaa",
+      "category": "trains_ai",
+      "quote": "Personal data we collect or receive to train our models",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:54.082+00:00"
+    },
+    {
+      "id": "06df8d53bd9f58ce",
+      "category": "trains_ai",
+      "quote": "Anthropic obtains personal data from third party sources in order to train our models.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:01:59.130+00:00"
+    },
+    {
+      "id": "8d64130c494af677",
+      "category": "trains_ai",
+      "quote": "For more information about how we collect and use personal data to develop our language models that power our Services, the steps we take to minimize the privacy impact on individuals through the training process, and your choices with respect to that information, please see our separate Non-User Privacy Policy.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:12.213+00:00"
+    },
+    {
+      "id": "461457db34fc21ef",
+      "category": "shares_ai",
+      "quote": "To provide, maintain and facilitate any products and services offered to you with respect to your Anthropic account, which are governed by our Terms of Service;",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:17.262+00:00"
+    },
+    {
+      "id": "85caa196ac3bbf51",
+      "category": "shares_ai",
+      "quote": "To facilitate payments for products and services provided by Anthropic;",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:19.037+00:00"
+    },
+    {
+      "id": "c87a9f0069a61a2f",
+      "category": "mentions_ai",
+      "quote": "To improve the Services and conduct research, including training our models and conducting broader research on AI-related topics such as the societal impacts of AI; and",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:22.635+00:00"
+    },
+    {
+      "id": "a7da3c5d159514cb",
+      "category": "opt_out",
+      "quote": "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:24.327+00:00"
+    },
+    {
+      "id": "7851b5ec49ebfd41",
+      "category": "opt_out",
+      "quote": "Even if you opt-out, we will use Inputs and Outputs for model improvement when: (i) your conversations are flagged for safety review to improve our ability to detect harmful content, enforce our policies, or advance AI safety research, or (ii) you've explicitly reported the materials to us (for example via our feedback mechanisms).",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:26.421+00:00"
+    },
+    {
+      "id": "84b888c59319293e",
+      "category": "shares_ai",
+      "quote": "Anthropic will disclose personal data to, or receive personal data from, the following categories of third parties for the purposes explained in this Policy:",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:29.448+00:00"
+    },
+    {
+      "id": "f026f1055424ced6",
+      "category": "shares_ai",
+      "quote": "Affiliates & corporate partners: Anthropic discloses the categories of personal data described above between and among its affiliates and related entities.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:31.254+00:00"
+    },
+    {
+      "id": "ae11df900dea2710",
+      "category": "shares_ai",
+      "quote": "Service providers & business partners: Anthropic may receive and disclose the categories of personal data described above with service providers and business partners for a variety of business purposes, including website and data hosting, ensuring compliance with industry standards, research, auditing, data processing, investigating and resolving safety and security issues, preventing and investigating fraud, abuse, and violations of our Usage Policy, and providing you with the Services.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:33.532+00:00"
+    },
+    {
+      "id": "6ed6fcb8714a6299",
+      "category": "shares_ai",
+      "quote": "Anthropic may also receive or disclose personal data in the following circumstances:",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:35.539+00:00"
+    },
+    {
+      "id": "19c9e6cf8a7da8db",
+      "category": "shares_ai",
+      "quote": "As part of a significant corporate event: If Anthropic is involved in a merger, corporate transaction, bankruptcy, or other situation involving the transfer of business assets, Anthropic will receive or disclose your personal data as part of these corporate transactions.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:37.661+00:00"
+    },
+    {
+      "id": "94885a487ea8d2b3",
+      "category": "shares_ai",
+      "quote": "We may share personal data with government authorities, law enforcement, or other third parties where, based on the information available to us, we have a good-faith belief that disclosure is reasonably necessary to (i) comply with applicable law, regulation or legal process, including for legal, tax or accounting purposes, or in response to an enforceable governmental request; (ii) prevent serious harm to any person or to property; (iii) detect, prevent, or otherwise address fraud or other illegal activity; or (iv) enforce our terms, or protect the rights, property, security, or safety of Anthropic, our users, or others.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:02:44.695+00:00"
+    },
+    {
+      "id": "08c319c57cfcefc3",
+      "category": "ai_features",
+      "quote": "Research publications: We may publish aggregated, de-identified, or anonymized findings from our research, including research into how our Services are used and AI safety research.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:03:34.621+00:00"
+    },
+    {
+      "id": "0d88c3b1b8fff352",
+      "category": "mentions_ai",
+      "quote": "If Outputs contain factually inaccurate personal data relating to you, you can submit a correction request and we will make a reasonable effort to correct this information—but due to the technical complexity of our large language models, it may not always be possible for us to do so.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:03:37.012+00:00"
+    },
+    {
+      "id": "b5557ee14cf4bae8",
+      "category": "ai_features",
+      "quote": "Automated decision-making: Anthropic does not engage in decision making based solely on automated processing or profiling in a manner which produces a legal effect (i.e., impacts your legal rights) or significantly affects you in a similar way (e.g., significantly affects your financial circumstances or ability to access essential goods or services).",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:03:54.371+00:00"
+    },
+    {
+      "id": "ea422a365f1d5d9a",
+      "category": "trains_ai",
+      "quote": "Anthropic is a global company, and when you access our Services, your personal data is transferred to our servers in the US, or to other countries outside the European Economic Area (“EEA”) and the UK for the purposes outlined in Section 2 of this Privacy Policy, for example to provide you with the Service, or to train our models, or to conduct research.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:01.469+00:00"
+    },
+    {
+      "id": "6128a54c077a2bce",
+      "category": "trains_ai",
+      "quote": "For example, we may process personal data in an aggregated or de-identified form to analyze and improve the effectiveness of our Services including to conduct analytics, conduct research, study user behavior, and train our AI models as permitted under applicable laws.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:04.626+00:00"
+    },
+    {
+      "id": "005a5b472512a94e",
+      "category": "mentions_ai",
+      "quote": "Our research also benefits the AI industry and society: it investigates the safety, inner workings, and societal impact of AI models so that artificial intelligence has a positive impact on society as it becomes increasingly advanced and capable.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:11.390+00:00"
+    },
+    {
+      "id": "e92891861c312429",
+      "category": "trains_ai",
+      "quote": "See our Non-User Privacy Policy for more details on the data used to train our models, and the different stages of development.",
+      "url": "https://www.anthropic.com/legal/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:14.952+00:00"
+    },
+    {
+      "id": "4f04470eeaabd949",
+      "category": "ai_features",
+      "quote": "These Terms of Service (“Terms”) govern your use of Claude.ai, Claude Pro, and other products and services that we may offer for individuals, along with any associated apps, software, and websites (together, our “Services”).",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "gone": true
+    },
+    {
+      "id": "6ff1e368737cf2f4",
+      "category": "mentions_ai",
+      "quote": "For clarity, this does not include Claude.ai or Claude Pro use for individuals or entities.",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "gone": true
+    },
+    {
+      "id": "ab939fdc7f172966",
+      "category": "mentions_ai",
+      "quote": "Anthropic is an AI safety and research company working to build reliable, interpretable, and steerable AI systems.",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:18.320+00:00"
+    },
+    {
+      "id": "7d321531c5c98d1e",
+      "category": "mentions_ai",
+      "quote": "To develop any products or services that compete with our Services, including to develop or train any artificial intelligence or machine learning algorithms or models or resell the Services.",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:36.782+00:00"
+    },
+    {
+      "id": "397d609e4e24724f",
+      "category": "shares_ai",
+      "quote": "To rely upon the Services, the Materials, or the Actions to buy or sell securities or to provide or receive advice about securities, commodities, derivatives, or other financial products or services, as Anthropic is not a broker-dealer or a registered investment adviser under the securities laws of the United States or any other jurisdiction.",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:38.429+00:00"
+    },
+    {
+      "id": "ef3770cb8a38361f",
+      "category": "mentions_ai",
+      "quote": "Artificial intelligence and large language models are frontier technologies that are still improving in accuracy, reliability and safety.",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:40.128+00:00"
+    },
+    {
+      "id": "ceb01cfef6ea4a57",
+      "category": "opt_out",
+      "quote": "We may use Materials to provide, maintain, and improve the Services and to develop other products and services, including training our models, unless you opt out of training through your account settings.",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:04:45.236+00:00"
+    },
+    {
+      "id": "c8fc4fa17e2fddc7",
+      "category": "shares_ai",
+      "quote": "If you subscribed via our website, you may cancel your Subscription for any reason by using a method we may provide to you through our products—for example, for Claude Pro, in your customer portal—or by notifying us at support@anthropic.com.",
+      "url": "https://www.anthropic.com/legal/consumer-terms",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:07.573+00:00",
+      "gone": true
+    }
+  ],
+  "name": "Claude (Anthropic)",
+  "checkedAt": "2026-11-26T20:48:21.065+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://www.anthropic.com/legal/privacy"
+    },
+    {
+      "kind": "terms",
+      "url": "https://www.anthropic.com/legal/consumer-terms"
+    }
+  ],
+  "changedAt": "2026-11-26T20:14:07.573+00:00",
+  "baselineAt": "2026-11-26T20:14:07.573+00:00",
+  "problems": []
+}

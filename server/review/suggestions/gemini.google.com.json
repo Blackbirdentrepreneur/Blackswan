@@ -1,0 +1,207 @@
+{
+ "33200c341a354591": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Gemini and other Google services can read your Gmail, Drive and Photos if you allow it: Google's own AI, so AI features rather than sharing with another company."
+ },
+ "8ba770241b5aaa28": {
+  "decision": "reject",
+  "why": "Only says history can resume an AI Mode chat; nothing about your data's use."
+ },
+ "f0866d787a794b39": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "AI responses personalised from your account data."
+ },
+ "516ee6545c756f24": {
+  "decision": "approve",
+  "category": "mentions_ai",
+  "why": "Trains AI on publicly available information, not on your private content, so 'mentions AI' rather than 'trains on your content'."
+ },
+ "0f55bb6da4852a14": {
+  "decision": "reject",
+  "why": "Same point as the clause above."
+ },
+ "eefd8dfa335a3d82": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "38cac377d41b650e": {
+  "decision": "reject",
+  "why": "A question heading; the answer is approved below."
+ },
+ "d319dbe9e80d7c3c": {
+  "decision": "reject",
+  "why": "A question heading."
+ },
+ "4e74be7803862b46": {
+  "decision": "reject",
+  "why": "A question heading."
+ },
+ "6ec850f11e46172e": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "35810f084ca98382": {
+  "decision": "reject",
+  "why": "A question heading."
+ },
+ "1a93dccfbf7db37d": {
+  "decision": "reject",
+  "why": "The notice's introduction."
+ },
+ "23cdb05654de6cef": {
+  "decision": "reject",
+  "why": "Which company provides Gemini."
+ },
+ "45f7e1f3b3e8658f": {
+  "decision": "reject",
+  "why": "A list item without its context."
+ },
+ "775cc623f03dcabf": {
+  "decision": "reject",
+  "why": "A list item without its context."
+ },
+ "c5b9528661f96d50": {
+  "decision": "reject",
+  "why": "Subscription information."
+ },
+ "0910c900804cf5ee": {
+  "decision": "reject",
+  "why": "A fragment; the full clauses are approved."
+ },
+ "d38e072d1f46ef19": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Warns that human reviewers may see what you enter and Google may use it to improve its machine learning."
+ },
+ "28431634e1c5fe2e": {
+  "decision": "reject",
+  "why": "Infrastructure; not AI sharing."
+ },
+ "5edfdd777922a001": {
+  "decision": "reject",
+  "why": "Connected apps; covered by clearer clauses."
+ },
+ "5e982e5af647e913": {
+  "decision": "reject",
+  "why": "Lists which models; nothing about your data."
+ },
+ "df2b38ba74d87239": {
+  "decision": "reject",
+  "why": "A lead-in sentence."
+ },
+ "039b20c891e1c2da": {
+  "decision": "reject",
+  "why": "Same opt-out as the clearer clause."
+ },
+ "e17f742428a09715": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Even with training off, chats are still processed and may be read by human reviewers."
+ },
+ "bd4d96ef81d4bc71": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Warns Gemini can make purchases or share your data with third parties by mistake."
+ },
+ "999b68a921b194ad": {
+  "decision": "reject",
+  "why": "A link only."
+ },
+ "108123428cbce50f": {
+  "decision": "reject",
+  "why": "About accuracy of answers."
+ },
+ "b38ebfd6ebeb44ee": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Uses your Gemini information to develop machine-learning technologies."
+ },
+ "6bc053acbd2dce6a": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Uses your chats to improve its models."
+ },
+ "52b4ec27371f4562": {
+  "decision": "reject",
+  "why": "An upcoming feature, no data claim."
+ },
+ "f72ef811883e657a": {
+  "decision": "reject",
+  "why": "Feature detail; covered by clearer clauses."
+ },
+ "f29b1cf2dc977dc2": {
+  "decision": "reject",
+  "why": "Safety review; covered by the human-reviewer clause."
+ },
+ "9765575619df7813": {
+  "decision": "reject",
+  "why": "Same warning as the approved one."
+ },
+ "92f5991843e7fa79": {
+  "decision": "reject",
+  "why": "Same opt-out as the clearer clause."
+ },
+ "cb37042786f6eb59": {
+  "decision": "reject",
+  "why": "Says temporary chats are NOT used."
+ },
+ "d681912b7feecd77": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Search services can use your data to train generative AI models."
+ },
+ "f8cc85a6e9c6efd3": {
+  "decision": "reject",
+  "why": "Says temporary chats are NOT used."
+ },
+ "aec1923e9d81d521": {
+  "decision": "reject",
+  "why": "Describes when chats are NOT used."
+ },
+ "e8c1477a0762e247": {
+  "decision": "reject",
+  "why": "Same point as approved clauses."
+ },
+ "fe38af0d6e723a34": {
+  "decision": "reject",
+  "why": "Feature detail."
+ },
+ "7709db637a30fb2c": {
+  "decision": "approve",
+  "category": "opt_out",
+  "why": "You control whether your chats train generative AI, in Gemini History."
+ },
+ "24d73d164bff82bc": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Google uses your future chats to train generative AI models: the clearest training clause."
+ },
+ "5cb14a06de7a09e8": {
+  "decision": "approve",
+  "category": "shares_ai",
+  "why": "Chats are sent to service providers to help improve generative AI models."
+ },
+ "965811be3d61bdad": {
+  "decision": "reject",
+  "why": "Describes when chats are NOT used."
+ },
+ "2b16d4341fadde01": {
+  "decision": "reject",
+  "why": "A fragment."
+ },
+ "f86e3858612609c4": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Gemini Live transcripts and attachments still train the models."
+ },
+ "3f6f40b5902e0989": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "30584f25fd62d2bc": {
+  "decision": "reject",
+  "why": "Same point as the Gemini Live clause."
+ }
+}

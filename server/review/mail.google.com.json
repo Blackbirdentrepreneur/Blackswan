@@ -1,0 +1,71 @@
+{
+  "site": "mail.google.com",
+  "clauses": [
+    {
+      "id": "33200c341a354591",
+      "category": "ai_features",
+      "quote": "You may choose to allow certain Google services, including services like Search or Gemini Apps, to access data from other Google services you use, such as Google Photos and Workspace apps like Gmail and Drive, in order to provide you with a more personalized experience, subject to the policies and settings of the accessing service.",
+      "url": "https://policies.google.com/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:34.189+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:17.841+00:00"
+    },
+    {
+      "id": "8ba770241b5aaa28",
+      "category": "mentions_ai",
+      "quote": "Saving activity from services like Search, Maps, and Shopping to your Search Services History lets you do things like resume an AI Mode interaction where you left off or see past searches as Autocomplete suggestions.",
+      "url": "https://policies.google.com/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:34.189+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:18.000+00:00"
+    },
+    {
+      "id": "f0866d787a794b39",
+      "category": "ai_features",
+      "quote": "When Personalized Recommendations in Search services is on, these services can provide results, curated feeds, and AI responses that are personalized to you based on info in your Google Account, including Search Services History.",
+      "url": "https://policies.google.com/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:34.189+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:18.244+00:00"
+    },
+    {
+      "id": "516ee6545c756f24",
+      "category": "mentions_ai",
+      "quote": "For example, we use publicly available information to help train Google’s AI models and build products and features like Google Translate, Gemini Apps, and Cloud AI capabilities.",
+      "url": "https://policies.google.com/privacy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:34.189+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:18.415+00:00"
+    },
+    {
+      "id": "0f55bb6da4852a14",
+      "category": "ai_features",
+      "quote": "For example, we may collect information that’s publicly available online or from other public sources to help train Google’s AI models and build products and features like Google Translate, Gemini Apps, and Cloud AI capabilities.",
+      "url": "https://policies.google.com/privacy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:34.189+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:18.619+00:00"
+    }
+  ],
+  "name": "Gmail",
+  "checkedAt": "2026-11-26T20:48:54.540+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://policies.google.com/privacy"
+    }
+  ],
+  "changedAt": "2026-11-26T20:14:34.189+00:00",
+  "baselineAt": "2026-11-26T20:14:34.189+00:00",
+  "problems": []
+}

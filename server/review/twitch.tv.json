@@ -1,0 +1,31 @@
+{
+  "site": "twitch.tv",
+  "clauses": [
+    {
+      "id": "351c889d7bb248f3",
+      "category": "mentions_ai",
+      "quote": "�� � �Ɉ$��UnEk<��u�\u0015�ai�!�@%2Y�->\u0010��B��n\u0011���Z�a��׊�}�@���mßZ&!(\u0019Z���1 \u00185��^5�\u001a�\u0010u���\u0016\u0001��",
+      "url": "https://legal.twitch.com/legal/terms-of-service/",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:15:10.875+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:29.722+00:00"
+    }
+  ],
+  "name": "Twitch",
+  "checkedAt": "2026-11-26T20:31:23.481+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://legal.twitch.com/legal/privacy-notice/"
+    },
+    {
+      "kind": "terms",
+      "url": "https://legal.twitch.com/legal/terms-of-service/"
+    }
+  ],
+  "changedAt": "2026-11-26T20:15:10.875+00:00",
+  "baselineAt": "2026-11-26T20:15:10.875+00:00",
+  "problems": []
+}

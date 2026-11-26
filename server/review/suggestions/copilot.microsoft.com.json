@@ -1,0 +1,121 @@
+{
+ "aaffe9494de149d9": {
+  "decision": "reject",
+  "why": "Collecting an uploaded image; not sharing with an AI company."
+ },
+ "2c35aadae2b8a020": {
+  "decision": "reject",
+  "why": "Same point as the fuller training clause."
+ },
+ "53e322e18123b74c": {
+  "decision": "reject",
+  "why": "Same point as the fuller training clause."
+ },
+ "7bafb839944e999f": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Says Microsoft may use your data to develop, train and fine-tune its AI models, including LLMs."
+ },
+ "a270942f9b65134c": {
+  "decision": "reject",
+  "why": "Research in the public interest; general."
+ },
+ "a2e4a0e7c9353ab6": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "People at Microsoft manually review some results to train its automated systems."
+ },
+ "34879ba853b4d0d4": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "dc4e3f305fb5edc1": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Uses AI, including generative AI, across its products."
+ },
+ "6844ae58ba9dc212": {
+  "decision": "reject",
+  "why": "Describes Copilot; covered above."
+ },
+ "0a2c96b902c6bd69": {
+  "decision": "reject",
+  "why": "Points to Microsoft's AI principles."
+ },
+ "e3722c9362f9ea5a": {
+  "decision": "reject",
+  "why": "A link only."
+ },
+ "6ef49a3968ea8b1b": {
+  "decision": "reject",
+  "why": "Describes Copilot; covered above."
+ },
+ "35993f7cabccec75": {
+  "decision": "reject",
+  "why": "Same point as the advertising clause."
+ },
+ "990f986712dd157e": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Copilot uses your prompts to improve services and for advertising: people should see this."
+ },
+ "d72bf7334c6d4e26": {
+  "decision": "reject",
+  "why": "Operational uses; covered above."
+ },
+ "28fb0e7496c81b7b": {
+  "decision": "reject",
+  "why": "Points to another document."
+ },
+ "a98413c8d08e5925": {
+  "decision": "reject",
+  "why": "Describes a subscription feature."
+ },
+ "5802cf950f0782c0": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Copilot runs an LLM over what you write in Word, Excel, Outlook and PowerPoint."
+ },
+ "56812a638973c2ec": {
+  "decision": "approve",
+  "category": "mentions_ai",
+  "why": "Microsoft 365 Copilot content is NOT used to train generative AI or for advertising: a useful clarification."
+ },
+ "96892217719a3ba6": {
+  "decision": "reject",
+  "why": "Points to another section."
+ },
+ "836b9150b1705b5f": {
+  "decision": "reject",
+  "why": "Points to another section."
+ },
+ "e9c2ce182f57c520": {
+  "decision": "reject",
+  "why": "Describes Bing's AI search; covered above."
+ },
+ "a8fde11e9fa554e6": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Copilot in Edge can read your browsing history, open tabs and screenshots of pages if you allow it."
+ },
+ "805b39c6617e17a1": {
+  "decision": "reject",
+  "why": "Points to another section."
+ },
+ "e36740fa2ff47bf6": {
+  "decision": "reject",
+  "why": "Points to another page."
+ },
+ "ca8622e9a3382ee7": {
+  "decision": "reject",
+  "why": "Local tools; nothing leaves your device."
+ },
+ "63fc8c7b9cc3a21e": {
+  "decision": "reject",
+  "why": "Says activity stays on your device unless you choose otherwise."
+ },
+ "3ed35cfbbac4cf85": {
+  "decision": "reject",
+  "why": "Handwriting recognition runs on your device."
+ }
+}

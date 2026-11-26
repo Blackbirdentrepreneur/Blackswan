@@ -1,0 +1,69 @@
+{
+ "8f283420dfb13fda": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "d627ba213891437a": {
+  "decision": "approve",
+  "category": "mentions_ai",
+  "why": "Most features don't use AI at all: worth showing."
+ },
+ "689b260f34e45382": {
+  "decision": "reject",
+  "why": "About what users want, not data use."
+ },
+ "142d36d6a7c1070b": {
+  "decision": "reject",
+  "why": "A quote from someone else."
+ },
+ "16b92946bec42262": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "78548810193022d1": {
+  "decision": "reject",
+  "why": "Same point as the clearer assistive-AI clause."
+ },
+ "0256aa60dbf684b5": {
+  "decision": "reject",
+  "why": "Industry background."
+ },
+ "852a81b54f4c1ec0": {
+  "decision": "reject",
+  "why": "Amazon's rules, quoted."
+ },
+ "26ef9c873ad23d3e": {
+  "decision": "reject",
+  "why": "A quote about disclosure rules."
+ },
+ "c01e31e954ad1d7f": {
+  "decision": "reject",
+  "why": "About the Authors Guild."
+ },
+ "5cc0016a73854f99": {
+  "decision": "reject",
+  "why": "Same point as the clearer assistive-AI clause."
+ },
+ "fd85e451799f85c0": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Some features use AI to give feedback on your writing."
+ },
+ "b654bfa61cfbe566": {
+  "decision": "approve",
+  "category": "mentions_ai",
+  "why": "A clear promise: your writing is never used to train AI."
+ },
+ "bf31ebb07860ca17": {
+  "decision": "reject",
+  "why": "A question heading."
+ },
+ "f455e28d748d14bb": {
+  "decision": "reject",
+  "why": "About copyright law."
+ },
+ "e0a6b19e0ce69fcd": {
+  "decision": "reject",
+  "why": "About the EU AI Act."
+ }
+}

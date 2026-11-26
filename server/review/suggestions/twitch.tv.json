@@ -1,0 +1,6 @@
+{
+ "351c889d7bb248f3": {
+  "decision": "reject",
+  "why": "Unreadable: the page came back compressed. Recrawl after the fix."
+ }
+}

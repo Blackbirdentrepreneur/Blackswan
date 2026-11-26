@@ -1,0 +1,59 @@
+{
+ "2a94a18169bbee2d": {
+  "decision": "approve",
+  "category": "shares_ai",
+  "why": "Lists generative AI services among the third parties that receive data."
+ },
+ "94f6f8f83c535c3a": {
+  "decision": "reject",
+  "why": "Liability for AI-detection labels."
+ },
+ "c9610d42194794ea": {
+  "decision": "reject",
+  "why": "Disclaimer about AI content."
+ },
+ "9a043e8301c89119": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Uses automated AI-detection on content."
+ },
+ "df21b0a1c03d8be5": {
+  "decision": "reject",
+  "why": "A heading only."
+ },
+ "0ee2682fdc5456c9": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Offers generative AI tools."
+ },
+ "e7018d9feea693da": {
+  "decision": "reject",
+  "why": "Disclaimer."
+ },
+ "7c8c248828cd92b4": {
+  "decision": "reject",
+  "why": "A rule for users."
+ },
+ "75819fee98aa3bb3": {
+  "decision": "approve",
+  "category": "shares_ai",
+  "why": "AI features run through third-party providers and their subprocessors."
+ },
+ "1d2c7ade859eef13": {
+  "decision": "reject",
+  "why": "Points to the privacy notice."
+ },
+ "96d0e24f80f2a474": {
+  "decision": "reject",
+  "why": "About rights in outputs."
+ },
+ "2daae9e13380b711": {
+  "decision": "reject",
+  "why": "A lead-in sentence."
+ },
+ "ff56b90425d4e5dc": {
+  "decision": "approve",
+  "category": "shares_ai",
+  "why": "Support chats go to a third-party AI provider, Decagon.ai."
+ }
+}

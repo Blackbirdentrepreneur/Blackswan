@@ -1,0 +1,60 @@
+{
+ "933507a1b6b7ac60": {
+  "decision": "reject",
+  "why": "Describes the company."
+ },
+ "e5dd59d9f3dc63b5": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Grok is a generative AI service."
+ },
+ "c7957940dd9f5ace": {
+  "decision": "reject",
+  "why": "Only points to an FAQ."
+ },
+ "d937d539ecfb7607": {
+  "decision": "reject",
+  "why": "Says Google app content is NOT used for training."
+ },
+ "adb985d1354862c8": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Lists training its models as a use of your information."
+ },
+ "3086de445af5f108": {
+  "decision": "reject",
+  "why": "A web address: '.ai' false alarm."
+ },
+ "211b7c8b24c7c9a2": {
+  "decision": "reject",
+  "why": "A web address: '.ai' false alarm."
+ },
+ "bdedd495a1435d90": {
+  "decision": "reject",
+  "why": "Only points to an FAQ."
+ },
+ "47dc45d54438ad53": {
+  "decision": "reject",
+  "why": "A web address: '.ai' false alarm."
+ },
+ "71d550acaa4d616a": {
+  "decision": "reject",
+  "why": "A postal address: '.ai' false alarm."
+ },
+ "a740aea6f79dde9c": {
+  "decision": "reject",
+  "why": "A postal address: '.ai' false alarm."
+ },
+ "22f8b07936d2a3a5": {
+  "decision": "reject",
+  "why": "A postal address: '.ai' false alarm."
+ },
+ "6aca17ef8c3c354e": {
+  "decision": "reject",
+  "why": "A postal address: '.ai' false alarm."
+ },
+ "79333dc14591dfa6": {
+  "decision": "reject",
+  "why": "An email address: '.ai' false alarm."
+ }
+}

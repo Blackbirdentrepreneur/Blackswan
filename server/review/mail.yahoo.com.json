@@ -1,0 +1,15 @@
+{
+  "site": "mail.yahoo.com",
+  "clauses": [],
+  "name": "Yahoo Mail",
+  "checkedAt": "2026-11-26T20:48:59.949+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://legal.yahoo.com/us/en/yahoo/privacy/index.html"
+    }
+  ],
+  "changedAt": "2026-11-26T20:14:39.581+00:00",
+  "baselineAt": "2026-11-26T20:14:39.581+00:00",
+  "problems": []
+}

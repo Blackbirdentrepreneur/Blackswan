@@ -1,0 +1,76 @@
+{
+ "742dce56afef75b6": {
+  "decision": "reject",
+  "why": "Only points to another page."
+ },
+ "15795f5c7182e559": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Says plainly that your content may be used to train the models."
+ },
+ "b2956dd0ccc9642f": {
+  "decision": "approve",
+  "category": "opt_out",
+  "why": "Points to how to opt out of training."
+ },
+ "f8204b2fd1640538": {
+  "decision": "reject",
+  "why": "Sharing with OpenAI's own affiliates; not about AI."
+ },
+ "9aa036317342536f": {
+  "decision": "reject",
+  "why": "About deletion; training is mentioned only in passing."
+ },
+ "6901c1d6d7f5a8a0": {
+  "decision": "approve",
+  "category": "opt_out",
+  "why": "You can choose whether your content trains the models."
+ },
+ "0f1c8aed6c694726": {
+  "decision": "reject",
+  "why": "About data collected from the internet, and only a pointer."
+ },
+ "a0162aff7caaead6": {
+  "decision": "reject",
+  "why": "Contact email: a keyword false alarm."
+ },
+ "2642c7f23fd20117": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Lists using your content to train the models as a purpose."
+ },
+ "53eaccd7340e2be7": {
+  "decision": "reject",
+  "why": "Contact email: a keyword false alarm."
+ },
+ "3970b20f5e7075bb": {
+  "decision": "reject",
+  "why": "A link title only."
+ },
+ "78654b94389acea8": {
+  "decision": "reject",
+  "why": "Describes the company; nothing about your data."
+ },
+ "68886f944c8488eb": {
+  "decision": "reject",
+  "why": "About output, not your data."
+ },
+ "1c1b75a0207cfc62": {
+  "decision": "approve",
+  "category": "opt_out",
+  "why": "The terms say how to opt out of training."
+ },
+ "ab00f7ca398f77ad": {
+  "decision": "reject",
+  "why": "General statement; nothing about your data."
+ },
+ "2ef818c43089b034": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Confirms the service is machine-learning output that can be inaccurate."
+ },
+ "aac95a80f9942082": {
+  "decision": "reject",
+  "why": "About output quality, not sharing."
+ }
+}

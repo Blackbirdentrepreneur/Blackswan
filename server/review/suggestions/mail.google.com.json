@@ -1,0 +1,25 @@
+{
+ "33200c341a354591": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "Gemini and other Google services can read your Gmail, Drive and Photos if you allow it: Google's own AI, so AI features rather than sharing with another company."
+ },
+ "8ba770241b5aaa28": {
+  "decision": "reject",
+  "why": "Only says history can resume an AI Mode chat; nothing about your data's use."
+ },
+ "f0866d787a794b39": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "AI responses personalised from your account data."
+ },
+ "516ee6545c756f24": {
+  "decision": "approve",
+  "category": "mentions_ai",
+  "why": "Trains AI on publicly available information, not on your private content, so 'mentions AI' rather than 'trains on your content'."
+ },
+ "0f55bb6da4852a14": {
+  "decision": "reject",
+  "why": "Same point as the clause above."
+ }
+}

@@ -1,0 +1,154 @@
+{
+  "site": "grok.com",
+  "clauses": [
+    {
+      "id": "933507a1b6b7ac60",
+      "category": "mentions_ai",
+      "quote": "SpaceXSI is a US-based company working on building artificial intelligence tools to accelerate human scientific discovery.",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:16.702+00:00"
+    },
+    {
+      "id": "e5dd59d9f3dc63b5",
+      "category": "ai_features",
+      "quote": "As part of our mission, we have developed “Grok,” a conversational generative AI powered by SpaceXSI’s large language models.",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:16.917+00:00"
+    },
+    {
+      "id": "c7957940dd9f5ace",
+      "category": "ai_features",
+      "quote": "For more information on the sources of information used in the development and operation of our large language models, see our Consumer FAQs.",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:17.117+00:00"
+    },
+    {
+      "id": "d937d539ecfb7607",
+      "category": "mentions_ai",
+      "quote": "Google Apps Using Google OAuth: For users who opt to connect to Google Apps via Google OAuth, SpaceXSI shall not use any Google Apps content for any of its internal AI or other training purposes (such as training its machine learning models), including developing new products or services based on such content.",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:17.294+00:00"
+    },
+    {
+      "id": "adb985d1354862c8",
+      "category": "trains_ai",
+      "quote": "To develop and improve our Service and to conduct research: For example to develop new product features, to train our models, to identify usage trends, to operate and expand our business activities, to identify new customers, and for data analysis.",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "approved",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:17.458+00:00"
+    },
+    {
+      "id": "3086de445af5f108",
+      "category": "mentions_ai",
+      "quote": "submit a request at https://x.ai/privacy-portal/ and include your full legal name,",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    },
+    {
+      "id": "211b7c8b24c7c9a2",
+      "category": "mentions_ai",
+      "quote": "you may appeal our decision via https://x.ai/privacy-portal/.",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    },
+    {
+      "id": "bdedd495a1435d90",
+      "category": "trains_ai",
+      "quote": "For more information on your rights with respect to data we use to train our models, please read our Consumer FAQs.",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "rejected",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "link": null,
+      "reviewedBy": "Alan",
+      "reviewedAt": "2026-11-26T21:05:17.651+00:00"
+    },
+    {
+      "id": "47dc45d54438ad53",
+      "category": "mentions_ai",
+      "quote": "wish to exercise any of your rights in relation to your personal information, please contact us at https://x.ai/privacy-portal/ or by the following contact details:",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    },
+    {
+      "id": "71d550acaa4d616a",
+      "category": "mentions_ai",
+      "quote": "For the fastest response for world-wide requests and in the USA: SpaceX Super Intelligence LLC, https://x.ai/privacy-portal/",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    },
+    {
+      "id": "a740aea6f79dde9c",
+      "category": "mentions_ai",
+      "quote": "In the UK: Lionheart Squared Limited, FAO x.ai, 17 Glasshouse Studios, Fryern Court Road, Fordingbridge, Hampshire, SP6 1QX United Kingdom xai@lionheartsquared.co.uk",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    },
+    {
+      "id": "22f8b07936d2a3a5",
+      "category": "mentions_ai",
+      "quote": "In the EU: Lionheart Squared (Europe) Ltd, FAO x.ai, 2 Pembroke House, Upper Pembroke Street 28-32, Dublin, D02 EK84, Republic of Ireland xai@lionheartsquared.eu",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    },
+    {
+      "id": "6aca17ef8c3c354e",
+      "category": "mentions_ai",
+      "quote": "In Switzerland: Lionheart Squared Switzerland SarL, FAO x.ai, Blvd George Favon 43, CH-1204 Geneva, Switzerland xai@lionheartsquared.ch",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    },
+    {
+      "id": "79333dc14591dfa6",
+      "category": "mentions_ai",
+      "quote": "You can contact our Data Protection Officer at privacy@x.ai",
+      "url": "https://x.ai/legal/privacy-policy",
+      "status": "pending",
+      "firstSeen": "2026-11-26T20:14:20.422+00:00",
+      "gone": true
+    }
+  ],
+  "name": "Grok (xAI)",
+  "checkedAt": "2026-11-26T20:48:41.816+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://x.ai/legal/privacy-policy"
+    }
+  ],
+  "changedAt": "2026-11-26T20:14:20.422+00:00",
+  "baselineAt": "2026-11-26T20:14:20.422+00:00",
+  "problems": []
+}

@@ -1,0 +1,15 @@
+{
+  "site": "proton.me",
+  "clauses": [],
+  "name": "Proton Mail",
+  "checkedAt": "2026-11-26T20:49:02.354+00:00",
+  "policies": [
+    {
+      "kind": "privacy",
+      "url": "https://proton.me/legal/privacy"
+    }
+  ],
+  "changedAt": "2026-11-26T20:49:02.354+00:00",
+  "baselineAt": "2026-11-26T20:14:44.138+00:00",
+  "problems": []
+}

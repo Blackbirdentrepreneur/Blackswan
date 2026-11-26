@@ -1,0 +1,74 @@
+{
+ "582fcf30b88fdf31": {
+  "decision": "reject",
+  "why": "Company name and address."
+ },
+ "21ee54d9040941e6": {
+  "decision": "approve",
+  "category": "mentions_ai",
+  "why": "Trains on publicly available personal data from online sources (same treatment as Google's public-data clause)."
+ },
+ "c3d0673cb3475f4b": {
+  "decision": "approve",
+  "category": "trains_ai",
+  "why": "Lists training its machine-learning models as a use of your information."
+ },
+ "e0458acbbf5f1be9": {
+  "decision": "reject",
+  "why": "A fragment that starts mid-list; the clearer clauses cover it."
+ },
+ "33a3ce32678e2037": {
+  "decision": "approve",
+  "category": "opt_out",
+  "why": "Mentions a right to opt out of your data being used for training."
+ },
+ "ddb4145ccfcfd3b2": {
+  "decision": "reject",
+  "why": "Company name."
+ },
+ "354b11b3ac9632ce": {
+  "decision": "reject",
+  "why": "Describes the platform."
+ },
+ "d0329fc5ca4a5740": {
+  "decision": "approve",
+  "category": "ai_features",
+  "why": "DeepSeek's services are generative AI built on large language models."
+ },
+ "06da40b43ad61864": {
+  "decision": "reject",
+  "why": "About changing the service."
+ },
+ "feee5da8915355d1": {
+  "decision": "reject",
+  "why": "A rule for users."
+ },
+ "b637674c1575bee9": {
+  "decision": "reject",
+  "why": "A rule for users."
+ },
+ "d6369ed2f49a3dfd": {
+  "decision": "reject",
+  "why": "About output, not your data."
+ },
+ "7938cb1e15559da6": {
+  "decision": "reject",
+  "why": "About output, not your data."
+ },
+ "caec5e9bfd32198f": {
+  "decision": "reject",
+  "why": "About accuracy."
+ },
+ "bc426be97e2b0e60": {
+  "decision": "reject",
+  "why": "About labelling AI content."
+ },
+ "e34f0d5185d3793c": {
+  "decision": "reject",
+  "why": "Points to another document."
+ },
+ "77b9a49cb1cece77": {
+  "decision": "reject",
+  "why": "Where lawsuits are filed."
+ }
+}
