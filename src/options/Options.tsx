@@ -349,7 +349,7 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
       intro="Black Swan reads each site's terms and privacy policy to tell you whether it may use or share your data for AI. Every flag quotes the exact clause."
     >
       <section className="card">
-        <Setting label="Show policy verdicts" help="Black Swan reads each site's terms and privacy policy and tells you what they say about AI. Members also get human-reviewed verdicts for the 200 to 300 most-used sites, downloaded as one whole list so nobody learns which sites you visit.">
+        <Setting label="Show policy verdicts" help="Black Swan reads each site's terms and privacy policy and tells you what they say about AI. Members also get human-reviewed verdicts for popular sites, a list that keeps growing, downloaded as one whole list so nobody learns which sites you visit.">
           <Switch label="Show policy verdicts" checked={s.policyVerdicts} onChange={(v) => update({ policyVerdicts: v })} />
         </Setting>
         <Setting label="Auto-check sites" help="For every site you visit (members: every site not on the reviewed list), Black Swan opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
