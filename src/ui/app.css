@@ -1,17 +1,17 @@
 /* Black Swan extension pages. Theme: docs/theme.css (shadcn-style variables); semantic tokens mirror
-   src/ui/tokens.ts, keep the two in sync. One dark theme, gold as the only accent, system fonts. */
+   src/ui/tokens.ts, keep the two in sync. One dark theme: white primary, zinc greys, coral destructive. Gold is only the focus ring (--ring). */
 
 :root {
   --bg: #09090b; --card: #101013; --ink: #fafafa; --ink-2: #e4e4e7; --muted: #a1a1aa;
   --line: rgba(255, 255, 255, 0.08); --line-soft: rgba(255, 255, 255, 0.06); --input: rgba(255, 255, 255, 0.14);
   --fill: #17171b; --fill-2: #1c1c21;
   --primary: #ffffff; --primary-ink: #09090b;
-  --yellow: #e3af35; --yellow-edge: #c2820a; --yellow-ink: #09090b; --halo: #e3af35;
-  --cream: rgba(227, 175, 53, 0.12); --cream-ink: #e3af35; --cream-line: rgba(227, 175, 53, 0.32); --gold: #e3af35; --gold-hover: #f0c86a;
-  --green-bg: rgba(74, 222, 128, 0.1); --green-ink: #4ade80; --green-line: rgba(74, 222, 128, 0.3);
-  --red-bg: rgba(255, 100, 103, 0.1); --red-ink: oklch(0.704 0.191 22.216); --red-line: rgba(255, 100, 103, 0.32);
+  --yellow: #fafafa; --yellow-edge: #e4e4e7; --yellow-ink: #09090b; --halo: #fafafa;
+  --cream: #1c1c21; --cream-ink: #fafafa; --cream-line: rgba(255, 255, 255, 0.14); --gold: #fafafa; --gold-hover: #ffffff;
+  --green-bg: transparent; --green-ink: #fafafa; --green-line: rgba(255, 255, 255, 0.14);
+  --red-bg: oklch(0.704 0.191 22.216); --red-ink: #fafafa; --red-line: transparent;
   --focus: #e3af35; --radius: 14px; --shadow: 0 4px 8px -1px rgba(0, 0, 0, 0.1);
-  --inv-bg: #101013; --inv-ink: #fafafa; --inv-muted: #a1a1aa; --inv-accent: #e3af35; --inv-kicker: #e3af35;
+  --inv-bg: #101013; --inv-ink: #fafafa; --inv-muted: #a1a1aa; --inv-accent: #fafafa; --inv-kicker: #a1a1aa;
   --inv-fill: #1c1c21; --inv-line: rgba(255, 255, 255, 0.08);
   --font: ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, SFMono-Regular, monospace;
@@ -27,9 +27,9 @@ h2 { font-size: 17px; }
 h3 { font-size: 15px; }
 p { margin: 0; }
 strong { font-weight: 600; }
-a { color: var(--gold); font-weight: 500; text-decoration: none; border-radius: 6px; }
-a:hover { color: var(--gold-hover); text-decoration: underline; text-underline-offset: 3px; }
-mark { background: var(--cream); color: var(--cream-ink); border-radius: 4px; padding: 0 2px; }
+a { color: var(--gold); font-weight: 500; text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; border-radius: 6px; }
+a:hover { color: var(--gold-hover); text-decoration-color: currentColor; }
+mark { background: rgba(255, 255, 255, 0.14); color: var(--ink); border-radius: 4px; padding: 0 2px; }
 .muted { color: var(--muted); }
 .small { font-size: 12.5px; }
 .mono { font-family: var(--mono); font-size: 12.5px; }
@@ -38,16 +38,16 @@ mark { background: var(--cream); color: var(--cream-ink); border-radius: 4px; pa
 .between { justify-content: space-between; }
 .wrap { flex-wrap: wrap; }
 .grow { flex: 1; min-width: 0; }
-.kicker { font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold); }
+.kicker { font-size: 12px; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase; color: var(--muted); }
 
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; box-shadow: var(--shadow); }
-.card.tinted { background: var(--card); border-color: var(--cream-line); }
-.card.warn { background: var(--cream); border: 1px solid var(--cream-line); }
+.card.tinted { background: var(--card); border-color: var(--input); }
+.card.warn { background: var(--card); border: 1px solid var(--red-bg); }
 .card-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px; white-space: nowrap;
-  min-height: 40px; padding: 0 16px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 500;
+  min-height: 40px; padding: 0 18px; border-radius: var(--radius); font: inherit; font-size: 14px; font-weight: 500;
   cursor: pointer; border: 0; text-decoration: none !important; transition: background-color 150ms, color 150ms, opacity 150ms;
 }
 .btn:focus-visible, .switch:focus-visible, .seg button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
@@ -56,15 +56,18 @@ mark { background: var(--cream); color: var(--cream-ink); border-radius: 4px; pa
 .btn:disabled { opacity: 0.5; pointer-events: none; }
 .btn-primary { background: var(--primary); color: var(--primary-ink) !important; }
 .btn-primary:hover { background: #e4e4e7; }
-.btn-outline { background: transparent; color: var(--ink) !important; border: 1px solid var(--input); }
+.btn-secondary { background: var(--fill); color: var(--ink) !important; border: 1px solid var(--input); }
+.btn-secondary:hover { background: var(--fill-2); }
+.btn-outline { background: var(--bg); color: var(--ink) !important; border: 1px solid var(--input); }
 .btn-outline:hover { background: var(--fill-2); }
 .btn-ghost { background: transparent; color: var(--ink) !important; }
 .btn-ghost:hover { background: var(--fill-2); }
 .btn-link { background: none; border: 0; padding: 0; min-height: 0; color: var(--gold) !important; font-weight: 500; }
 .btn-link:hover { text-decoration: underline !important; text-underline-offset: 3px; }
-.btn-sm { min-height: 32px; padding: 0 12px; font-size: 13px; border-radius: 8px; }
+.btn-sm { min-height: 32px; padding: 0 12px; font-size: 13px; border-radius: 10px; }
 .btn-block { width: 100%; min-height: 42px; font-size: 14.5px; }
-.btn-danger { color: var(--red-ink) !important; }
+.btn-danger { color: oklch(0.704 0.191 22.216) !important; }
+.btn-destructive { background: oklch(0.704 0.191 22.216); color: #fafafa !important; }
 
 .pill, .chip {
   display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 2px 9px;
@@ -115,23 +118,23 @@ input[type="checkbox"] { accent-color: var(--yellow); width: 16px; height: 16px;
 
 .quote-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: grid; gap: 8px; background: var(--card); }
 .quote-card .what { font-size: 13px; font-weight: 600; }
-.quote-card .what.red { color: var(--red-ink); }
+.quote-card .what.red { color: oklch(0.704 0.191 22.216); }
 .quote-card .what.green { color: var(--green-ink); }
 .quote-card .what.cream { color: var(--cream-ink); }
 .quote-card .what.grey { color: var(--muted); }
-.quote-card .quote { font-size: 14px; line-height: 1.55; font-weight: 400; color: var(--ink-2); border-left: 2px solid var(--yellow); padding-left: 10px; }
+.quote-card .quote { font-size: 14px; line-height: 1.55; font-weight: 400; color: var(--ink-2); border-left: 2px solid var(--input); padding-left: 10px; }
 .tag { font-size: 11px; font-weight: 500; color: var(--muted); background: var(--fill-2); border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
 
 .list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .list > li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: 10px; background: var(--fill); border: 1px solid var(--line-soft); }
 .empty { padding: 8px 0 2px; color: var(--muted); font-size: 13px; }
 .icon-tile { width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex: none; }
-.icon-tile.green { background: var(--green-bg); color: var(--green-ink); }
-.icon-tile.red { background: var(--red-bg); color: var(--red-ink); }
+.icon-tile.green { background: var(--fill-2); color: var(--ink); border: 1px solid var(--input); }
+.icon-tile.red { background: rgba(255, 100, 103, 0.12); color: oklch(0.704 0.191 22.216); }
 .progress { height: 6px; background: var(--fill-2); border-radius: 99px; overflow: hidden; }
 .progress > div { height: 100%; background: var(--yellow); transition: width .2s; }
 .notice-legal { font-size: 12px; font-weight: 400; color: var(--muted); }
-blockquote.clause { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); border-left: 2px solid var(--yellow); padding-left: 10px; }
+blockquote.clause { margin: 6px 0 0; font-size: 14px; line-height: 1.55; color: var(--ink-2); border-left: 2px solid var(--input); padding-left: 10px; }
 table td, table th { border-color: var(--line-soft) !important; }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

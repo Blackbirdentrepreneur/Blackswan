@@ -3,13 +3,13 @@ import { KEYS, getSettings, updateSettings } from "../shared/storage";
 import type { Mode, Settings } from "../shared/types";
 import { SWAN_PATH, WING_PATH } from "./tokens";
 
-/** The Black Swan mark: the swan on its gold disc. `inv` is kept for older call sites; the mark is the same everywhere. */
+/** The Black Swan mark: the swan on its white disc. `inv` is kept for older call sites; the mark is the same everywhere. */
 export function Mark({ size = 26 }: { size?: number; inv?: boolean }) {
   return (
     <svg className="shield-mark" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" style={{ width: size, height: size }}>
-      <circle cx="16" cy="16" r="16" fill="#e3af35" />
+      <circle cx="16" cy="16" r="16" fill="#fafafa" />
       <path fill="#09090b" d={SWAN_PATH} />
-      <path fill="none" stroke="#e3af35" strokeWidth="0.9" strokeLinecap="round" d={WING_PATH} />
+      <path fill="none" stroke="#fafafa" strokeWidth="0.9" strokeLinecap="round" d={WING_PATH} />
     </svg>
   );
 }

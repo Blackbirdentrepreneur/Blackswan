@@ -24,11 +24,11 @@ li .what { font-weight: 500; color: var(--ink); }
 li .val { color: var(--muted); font-family: ${MONO_STACK}; font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 55%; }
 li.low .what::after { content: " · maybe"; font-weight: 400; color: var(--muted); }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; justify-content: flex-end; align-items: center; }
-button { font: inherit; font-size: 13.5px; font-weight: 500; border-radius: 10px; min-height: 36px; padding: 0 14px; cursor: pointer; border: 0; transition: background-color 150ms, color 150ms; }
+button { font: inherit; font-size: 13.5px; font-weight: 500; border-radius: var(--radius); min-height: 36px; padding: 0 14px; cursor: pointer; border: 0; transition: background-color 150ms, color 150ms; }
 button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .primary { background: var(--primary); color: var(--primary-ink); }
 .primary:hover { background: #e4e4e7; }
-.outline { background: transparent; color: var(--ink); border: 1px solid var(--input); }
+.outline { background: var(--bg); color: var(--ink); border: 1px solid var(--input); }
 .outline:hover { background: var(--fill-2); }
 .ghost { background: transparent; color: var(--muted); }
 .ghost:hover { color: var(--ink); background: var(--fill-2); }
@@ -40,7 +40,7 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 }
 .bar {
   position: fixed; right: 20px; top: 20px; z-index: 2147483647; width: 400px; max-width: calc(100vw - 40px); box-sizing: border-box;
-  border-radius: var(--radius); border-top: 2px solid var(--yellow); padding: 12px 12px 14px 14px; display: grid; gap: 10px; animation: rise .22s cubic-bezier(.23,1,.32,1); font-size: 14px;
+  border-radius: var(--radius); padding: 12px 12px 14px 14px; display: grid; gap: 10px; animation: rise .22s cubic-bezier(.23,1,.32,1); font-size: 14px;
 }
 .bar .top { display: flex; align-items: center; gap: 10px; }
 .bar .title { flex: 1; font-size: 14.5px; font-weight: 600; }
