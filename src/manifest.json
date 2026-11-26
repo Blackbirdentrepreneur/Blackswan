@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Black Swan",
   "short_name": "Black Swan",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Stops what you type from reaching AI without your say-so. Every check runs on your device.",
   "homepage_url": "https://sanityquery.com",
   "minimum_chrome_version": "120",

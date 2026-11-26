@@ -14,5 +14,5 @@ export const PRICE_MONTHLY = "$1.49 a month";
 
 export const LIST_REFRESH_MINUTES = 24 * 60;
 export const AUTO_VERDICT_TTL_DAYS = 7;
-export const MAX_POLICY_PAGES = 3;
+export const MAX_POLICY_PAGES = 4;
 export const MAX_POLICY_BYTES = 3_000_000;

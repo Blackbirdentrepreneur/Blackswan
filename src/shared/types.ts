@@ -106,7 +106,7 @@ export interface SiteVerdict {
   checkedAt: string;
   /** When the policy text last changed (reviewed list only). */
   changedAt?: string;
-  policies: { kind: "privacy" | "terms" | "other"; url: string }[];
+  policies: { kind: "privacy" | "terms" | "disclaimer" | "other"; url: string }[];
   flags: PolicyFlag[];
   optOutUrl?: string;
   /** Why no verdict could be made, if so. */

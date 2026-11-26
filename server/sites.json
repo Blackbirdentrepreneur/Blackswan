@@ -1,30 +1,351 @@
 {
-  "note": "Reviewed-list sites. A site is crawled only when approved is true: per Sanity's crawler rules, a new domain is link-only until Buddy approves it. Check every policy URL before approving; these were filled in by hand and may have moved.",
+  "note": "Reviewed-list sites. A site is crawled only when approved is true. Run check_sites.py to test every address, then check_sites.py --approve. These addresses were filled in by hand and may have moved.",
   "sites": [
-    { "site": "chatgpt.com", "name": "ChatGPT (OpenAI)", "group": "ai_chat", "approved": false, "policies": [{ "kind": "privacy", "url": "https://openai.com/policies/privacy-policy/" }, { "kind": "terms", "url": "https://openai.com/policies/terms-of-use/" }] },
-    { "site": "gemini.google.com", "name": "Gemini", "group": "ai_chat", "approved": false, "policies": [{ "kind": "privacy", "url": "https://support.google.com/gemini/answer/13594961" }, { "kind": "privacy", "url": "https://policies.google.com/privacy" }] },
-    { "site": "claude.ai", "name": "Claude (Anthropic)", "group": "ai_chat", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.anthropic.com/legal/privacy" }, { "kind": "terms", "url": "https://www.anthropic.com/legal/consumer-terms" }] },
-    { "site": "copilot.microsoft.com", "name": "Microsoft Copilot", "group": "ai_chat", "approved": false, "policies": [{ "kind": "privacy", "url": "https://privacy.microsoft.com/en-us/privacystatement" }] },
-    { "site": "perplexity.ai", "name": "Perplexity", "group": "ai_chat", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.perplexity.ai/hub/legal/privacy-policy" }] },
-    { "site": "meta.ai", "name": "Meta AI", "group": "ai_chat", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.facebook.com/privacy/policy/" }] },
-    { "site": "chat.deepseek.com", "name": "DeepSeek", "group": "ai_chat", "approved": false, "policies": [] },
-    { "site": "grok.com", "name": "Grok (xAI)", "group": "ai_chat", "approved": false, "policies": [{ "kind": "privacy", "url": "https://x.ai/legal/privacy-policy" }] },
-    { "site": "google.com", "name": "Google", "group": "big_tech", "approved": false, "policies": [{ "kind": "privacy", "url": "https://policies.google.com/privacy" }, { "kind": "terms", "url": "https://policies.google.com/terms" }] },
-    { "site": "microsoft.com", "name": "Microsoft", "group": "big_tech", "approved": false, "policies": [{ "kind": "privacy", "url": "https://privacy.microsoft.com/en-us/privacystatement" }] },
-    { "site": "facebook.com", "name": "Facebook (Meta)", "group": "big_tech", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.facebook.com/privacy/policy/" }] },
-    { "site": "instagram.com", "name": "Instagram (Meta)", "group": "big_tech", "approved": false, "policies": [{ "kind": "privacy", "url": "https://privacycenter.instagram.com/policy/" }] },
-    { "site": "linkedin.com", "name": "LinkedIn", "group": "social", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.linkedin.com/legal/privacy-policy" }, { "kind": "terms", "url": "https://www.linkedin.com/legal/user-agreement" }] },
-    { "site": "x.com", "name": "X", "group": "social", "approved": false, "policies": [{ "kind": "privacy", "url": "https://x.com/en/privacy" }, { "kind": "terms", "url": "https://x.com/en/tos" }] },
-    { "site": "reddit.com", "name": "Reddit", "group": "social", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.reddit.com/policies/privacy-policy" }, { "kind": "terms", "url": "https://redditinc.com/policies/user-agreement" }] },
-    { "site": "mail.google.com", "name": "Gmail", "group": "email", "approved": false, "policies": [{ "kind": "privacy", "url": "https://policies.google.com/privacy" }] },
-    { "site": "outlook.live.com", "name": "Outlook", "group": "email", "approved": false, "policies": [{ "kind": "privacy", "url": "https://privacy.microsoft.com/en-us/privacystatement" }] },
-    { "site": "mail.yahoo.com", "name": "Yahoo Mail", "group": "email", "approved": false, "policies": [{ "kind": "privacy", "url": "https://legal.yahoo.com/us/en/yahoo/privacy/index.html" }] },
-    { "site": "proton.me", "name": "Proton Mail", "group": "email", "approved": false, "policies": [{ "kind": "privacy", "url": "https://proton.me/legal/privacy" }] },
-    { "site": "icloud.com", "name": "iCloud Mail", "group": "email", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.apple.com/legal/privacy/en-ww/" }] },
-    { "site": "grammarly.com", "name": "Grammarly", "group": "writer_tools", "approved": false, "policies": [{ "kind": "privacy", "url": "https://www.grammarly.com/privacy-policy" }, { "kind": "terms", "url": "https://www.grammarly.com/terms" }] },
-    { "site": "prowritingaid.com", "name": "ProWritingAid", "group": "writer_tools", "approved": false, "policies": [] },
-    { "site": "wattpad.com", "name": "Wattpad", "group": "writer_tools", "approved": false, "policies": [{ "kind": "privacy", "url": "https://policies.wattpad.com/privacy" }, { "kind": "terms", "url": "https://policies.wattpad.com/terms" }] },
-    { "site": "substack.com", "name": "Substack", "group": "writer_tools", "approved": false, "policies": [{ "kind": "privacy", "url": "https://substack.com/privacy" }, { "kind": "terms", "url": "https://substack.com/tos" }] },
-    { "site": "docs.google.com", "name": "Google Docs", "group": "writer_tools", "approved": false, "policies": [{ "kind": "privacy", "url": "https://policies.google.com/privacy" }] }
+    {
+      "site": "chatgpt.com",
+      "name": "ChatGPT (OpenAI)",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://openai.com/policies/privacy-policy/"
+        },
+        {
+          "kind": "terms",
+          "url": "https://openai.com/policies/terms-of-use/"
+        }
+      ]
+    },
+    {
+      "site": "gemini.google.com",
+      "name": "Gemini",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://support.google.com/gemini/answer/13594961"
+        },
+        {
+          "kind": "privacy",
+          "url": "https://policies.google.com/privacy"
+        }
+      ]
+    },
+    {
+      "site": "claude.ai",
+      "name": "Claude (Anthropic)",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.anthropic.com/legal/privacy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://www.anthropic.com/legal/consumer-terms"
+        }
+      ]
+    },
+    {
+      "site": "copilot.microsoft.com",
+      "name": "Microsoft Copilot",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://privacy.microsoft.com/en-us/privacystatement"
+        }
+      ]
+    },
+    {
+      "site": "perplexity.ai",
+      "name": "Perplexity",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.perplexity.ai/hub/legal/privacy-policy"
+        }
+      ]
+    },
+    {
+      "site": "meta.ai",
+      "name": "Meta AI",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.facebook.com/privacy/policy/"
+        }
+      ]
+    },
+    {
+      "site": "chat.deepseek.com",
+      "name": "DeepSeek",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": []
+    },
+    {
+      "site": "grok.com",
+      "name": "Grok (xAI)",
+      "group": "ai_chat",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://x.ai/legal/privacy-policy"
+        }
+      ]
+    },
+    {
+      "site": "google.com",
+      "name": "Google",
+      "group": "big_tech",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://policies.google.com/privacy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://policies.google.com/terms"
+        }
+      ]
+    },
+    {
+      "site": "microsoft.com",
+      "name": "Microsoft",
+      "group": "big_tech",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://privacy.microsoft.com/en-us/privacystatement"
+        }
+      ]
+    },
+    {
+      "site": "facebook.com",
+      "name": "Facebook (Meta)",
+      "group": "big_tech",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.facebook.com/privacy/policy/"
+        }
+      ]
+    },
+    {
+      "site": "instagram.com",
+      "name": "Instagram (Meta)",
+      "group": "big_tech",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://privacycenter.instagram.com/policy/"
+        }
+      ]
+    },
+    {
+      "site": "linkedin.com",
+      "name": "LinkedIn",
+      "group": "social",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.linkedin.com/legal/privacy-policy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://www.linkedin.com/legal/user-agreement"
+        }
+      ]
+    },
+    {
+      "site": "x.com",
+      "name": "X",
+      "group": "social",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://x.com/en/privacy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://x.com/en/tos"
+        }
+      ]
+    },
+    {
+      "site": "reddit.com",
+      "name": "Reddit",
+      "group": "social",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.reddit.com/policies/privacy-policy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://redditinc.com/policies/user-agreement"
+        }
+      ]
+    },
+    {
+      "site": "mail.google.com",
+      "name": "Gmail",
+      "group": "email",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://policies.google.com/privacy"
+        }
+      ]
+    },
+    {
+      "site": "outlook.live.com",
+      "name": "Outlook",
+      "group": "email",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://privacy.microsoft.com/en-us/privacystatement"
+        }
+      ]
+    },
+    {
+      "site": "mail.yahoo.com",
+      "name": "Yahoo Mail",
+      "group": "email",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://legal.yahoo.com/us/en/yahoo/privacy/index.html"
+        }
+      ]
+    },
+    {
+      "site": "proton.me",
+      "name": "Proton Mail",
+      "group": "email",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://proton.me/legal/privacy"
+        }
+      ]
+    },
+    {
+      "site": "icloud.com",
+      "name": "iCloud Mail",
+      "group": "email",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.apple.com/legal/privacy/en-ww/"
+        }
+      ]
+    },
+    {
+      "site": "grammarly.com",
+      "name": "Grammarly",
+      "group": "writer_tools",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://www.grammarly.com/privacy-policy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://www.grammarly.com/terms"
+        }
+      ]
+    },
+    {
+      "site": "prowritingaid.com",
+      "name": "ProWritingAid",
+      "group": "writer_tools",
+      "approved": false,
+      "policies": []
+    },
+    {
+      "site": "wattpad.com",
+      "name": "Wattpad",
+      "group": "writer_tools",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://policies.wattpad.com/privacy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://policies.wattpad.com/terms"
+        }
+      ]
+    },
+    {
+      "site": "substack.com",
+      "name": "Substack",
+      "group": "writer_tools",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://substack.com/privacy"
+        },
+        {
+          "kind": "terms",
+          "url": "https://substack.com/tos"
+        }
+      ]
+    },
+    {
+      "site": "docs.google.com",
+      "name": "Google Docs",
+      "group": "writer_tools",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://policies.google.com/privacy"
+        }
+      ]
+    },
+    {
+      "site": "twitch.tv",
+      "name": "Twitch",
+      "group": "social",
+      "approved": false,
+      "policies": [
+        {
+          "kind": "privacy",
+          "url": "https://legal.twitch.com/legal/privacy-notice/"
+        },
+        {
+          "kind": "terms",
+          "url": "https://legal.twitch.com/legal/terms-of-service/"
+        }
+      ]
+    }
   ]
 }

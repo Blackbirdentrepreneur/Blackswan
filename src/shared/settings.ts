@@ -88,6 +88,18 @@ const SECOND_LEVEL = new Set([
 ]);
 
 /** The domain that owns a host: "news.bbc.co.uk" -> "bbc.co.uk", "mail.google.com" -> "google.com". */
+/**
+ * True when a policy link belongs to the same company as the site: the same domain (legal.twitch.tv on
+ * twitch.tv), or a sister domain with the same name (legal.twitch.com on twitch.tv).
+ */
+export function sameOwner(host: string, site: string): boolean {
+  const a = ownerDomain(host);
+  const b = ownerDomain(site);
+  if (a === b) return true;
+  const brand = (d: string) => d.split(".")[0];
+  return brand(a).length >= 3 && brand(a) === brand(b);
+}
+
 export function ownerDomain(host: string): string {
   const parts = host.toLowerCase().replace(/^www\./, "").split(".");
   const last2 = parts.slice(-2).join(".");

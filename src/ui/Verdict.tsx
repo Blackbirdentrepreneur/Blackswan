@@ -104,7 +104,7 @@ export function PolicyProof({ verdict, onRescan, initial = 2 }: { verdict?: Site
             <span key={p.url}>
               {i > 0 && " · "}
               <a href={p.url} target="_blank" rel="noreferrer">
-                {p.kind === "privacy" ? "Privacy policy" : p.kind === "terms" ? "Terms" : "Policy"}
+                {p.kind === "privacy" ? "Privacy policy" : p.kind === "terms" ? "Terms" : p.kind === "disclaimer" ? "Disclaimer" : "Policy"}
               </a>
             </span>
           ))}

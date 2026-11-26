@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
 import { htmlToText, unwrapShadowTemplates } from "../src/policy/analyze";
 import { isPolicyPage, looksLikePolicyLink } from "../src/policy/links";
+import { sameOwner } from "../src/shared/settings";
+import { kindOf } from "../src/background/autoscan";
 
 const L = (text: string, url: string) => looksLikePolicyLink(text, new URL(url));
 
@@ -62,4 +64,16 @@ describe("policy text carried in page data", () => {
     const html = `<html><body><main><p>${"Visible policy text about how we use your information and your choices. ".repeat(10)}</p></main><script>var s = "${prose}";</script></body></html>`;
     expect(htmlToText(html, "https://x.test/").text).not.toContain("train our artificial");
   });
+});
+
+describe("disclaimers, AI notices and sister domains", () => {
+  const u = (s: string) => new URL(s);
+  test("website disclaimer", () => expect(looksLikePolicyLink("Website Disclaimer", u("https://a.com/disclaimer"))).toBe(true));
+  test("disclaimer path", () => expect(looksLikePolicyLink("Read more", u("https://a.com/legal/disclaimers"))).toBe(true));
+  test("AI disclosure", () => expect(looksLikePolicyLink("AI Disclosure", u("https://a.com/x"))).toBe(true));
+  test("use of AI", () => expect(looksLikePolicyLink("Our use of AI", u("https://a.com/x"))).toBe(true));
+  test("twitch: legal.twitch.com belongs to twitch.tv", () => expect(sameOwner("legal.twitch.com", "twitch.tv")).toBe(true));
+  test("subdomain of the same site", () => expect(sameOwner("legal.yahoo.com", "mail.yahoo.com")).toBe(true));
+  test("another company doesn't", () => expect(sameOwner("policies.google.com", "youtube.com")).toBe(false));
+  test("disclaimer kind", () => expect(kindOf("https://a.com/legal/disclaimer")).toBe("disclaimer"));
 });

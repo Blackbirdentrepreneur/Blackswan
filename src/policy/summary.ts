@@ -124,5 +124,5 @@ export function quoteParts(f: PolicyFlag, full = false, max = 240): QuoteParts {
 
 export function policyKindLabel(v: SiteVerdict, url: string): string {
   const k = v.policies.find((p) => p.url === url)?.kind;
-  return k === "terms" ? "Terms" : k === "privacy" ? "Privacy policy" : "Policy";
+  return k === "terms" ? "Terms" : k === "privacy" ? "Privacy policy" : k === "disclaimer" ? "Disclaimer" : "Policy";
 }

@@ -103,3 +103,22 @@ describe("scan + redact", () => {
     expect(maskValue(f)).toBe("•••• 1111");
   });
 });
+
+describe("private words: phrases in any order", () => {
+  const words = ["Pepito Manos Largas"];
+  test("exact order", () => expect(findCustomWords("call Pepito Manos Largas now", words)).toHaveLength(1));
+  test("words swapped", () => {
+    const f = findCustomWords("call Pepito Largas Manos now", words);
+    expect(f).toHaveLength(1);
+    expect(f[0].value).toBe("Pepito Largas Manos");
+  });
+  test("reversed, with punctuation and different case", () => expect(findCustomWords("largas manos, PEPITO", words)).toHaveLength(1));
+  test("one extra word among them", () => expect(findCustomWords("Pepito el Manos Largas", words)).toHaveLength(1));
+  test("accents don't matter", () => expect(findCustomWords("José Pérez", ["Perez Jose"])).toHaveLength(1));
+  test("words far apart don't count", () => expect(findCustomWords("Pepito went home. Later, Manos and Largas", words)).toHaveLength(0));
+  test("only some of the words don't count", () => expect(findCustomWords("Pepito Manos", words)).toHaveLength(0));
+  test("redacting covers the whole phrase", () => {
+    const text = "ask Largas Manos Pepito";
+    expect(redact(text, findCustomWords(text, words))).toBe("ask [REDACTED]");
+  });
+});

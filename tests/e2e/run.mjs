@@ -138,6 +138,11 @@ await context.route("**/*", async (route) => {
     if (url.pathname === "/legal/privacy") return route.fulfill({ contentType: "text/html", body: JS_POLICY });
     return route.fulfill({ status: 404, body: "" });
   }
+  // Like Twitch: the site is shop-f.tv, its privacy notice lives on legal.shop-f.com, and only its
+  // website disclaimer mentions AI.
+  if (url.hostname === "shop-f.tv" && url.pathname === "/") return route.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><head><title>F</title></head><body><h1>F</h1><footer><a href="https://legal.shop-f.com/legal/privacy-notice/">Privacy Notice</a> <a href="/disclaimer">Website Disclaimer</a></footer></body></html>` });
+  if (url.hostname === "shop-f.tv" && url.pathname === "/disclaimer") return route.fulfill({ contentType: "text/html", body: `<!doctype html><html lang="en"><head><title>Disclaimer</title></head><body><main><h1>Website Disclaimer</h1><p>${"This website is provided as is and the information on it is general in nature. ".repeat(8)}</p><p>We may use the content you post on this website to train our artificial intelligence models.</p></main></body></html>` });
+  if (url.hostname === "legal.shop-f.com") return route.fulfill({ contentType: "text/html", body: POLICY_SILENT });
   if (url.hostname === "shop-d.test") {
     // A site with a policy that doesn't involve AI and no AI widget: the swan's green check.
     if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: shopPage("/privacy").replace(/<script src[^>]*><\/script>/, "") });
@@ -470,6 +475,18 @@ await check("swan: a green check on a site whose policy doesn't involve AI", asy
   const done = await watchUi("https://shop-d.test/", "bar:");
   assert(seen.some((s) => s.includes("peek:green")), `green: ${JSON.stringify(seen)}`);
   assert(done[done.length - 1].includes("bar:No AI found in"), `summary: ${JSON.stringify(done)}`);
+  await p.close();
+});
+
+await check("policies on a sister domain (like legal.twitch.com for twitch.tv) and website disclaimers are read", async () => {
+  const p = await context.newPage();
+  await p.goto("https://shop-f.tv/");
+  await watchUi("https://shop-f.tv/", "bar:");
+  const st = await tabStateFor("https://shop-f.tv/");
+  const urls = st.verdict.policies.map((x) => x.url);
+  assert(urls.includes("https://legal.shop-f.com/legal/privacy-notice/"), `sister domain: ${JSON.stringify(st.verdict.policies)}`);
+  assert(st.verdict.policies.some((x) => x.kind === "disclaimer"), `disclaimer: ${JSON.stringify(st.verdict.policies)}`);
+  assert(st.verdict.flags.some((f) => f.category === "trains_ai" && /disclaimer/.test(f.url)), `flag from the disclaimer: ${JSON.stringify(st.verdict.flags)}`);
   await p.close();
 });
 

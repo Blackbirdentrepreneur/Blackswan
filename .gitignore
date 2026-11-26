@@ -10,3 +10,4 @@ server/.pytest_cache/
 tests/e2e/screenshots/
 Claude outputs/
 /*.pdf
+server/.venv/

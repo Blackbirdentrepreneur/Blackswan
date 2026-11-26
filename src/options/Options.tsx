@@ -120,7 +120,7 @@ function Protection({ s, update }: { s: Settings; update: (p: Partial<Settings>)
 function Words({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const [draft, setDraft] = useState(s.customWords.join("\n"));
   return (
-    <Page title="Private words" intro="Client names, project code names, unreleased products, a family member's name: anything you'd rather not hand to an AI.">
+    <Page title="Private words" intro="Client names, project code names, unreleased products, a family member's name: anything you'd rather not hand to an AI. A phrase of several words is caught in any order.">
       <section className="card stack">
           <Setting label="Check for private words">
             <Switch label="Check for private words" checked={s.groups.custom} onChange={(v) => update({ groups: { ...s.groups, custom: v } })} />

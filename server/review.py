@@ -7,6 +7,11 @@ Shows each pending clause with its category and source. For each one:
   c  change category, then approve
   s  skip for now
   q  quit (decisions so far are saved)
+  Enter  accept the suggested decision, when there is one
+
+Suggestions: review/suggestions/<site>.json can hold a suggested decision per clause id
+({"<id>": {"decision": "approve" | "reject", "category": "...", "why": "..."}}), e.g. drafted
+by a helper reading the crawl. A person still makes every decision: nothing is approved unseen.
 
 Usage:
     python3 review.py --reviewer Buddy
@@ -19,7 +24,9 @@ import os
 import sys
 import textwrap
 
-from black_swan.store import all_reviews, now, save_review
+import json
+
+from black_swan.store import REVIEW, all_reviews, now, save_review
 
 CATEGORIES = {
     "1": ("trains_ai", "Says it may train AI on your content"),
@@ -29,6 +36,11 @@ CATEGORIES = {
     "5": ("mentions_ai", "Mentions AI"),
 }
 LABEL = {k: v for k, v in CATEGORIES.values()}
+
+
+def suggestions(site):
+    p = REVIEW / "suggestions" / f"{site}.json"
+    return json.loads(p.read_text()) if p.exists() else {}
 
 
 def pending(review):
@@ -58,13 +70,22 @@ def main():
         if not items:
             continue
         print(f"\n=== {r.get('name', r['site'])} ({r['site']}): {len(items)} to review ===")
+        hints = suggestions(r["site"])
         for c in items:
             print(f"\n[{LABEL[c['category']]}]  {c['url']}")
             print(textwrap.fill(f"“{c['quote']}”", 100, initial_indent="  ", subsequent_indent="  "))
             if c.get("link"):
                 print(f"  link in clause: {c['link']}")
+            hint = hints.get(c["id"])
+            if hint:
+                cat = f" as [{LABEL.get(hint.get('category', c['category']), hint.get('category'))}]" if hint["decision"] == "approve" else ""
+                print(f"  Suggested: {hint['decision']}{cat}. {hint.get('why', '')}")
             while True:
-                choice = input("  (a)pprove (r)eject (c)hange category (s)kip (q)uit > ").strip().lower()
+                choice = input("  (a)pprove (r)eject (c)hange category (s)kip (q)uit" + (" [Enter: suggestion]" if hint else "") + " > ").strip().lower()
+                if choice == "" and hint:
+                    if hint["decision"] == "approve" and hint.get("category") in LABEL:
+                        c["category"] = hint["category"]
+                    choice = "a" if hint["decision"] == "approve" else "r"
                 if choice in ("a", "r", "c", "s", "q"):
                     break
             if choice == "q":

@@ -38,11 +38,58 @@ function escapeRe(s: string): string {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/** Lowercase, accents removed, so "José" matches "jose". */
+function fold(s: string): string {
+  return s.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function tokens(text: string): { word: string; start: number; end: number }[] {
+  return [...text.matchAll(/[\p{L}\p{N}]+/gu)].map((m) => ({ word: fold(m[0]), start: m.index!, end: m.index! + m[0].length }));
+}
+
+/**
+ * A private phrase of several words matches in any order, with up to one extra word among them:
+ * "Pepito Manos Largas" also catches "Pepito Largas Manos" and "Largas Manos, Pepito".
+ */
+function findPhraseAnyOrder(text: string, phrase: string, toks: ReturnType<typeof tokens>): Finding[] {
+  const want = tokens(phrase).map((t) => t.word);
+  const k = want.length;
+  const out: Finding[] = [];
+  let i = 0;
+  while (i < toks.length) {
+    let hit: { end: number; last: number } | undefined;
+    for (const size of [k, k + 1]) {
+      if (i + size > toks.length) break;
+      const left = [...want];
+      for (let j = i; j < i + size; j++) {
+        const at = left.indexOf(toks[j].word);
+        if (at >= 0) left.splice(at, 1);
+      }
+      // The window must start and end on one of the phrase's words.
+      if (!left.length && want.includes(toks[i].word) && want.includes(toks[i + size - 1].word)) {
+        hit = { end: toks[i + size - 1].end, last: i + size - 1 };
+        break;
+      }
+    }
+    if (hit) {
+      out.push({ type: "custom_word", start: toks[i].start, end: hit.end, value: text.slice(toks[i].start, hit.end), confidence: "high", detail: phrase });
+      i = hit.last + 1;
+    } else i++;
+  }
+  return out;
+}
+
 export function findCustomWords(text: string, words: string[]): Finding[] {
   const out: Finding[] = [];
+  let toks: ReturnType<typeof tokens> | undefined;
   for (const w of words) {
     const word = w.trim();
     if (!word) continue;
+    if (tokens(word).length > 1) {
+      toks ??= tokens(text);
+      out.push(...findPhraseAnyOrder(text, word, toks));
+      continue;
+    }
     const re = new RegExp(`(?<![\\p{L}\\p{N}])${escapeRe(word)}(?![\\p{L}\\p{N}])`, "giu");
     for (const m of text.matchAll(re)) {
       out.push({ type: "custom_word", start: m.index!, end: m.index! + m[0].length, value: m[0], confidence: "high", detail: word });

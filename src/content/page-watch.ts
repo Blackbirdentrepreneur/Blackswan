@@ -2,7 +2,7 @@
 //  1. Layer 2 report: which known AI chat and session-replay services this page loads.
 //  2. Layer 3 auto-scan: find the page's own policy links (Privacy, Terms) for the background to check.
 // No network requests here. The background worker does the policy fetches.
-import { lookupSite, ownerDomain, siteOf } from "../shared/settings";
+import { lookupSite, sameOwner as sameCompany, siteOf } from "../shared/settings";
 import { KEYS, getBlocklist, getSettings } from "../shared/storage";
 import type { Blocklist, PageReport, Settings } from "../shared/types";
 import { analyzePolicy, htmlToText, looksEnglish } from "../policy/analyze";
@@ -67,7 +67,7 @@ function scheduleReport(): void {
 }
 
 function sameOwner(url: URL): boolean {
-  return ownerDomain(url.hostname) === ownerDomain(site);
+  return sameCompany(url.hostname, site);
 }
 
 /** Every open shadow root on the page, nested ones included (many sites draw footers in web components). */
@@ -103,12 +103,13 @@ function findPolicyLinks(): string[] {
     // Prefer links in footers (where policies live), and privacy over terms.
     const inFooter = a.closest("footer, [role=contentinfo], [class*=footer i], [id*=footer i]") ? 1000 : 0;
     const t = text + url.pathname;
-    const score = inFooter + i + (/privacy/i.test(t) ? 500 : 0) + (/terms|agreement/i.test(t) ? 400 : 0);
+    // Companies disclose AI use in their privacy policy, terms and disclaimers: keep one of each where there is one.
+    const score = inFooter + i + (/privacy/i.test(t) ? 500 : 0) + (/\bai\b|artificial/i.test(t) ? 450 : 0) + (/terms|agreement|conditions/i.test(t) ? 400 : 0) + (/disclaimer/i.test(t) ? 300 : 0);
     out.set(url.href, Math.max(out.get(url.href) ?? 0, score));
   });
   return [...out.entries()]
     .sort((a, b) => b[1] - a[1])
-    .slice(0, 4)
+    .slice(0, 5)
     .map(([u]) => u);
 }
 

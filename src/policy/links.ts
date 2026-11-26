@@ -1,11 +1,11 @@
 // Deciding which links on a page are the site's own policy pages. Pure, so it's unit-tested.
 
 // Link text that names a policy. Short, because a post titled "Legal advice about my gas meter" isn't one.
-const POLICY_TEXT = /^(?:our |the |your )?(?:privacy(?: policy| notice| statement| center| centre| & cookies?)?|(?:global )?privacy & terms|terms(?: (?:of (?:service|use|sale)|and conditions|& conditions))?|conditions of use|user agreement|legal(?: notice| information| terms)?|data (?:policy|protection(?: policy)?)|cookie (?:policy|notice)|policies)$/i;
+const POLICY_TEXT = /^(?:our |the |your )?(?:privacy(?: policy| notice| statement| center| centre| & cookies?)?|(?:global )?privacy & terms|terms(?: (?:of (?:service|use|sale)|and conditions|& conditions))?|conditions of use|user agreement|legal(?: notice| information| terms)?|data (?:policy|protection(?: policy)?)|cookie (?:policy|notice)|policies|(?:website |legal |site )?disclaimers?|(?:responsible )?ai (?:policy|disclosure|notice|terms|principles)|(?:use of|our use of) (?:ai|artificial intelligence)|artificial intelligence (?:policy|disclosure|notice))$/i;
 
 // A path segment that is a policy page: "privacy", "privacy-policy", "terms_of_service", "legal", "tos"...
 // The word must be the whole segment or followed by a separator, so "/r/LegalAdviceUK" doesn't count.
-const POLICY_SEGMENT = /^(?:privacy|terms|tos|legal|policies|policy|conditions|user-?agreement|data-?policy|privacy-?notice|privacy-?policy|terms-?of-?(?:service|use))(?:[-_.][a-z0-9-_.]*)?$/i;
+const POLICY_SEGMENT = /^(?:privacy|terms|tos|legal|policies|policy|conditions|user-?agreement|data-?policy|privacy-?notice|privacy-?policy|terms-?of-?(?:service|use)|disclaimers?|ai-?(?:policy|disclosure|notice|terms|principles))(?:[-_.][a-z0-9-_.]*)?$/i;
 
 export function isPolicySegmentPath(pathname: string): boolean {
   const segs = pathname.split("/").filter(Boolean);
@@ -29,5 +29,5 @@ export function looksLikePolicyLink(text: string, url: URL): boolean {
 /** True when the page itself is a policy page (used to read it as rendered). */
 export function isPolicyPage(url: URL, title: string): boolean {
   if (isPolicySegmentPath(url.pathname)) return true;
-  return /\b(privacy (?:policy|notice|statement)|terms of (?:service|use)|user agreement)\b/i.test(title) && url.pathname.split("/").filter(Boolean).length <= 3;
+  return /\b(privacy (?:policy|notice|statement)|terms of (?:service|use)|user agreement|disclaimer|ai (?:policy|disclosure))\b/i.test(title) && url.pathname.split("/").filter(Boolean).length <= 3;
 }

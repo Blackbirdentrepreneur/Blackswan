@@ -3,7 +3,7 @@
 // Nothing about the site or the result is sent anywhere.
 import { AUTO_VERDICT_TTL_DAYS, MAX_POLICY_BYTES, MAX_POLICY_PAGES } from "../shared/config";
 import { analyzePolicy, htmlToText, looksEnglish } from "../policy/analyze";
-import { ownerDomain as registrable } from "../shared/settings";
+import { sameOwner } from "../shared/settings";
 import { KEYS, get, set } from "../shared/storage";
 import type { PolicyFlag, SiteVerdict } from "../shared/types";
 
@@ -11,6 +11,7 @@ import type { PolicyFlag, SiteVerdict } from "../shared/types";
 export function kindOf(url: string, title = ""): SiteVerdict["policies"][number]["kind"] {
   const s = (url + " " + title).toLowerCase();
   if (s.includes("privacy")) return "privacy";
+  if (s.includes("disclaimer")) return "disclaimer";
   if (/terms|tos\b|conditions|user-agreement|legal/.test(s)) return "terms";
   return "other";
 }
@@ -49,13 +50,12 @@ export function autoScan(site: string, links: string[]): Promise<SiteVerdict> {
 }
 
 async function doScan(site: string, links: string[]): Promise<SiteVerdict> {
-  const owner = registrable(site);
-  // Only the site's own pages: the content script found these links on the page, so check again here.
+  // Only the company's own pages (its domain or a sister domain with the same name): the content script found these links on the page, so check again here.
   const safe = links
     .filter((l) => {
       try {
         const u = new URL(l);
-        return /^https?:$/.test(u.protocol) && registrable(u.hostname) === owner;
+        return /^https?:$/.test(u.protocol) && sameOwner(u.hostname, site);
       } catch {
         return false;
       }
@@ -107,13 +107,12 @@ export async function forgetAutoVerdict(site: string): Promise<void> {
 /**
  * Merge clauses read from a policy page as drawn in the browser (see page-watch readRenderedPolicy).
  * Updates every auto-checked site owned by the same domain, so reddit.com's verdict is fixed when
- * you open www.reddit.com/policies/privacy-policy.
+ * you open www.reddit.com/policies/privacy-policy, and twitch.tv's when you open legal.twitch.com.
  */
 export async function mergeRendered(pageSite: string, msg: { url: string; title?: string; flags: PolicyFlag[]; textLength: number; english: boolean }): Promise<string[]> {
   if (msg.textLength < 400) return [];
   const all = await getAutoVerdicts();
-  const owner = registrable(pageSite);
-  const targets = new Set([pageSite, ...Object.keys(all).filter((k) => registrable(k) === owner)]);
+  const targets = new Set([pageSite, ...Object.keys(all).filter((k) => sameOwner(k, pageSite))]);
   const updated: string[] = [];
   for (const site of targets) {
     const v: SiteVerdict = all[site] ?? { site, reviewed: false, checkedAt: new Date().toISOString(), policies: [], flags: [] };
