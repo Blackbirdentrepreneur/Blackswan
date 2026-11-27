@@ -290,7 +290,7 @@ function Blocking({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
           </ul>
         )}
       </section>
-      <OtherExtensions />
+      {process.env.BROWSER !== "safari" && <OtherExtensions />}
     </Page>
   );
 }

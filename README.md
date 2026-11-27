@@ -75,13 +75,16 @@ Company dashboards and fleet policies; Firefox and Edge; AI-based policy reading
 
 ## Safari
 
-Port with Apple's converter once Chrome is stable:
+Needs a Mac with Xcode (the full app) and Bun.
 
 ```sh
-xcrun safari-web-extension-converter dist --app-name "Black Swan" --bundle-identifier cc.black-bird.blackswan
+sh scripts/safari.sh          # builds dist-safari/ and creates the Xcode project in safari/ (run once)
+bun run build:safari          # after code changes; then Run again in Xcode
 ```
 
-This needs the Apple Developer Program. Safari supports `declarativeNetRequest` and `storage.session`; check `chrome.scripting.registerContentScripts` (extra AI sites) and the optional `management` permission, which Safari does not offer.
+The Safari build leaves out what Safari doesn't support: policy change notifications, which stay in the Alerts page, and the "Other extensions" check, which needs the `management` API.
+
+To try it without a paid account, run the "Black Swan (macOS)" scheme in Xcode with signing set to "Sign to Run Locally". Then, in Safari, turn on Settings → Advanced → "Show features for web developers", choose Develop → Developer Settings → "Allow unsigned extensions", and enable Black Swan in Settings → Extensions. Unsigned extensions are switched off again each time Safari quits. Publishing to the App Store needs the Apple Developer Program.
 
 ## Fonts
 

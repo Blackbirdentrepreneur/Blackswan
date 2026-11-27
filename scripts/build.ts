@@ -5,7 +5,9 @@ import { join } from "node:path";
 import { aiMatchPatterns } from "../src/content/ai-sites";
 
 const root = join(import.meta.dir, "..");
-const out = join(root, "dist");
+const SAFARI = process.argv.includes("--safari");
+// Safari gets its own folder: the Xcode project in safari/ points at dist-safari/.
+const out = join(root, SAFARI ? "dist-safari" : "dist");
 
 // Anything that can reach the network. Content scripts must contain none of these.
 const NETWORK_APIS = [/\bfetch\s*\(/, /XMLHttpRequest/, /\bWebSocket\b/, /sendBeacon/, /\bEventSource\b/, /importScripts/, /new\s+Image\s*\(/, /RTCPeerConnection/];
@@ -18,7 +20,7 @@ async function bundle(entrypoints: string[], format: "esm" | "iife", outdir: str
     format,
     minify: false,
     sourcemap: "none",
-    define: { "process.env.NODE_ENV": '"production"' },
+    define: { "process.env.NODE_ENV": '"production"', "process.env.BROWSER": SAFARI ? '"safari"' : '"chrome"' },
     naming: "[name].[ext]",
   });
   if (!res.success) {
@@ -58,6 +60,11 @@ export async function build() {
   manifest.content_scripts[0].matches = aiMatchPatterns();
   manifest.content_scripts[1].matches = aiMatchPatterns();
   manifest.version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
+  if (SAFARI) {
+    // Safari has no notifications or management API: drop those permissions so it doesn't warn about them.
+    manifest.permissions = manifest.permissions.filter((p: string) => p !== "notifications");
+    delete manifest.optional_permissions;
+  }
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2));
 
   // Trust check: the scripts that read text fields must not be able to make a request.
@@ -66,7 +73,7 @@ export async function build() {
     const hit = NETWORK_APIS.find((re) => re.test(code));
     if (hit) throw new Error(`${f} contains a network API (${hit}). Content scripts must make no requests.`);
   }
-  console.log("Built dist/ (content scripts verified network-free)");
+  console.log(`Built ${SAFARI ? "dist-safari" : "dist"}/ (content scripts verified network-free)`);
 }
 
 if (import.meta.main) {

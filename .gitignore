@@ -1,5 +1,8 @@
 node_modules/
 dist/
+dist-safari/
+safari/**/xcuserdata/
+safari/**/build/
 *.zip
 .DS_Store
 .env

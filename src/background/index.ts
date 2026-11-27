@@ -183,14 +183,14 @@ export async function checkPolicyChanges(next: VerdictList): Promise<PolicyAlert
     await set(KEYS.alerts, [...fresh, ...alerts].slice(0, 100));
     for (const a of fresh) {
       chrome.notifications
-        .create(`policy:${a.site}:${a.changedAt}`, {
+        ?.create(`policy:${a.site}:${a.changedAt}`, {
           type: "basic",
           iconUrl: chrome.runtime.getURL("icons/icon-128.png"),
           title: `${a.name ?? a.site} changed its policy`,
           message: a.flags.length ? `New AI clause: “${a.flags[0].quote.slice(0, 140)}”` : "Open Black Swan to see what changed.",
           priority: 1,
         })
-        .catch(() => {});
+        ?.catch(() => {});
     }
   }
   return fresh;
@@ -393,7 +393,9 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
         await chrome.action.openPopup({ windowId: sender.tab?.windowId });
         return true;
       } catch {
-        await chrome.windows.create({ url: chrome.runtime.getURL(`popup.html?tabId=${tabId}`), type: "popup", width: 416, height: 640, focused: true });
+        const url = chrome.runtime.getURL(`popup.html?tabId=${tabId}`);
+        // Safari may refuse a popup window; a tab still shows the same view.
+        await chrome.windows.create({ url, type: "popup", width: 416, height: 640, focused: true }).catch(() => chrome.tabs.create({ url }));
         return true;
       }
     }

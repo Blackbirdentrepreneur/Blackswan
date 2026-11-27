@@ -8,6 +8,8 @@
   "packageManager": "bun@1.3.0",
   "scripts": {
     "build": "bun scripts/build.ts",
+    "build:safari": "bun scripts/build.ts --safari",
+    "safari": "sh scripts/safari.sh",
     "dev": "bun scripts/build.ts --watch",
     "test": "bun test tests",
     "test:e2e": "bun run build && node tests/e2e/run.mjs",
