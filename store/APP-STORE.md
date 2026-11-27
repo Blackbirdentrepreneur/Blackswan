@@ -68,7 +68,7 @@ YOUR PRIVATE WORDS
 Add the things you'd never want an AI to see, such as client names, project code names or a family member's name. A phrase is caught even when its words are in a different order.
 
 DOES THIS SITE USE AI?
-On any site, a small swan reads the site's privacy policy and terms. It shows a green check when it finds no AI use, or a red cross when it finds that your data may train AI or be shared with AI services, with the exact clause quoted. It also tells you when a page loads an AI chat widget that can read what you type.
+Turn it on for all sites and a small swan reads each site's privacy policy and terms. It shows a green check when it finds no AI use, or a red cross when it finds that your data may train AI or be shared with AI services, with the exact clause quoted. It also tells you when a page loads an AI chat widget that can read what you type.
 
 HIDDEN AI SCRIPTS
 Black Swan can block known AI chat widgets and scripts from loading on the sites you visit.
@@ -78,7 +78,7 @@ PRIVATE BY DESIGN
 • No analytics, no telemetry, no advertising and no AI.
 • Open source under the AGPL-3.0, so you can check every claim.
 
-After installing, open Black Swan once, then turn it on in Safari → Settings → Extensions and allow it on all websites.
+After installing, open Black Swan once, then turn it on in Safari → Settings → Extensions.
 
 Policy verdicts report what a policy says. They aren't legal advice.
 ```
@@ -95,7 +95,7 @@ AI,privacy,redact,personal data,leak,policy,chatbot,security,PII,blocker,terms,p
 
 **App Review information.** Sign-in required: no. Notes:
 ```
-Black Swan is a Safari web extension. To test: open the app, then turn on Black Swan in Safari Settings → Extensions and allow it on all websites. Open chatgpt.com, type the test card number 4111 1111 1111 1111 and press send: Black Swan stops the send and shows a dialog. On any other site, a small swan appears in the top right and reports what the site's privacy policy says about AI. All checks run on the device; the extension sends nothing typed or browsed anywhere.
+Black Swan is a Safari web extension. To test: open the app, then turn on Black Swan in Safari Settings → Extensions. Open chatgpt.com, allow Black Swan there when Safari asks, type the test card number 4111 1111 1111 1111 and press send: Black Swan stops the send and shows a dialog. To check other sites, click the Black Swan button on any site and choose "Turn on for all sites"; a small swan then appears in the top right and reports what the site's privacy policy says about AI. All checks run on the device; the extension sends nothing typed or browsed anywhere.
 ```
 
 Then click **Add for Review** and **Submit**. A first review usually takes a day or two.

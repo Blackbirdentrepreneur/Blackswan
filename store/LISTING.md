@@ -33,7 +33,7 @@ YOUR PRIVATE WORDS
 Add the things you'd never want an AI to see, such as client names, project code names or a family member's name. A phrase is caught even when its words are in a different order.
 
 DOES THIS SITE USE AI?
-On any site, a small swan reads the site's privacy policy and terms. It shows a green check when it finds no AI use, or a red cross when it finds that your data may train AI or be shared with AI services, with the exact clause quoted. It also tells you when a page loads an AI chat widget that can read what you type.
+Turn it on for all sites and a small swan reads each site's privacy policy and terms. It shows a green check when it finds no AI use, or a red cross when it finds that your data may train AI or be shared with AI services, with the exact clause quoted. It also tells you when a page loads an AI chat widget that can read what you type.
 
 HIDDEN AI SCRIPTS
 Black Swan can block known AI chat widgets and scripts from loading on the sites you visit.
@@ -78,8 +78,10 @@ Black Swan protects the user's private information from AI services. It checks t
 | declarativeNetRequest | Blocks known AI chat widgets and AI scripts from loading on the sites the user visits, when the user turns on Hidden AI scripts. |
 | alarms | Refreshes the AI-script blocklist and the reviewed policy list about once a day. |
 | notifications | Tells the user when a policy verdict changes for a site they use (policy change alerts). |
-| scripting | Adds Black Swan's send check to extra AI sites the user chooses in Settings, by registering its content script for those sites. |
-| Host permission `<all_urls>` | Black Swan has to run on any site the user visits. On AI chat sites it checks text before it's sent. On other sites it finds the links to the privacy policy and terms, reads those pages and shows whether they allow AI use. The checks run locally; page content is never sent to Blackbird or anyone else. |
+| scripting | Adds Black Swan's checks to sites the user opts into: extra AI sites they add in Settings, and every site once they turn that on. |
+| activeTab | Lets the popup show which site the user is on when they click the Black Swan button. |
+| Host permissions (AI chat sites and lists.black-bird.cc) | On the listed AI chat sites, Black Swan checks text and files before they're sent. lists.black-bird.cc is where it downloads its AI-script blocklist and reviewed policy list. |
+| Optional host permission (all sites) | Requested only when the user clicks "Turn on for all sites". Black Swan then reads each site's privacy policy and terms and shows whether they allow AI use, and reports AI widgets on the page. The checks run locally; page content is never sent to Blackbird or anyone else. |
 | management (optional) | Requested only when the user asks for it in Settings. Lists the user's other installed extensions so they can see which ones are able to read the pages they visit. The list stays on the device. |
 
 **Remote code:** No, I am not using remote code. All JavaScript ships in the package. The downloaded lists are JSON data, never code.
@@ -104,4 +106,4 @@ Tick all three certifications:
 - [ ] Push Blackbird so the privacy page is live, then open https://black-bird.cc/black-swan/privacy/
 - [ ] Forward hello@black-bird.cc to an inbox you read. The listing and the privacy page both point to it.
 - [ ] In Account settings, set the publisher name to Blackbird and verify the contact email.
-- [ ] Expect a longer first review, usually a few days, because `<all_urls>` is a broad host permission.
+- [ ] Black Swan only asks for the AI chat sites at install; access to every site is optional, which usually means a quicker review.

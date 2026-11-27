@@ -3,7 +3,8 @@ import { AI_SITES } from "../content/ai-sites";
 import { siteOf } from "../shared/settings";
 import { KEYS, set, type PolicyAlert } from "../shared/storage";
 import type { DetectorGroup, Mode, Settings, Stats } from "../shared/types";
-import { formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useSettings, useStored, useTheme } from "../ui/components";
+import { AllSitesCard, formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useAllSites, useSettings, useStored, useTheme } from "../ui/components";
+import { ALL_SITES } from "../shared/access";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
 import { PRICE_MONTHLY, PRICE_YEARLY } from "../shared/config";
@@ -67,8 +68,8 @@ function Welcome() {
           <strong>On AI chat sites</strong> it warns before personal data, card numbers, passwords or API keys are pasted, sent or uploaded.
         </p>
         <p>
-          <strong>On every other site</strong> it blocks known AI chat widgets and session recorders, and shows you what each site's policy says
-          about AI, quoting the exact clause.
+          <strong>On every other site</strong> it blocks known AI chat widgets and session recorders. If you turn it on for all sites, it also shows
+          you what each site's policy says about AI, quoting the exact clause.
         </p>
         <p>
           <strong>Nothing you type ever leaves this device.</strong> Every check runs here. The code is open source so anyone can confirm it.
@@ -79,6 +80,7 @@ function Welcome() {
           </a>
         </div>
       </div>
+      <AllSitesCard title="Check the sites you visit" />
     </Page>
   );
 }
@@ -229,7 +231,15 @@ function Sites({ s, update }: { s: Settings; update: (p: Partial<Settings>) => P
         <>
           <div className="row">
             <input type="text" placeholder="chat.mistral.ai" value={extra} onChange={(e) => setExtra(e.target.value)} aria-label="AI site" />
-            <button className="btn btn-outline" disabled={!extra.trim()} onClick={() => { void update({ extraAiSites: [...new Set([...s.extraAiSites, siteOf(extra.trim())])] }); setExtra(""); }}>
+            <button className="btn btn-outline" disabled={!extra.trim()} onClick={() => {
+                const site = siteOf(extra.trim());
+                // Black Swan needs access to a site to check what you send there; the browser asks once.
+                void chrome.permissions
+                  .request({ origins: [`https://${site}/*`, `https://*.${site}/*`] })
+                  .catch(() => false)
+                  .then((ok) => { if (ok) void update({ extraAiSites: [...new Set([...s.extraAiSites, site])] }); });
+                setExtra("");
+              }}>
               Add
             </button>
           </div>
@@ -342,12 +352,28 @@ function OtherExtensions() {
   );
 }
 
+function AllSitesStatus() {
+  const [has] = useAllSites();
+  if (has === null) return null;
+  if (!has) return <AllSitesCard title="Check the sites you visit" />;
+  return (
+    <section className="card">
+      <Setting label="Turned on for all sites" help="Black Swan can read the sites you visit, so it can check their policies and hidden AI widgets. Every check runs on this device.">
+        <button className="btn btn-outline btn-sm" onClick={() => void chrome.permissions.remove({ origins: ALL_SITES }).catch(() => {})}>
+          Turn off
+        </button>
+      </Setting>
+    </section>
+  );
+}
+
 function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   return (
     <Page
       title="Policy verdicts"
       intro="Black Swan reads each site's terms and privacy policy to tell you whether it may use or share your data for AI. Every flag quotes the exact clause."
     >
+      <AllSitesStatus />
       <section className="card">
         <Setting label="Show policy verdicts" help="Black Swan reads each site's terms and privacy policy and tells you what they say about AI. Members also get human-reviewed verdicts for popular sites, a list that keeps growing, downloaded as one whole list so nobody learns which sites you visit.">
           <Switch label="Show policy verdicts" checked={s.policyVerdicts} onChange={(v) => update({ policyVerdicts: v })} />

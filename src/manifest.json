@@ -14,9 +14,10 @@
   },
   "options_page": "options.html",
   "background": { "service_worker": "background.js", "type": "module" },
-  "permissions": ["storage", "unlimitedStorage", "declarativeNetRequest", "alarms", "notifications", "scripting"],
+  "permissions": ["storage", "unlimitedStorage", "declarativeNetRequest", "alarms", "notifications", "scripting", "activeTab"],
   "optional_permissions": ["management"],
-  "host_permissions": ["<all_urls>"],
+  "host_permissions": "__HOST_PERMISSIONS__",
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
   "content_scripts": [
     {
       "matches": "__AI_MATCHES__",
@@ -32,7 +33,7 @@
       "all_frames": false
     },
     {
-      "matches": ["http://*/*", "https://*/*"],
+      "matches": "__AI_MATCHES__",
       "js": ["content/page-watch.js"],
       "run_at": "document_idle",
       "all_frames": false

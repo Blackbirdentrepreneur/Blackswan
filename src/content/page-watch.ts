@@ -1,4 +1,4 @@
-// Runs on every site (top frame only). Two jobs, neither of which touches what the user types:
+// Runs on AI chat sites, and on every site once the person allows it (top frame only). Two jobs, neither of which touches what the user types:
 //  1. Layer 2 report: which known AI chat and session-replay services this page loads.
 //  2. Layer 3 auto-scan: find the page's own policy links (Privacy, Terms) for the background to check.
 // No network requests here. The background worker does the policy fetches.
@@ -204,14 +204,19 @@ async function start(): Promise<void> {
   setTimeout(scheduleReport, 4000);
 }
 
-chrome.storage.onChanged.addListener(async (changes, area) => {
-  if (area !== "local") return;
-  if (KEYS.settings in changes || KEYS.blocklist in changes) {
-    [settings, blocklist] = await Promise.all([getSettings(), getBlocklist()]);
-    setTheme(settings.theme);
-    lastSent = "";
-    scheduleReport();
-  }
-});
-
-void start();
+// The background can also inject this script into open tabs right after "all sites" is turned on,
+// so make sure it only runs once per page.
+const once = globalThis as { __blackSwanPageWatch?: boolean };
+if (!once.__blackSwanPageWatch) {
+  once.__blackSwanPageWatch = true;
+  chrome.storage.onChanged.addListener(async (changes, area) => {
+    if (area !== "local") return;
+    if (KEYS.settings in changes || KEYS.blocklist in changes) {
+      [settings, blocklist] = await Promise.all([getSettings(), getBlocklist()]);
+      setTheme(settings.theme);
+      lastSent = "";
+      scheduleReport();
+    }
+  });
+  void start();
+}

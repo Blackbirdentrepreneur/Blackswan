@@ -12,7 +12,7 @@
     "safari": "sh scripts/safari.sh",
     "dev": "bun scripts/build.ts --watch",
     "test": "bun test tests",
-    "test:e2e": "bun run build && node tests/e2e/run.mjs",
+    "test:e2e": "bun scripts/build.ts --all-sites && node tests/e2e/run.mjs && bun run build && node tests/e2e/optin.mjs",
     "typecheck": "tsc --noEmit",
     "icons": "node scripts/icons.mjs",
     "zip": "bun run build && cd dist && zip -qr ../black-swan.zip ."

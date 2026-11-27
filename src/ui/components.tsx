@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { KEYS, getSettings, updateSettings } from "../shared/storage";
+import { hasAllSites, requestAllSites } from "../shared/access";
 import type { Mode, Settings } from "../shared/types";
 import { SWAN_PATH, WING_PATH } from "./tokens";
 
@@ -89,6 +90,49 @@ export function useSettings(): [Settings | null, (patch: Partial<Settings>) => P
     setS(await updateSettings(patch));
   };
   return [s, update];
+}
+
+/** Whether Black Swan may read every site (null while checking), and a function to ask. Call `ask` from a click. */
+export function useAllSites(): [boolean | null, () => Promise<boolean>] {
+  const [has, setHas] = useState<boolean | null>(null);
+  useEffect(() => {
+    const check = () => void hasAllSites().then(setHas);
+    check();
+    chrome.permissions.onAdded.addListener(check);
+    chrome.permissions.onRemoved.addListener(check);
+    return () => {
+      chrome.permissions.onAdded.removeListener(check);
+      chrome.permissions.onRemoved.removeListener(check);
+    };
+  }, []);
+  const ask = async () => {
+    const ok = await requestAllSites();
+    setHas(await hasAllSites());
+    return ok;
+  };
+  return [has, ask];
+}
+
+/** The opt-in for every site, with the reason for the browser's warning. */
+export function AllSitesCard({ title = "See what this site does with AI" }: { title?: string }) {
+  const [has, ask] = useAllSites();
+  const [refused, setRefused] = useState(false);
+  if (has !== false) return null;
+  return (
+    <section className="card stack" style={{ gap: 10 }} aria-label="Turn on for all sites">
+      <h3>{title}</h3>
+      <p className="small muted">
+        Black Swan can tell you whether a site's policy lets your data train AI, and which hidden AI widgets a page loads. To do that it needs to read
+        the sites you visit, so your browser will warn that it can read every page. Every check runs on this device, and nothing is sent anywhere.
+      </p>
+      <div>
+        <button className="btn btn-primary" onClick={() => void ask().then((ok) => setRefused(!ok))}>
+          Turn on for all sites
+        </button>
+      </div>
+      {refused && <p className="small muted">Not turned on. You can do it any time from here or in Settings.</p>}
+    </section>
+  );
 }
 
 /** Any storage key, live. */

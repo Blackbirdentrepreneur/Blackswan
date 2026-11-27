@@ -59,6 +59,12 @@ export async function build() {
   const manifest = JSON.parse(readFileSync(join(root, "src/manifest.json"), "utf8"));
   manifest.content_scripts[0].matches = aiMatchPatterns();
   manifest.content_scripts[1].matches = aiMatchPatterns();
+  manifest.content_scripts[2].matches = aiMatchPatterns();
+  // Installing asks only for the AI chat sites and the list server. Every other site is opt-in
+  // (optional_host_permissions). The e2e tests can't click a permission prompt, so their build asks for all sites up front.
+  manifest.host_permissions = process.argv.includes("--all-sites")
+    ? ["http://*/*", "https://*/*"]
+    : [...aiMatchPatterns(), "https://lists.black-bird.cc/*"];
   manifest.version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   if (SAFARI) {
     // Safari has no notifications or management API: drop those permissions so it doesn't warn about them.

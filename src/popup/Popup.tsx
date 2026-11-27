@@ -4,7 +4,7 @@ import type { TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
 import { KEYS } from "../shared/storage";
 import type { Mode, Stats } from "../shared/types";
-import { Mark, MODE_OPTIONS, Segmented, Switch, useSettings, useStored, useTheme } from "../ui/components";
+import { AllSitesCard, Mark, MODE_OPTIONS, Segmented, Switch, useAllSites, useSettings, useStored, useTheme } from "../ui/components";
 import { PolicyProof, VerdictHeadline } from "../ui/Verdict";
 
 function openOptions(hash = "") {
@@ -30,6 +30,7 @@ export function Popup() {
   const [tab, setTab] = useState<chrome.tabs.Tab | null>(null);
   const [state, setState] = useState<TabState>({});
   const stats = useStored<Stats>(KEYS.stats, { months: {} });
+  const [allSites] = useAllSites();
 
   useEffect(() => {
     // ?tabId= is used by the "Details" button on the page bar (and by tests) to show a specific tab.
@@ -114,10 +115,10 @@ export function Popup() {
           </button>
         </div>
 
-        {!web && <p className="muted">Open a website to see what it says about AI and what's watching you.</p>}
+        {!web && allSites !== false && <p className="muted">Open a website to see what it says about AI and what's watching you.</p>}
 
-        {web && settings.policyVerdicts && <VerdictHeadline verdict={v} site={site} scanning={state.scanning} />}
-        {web && !settings.policyVerdicts && <h1 style={{ fontSize: 24 }}>{site}</h1>}
+        {web && settings.policyVerdicts && (allSites || v) && <VerdictHeadline verdict={v} site={site} scanning={state.scanning} />}
+        {web && (!settings.policyVerdicts || (allSites === false && !v)) && <h1 style={{ fontSize: 24 }}>{site}</h1>}
 
         {web && !state.scanning && v?.optOutUrl && (
           <a className="btn btn-primary btn-block" href={v.optOutUrl} target="_blank" rel="noreferrer">
@@ -152,6 +153,9 @@ export function Popup() {
           </section>
         )}
 
+        {/* Without access the popup may not even learn the tab's address, so offer access whenever it's missing. */}
+        {(web || !url) && allSites === false && <AllSitesCard title={ai ? "Check other sites too" : web ? "See what this site does with AI" : "Check the sites you visit"} />}
+
         {web && state.mismatch && (
           <section className="card warn" role="status">
             <h3 style={{ marginBottom: 4 }}>Says one thing, does another</h3>
@@ -170,6 +174,7 @@ export function Popup() {
         )}
 
         {web &&
+          (allSites || ai) &&
           (services.length === 0 ? (
             <section className="card row" style={{ gap: 12 }} aria-label="What's watching you">
               <div className="icon-tile green">{CHECK}</div>

@@ -4,6 +4,7 @@
 //   3. auto-scan fetches of a site's own policy pages.
 // It never receives typed text: content scripts only send counts, site names and policy links.
 import { aiMatchPatterns, siteForHost } from "../content/ai-sites";
+import { ALL_SITES, hasAllSites } from "../shared/access";
 import { levelsOf, policySilentOnAi } from "../policy/analyze";
 import { answers, siteName } from "../policy/summary";
 import type { Message, TabState } from "../shared/messages";
@@ -218,6 +219,41 @@ async function syncExtraSites(settings: Settings): Promise<void> {
   }
 }
 
+// ------------------------------------------------------------ every site: opt-in
+
+// page-watch is declared for the AI chat sites. Once the person allows all sites it's registered for
+// every site too; if they take that back, it's unregistered.
+async function syncPageWatch(): Promise<void> {
+  const id = "page-watch-all";
+  const existing = await chrome.scripting.getRegisteredContentScripts({ ids: [id] }).catch(() => []);
+  if (existing.length) await chrome.scripting.unregisterContentScripts({ ids: [id] }).catch(() => {});
+  if (!(await hasAllSites())) return;
+  await chrome.scripting
+    .registerContentScripts([
+      { id, matches: ALL_SITES, excludeMatches: aiMatchPatterns(), js: ["content/page-watch.js"], runAt: "document_idle", allFrames: false, persistAcrossSessions: true },
+    ])
+    .catch((e) => console.warn("[Black Swan] could not register page-watch", e));
+}
+
+chrome.permissions.onAdded.addListener(async (p) => {
+  if (!p.origins?.length) return;
+  await syncPageWatch();
+  if (!(await hasAllSites())) return;
+  // Start on the tabs that are already open, so the person sees it work without reloading.
+  const tabs = await chrome.tabs.query({ url: ALL_SITES }).catch(() => []);
+  for (const t of tabs) {
+    if (t.id === undefined || !t.url) continue;
+    try {
+      const u = new URL(t.url);
+      if (siteForHost(u.hostname, u.pathname)) continue; // already running there
+    } catch {
+      continue;
+    }
+    void chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["content/page-watch.js"] }).catch(() => {});
+  }
+});
+chrome.permissions.onRemoved.addListener(() => void syncPageWatch());
+
 // ------------------------------------------------------------ stats (this device only)
 
 async function countCatch(groups: string[]): Promise<void> {
@@ -245,6 +281,7 @@ async function setup(): Promise<void> {
   await set(KEYS.settings, settings); // writes defaults on first run
   await applyRules(await getBlocklist(), settings);
   await syncExtraSites(settings);
+  await syncPageWatch();
   chrome.alarms.create("refresh-lists", { periodInMinutes: LIST_REFRESH_MINUTES, delayInMinutes: 1 });
 }
 
@@ -324,9 +361,11 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
         await finishSwan(tabId, settings, swan, url);
         return true;
       }
+      // Reading a site's policy pages needs access to that site, which the person may not have given.
+      const canRead = await hasAllSites();
       const cached = lookupSite(await getAutoVerdicts(), site);
       let verdict = cached;
-      if (!isFresh(cached) && settings.autoScan) {
+      if (!isFresh(cached) && settings.autoScan && canRead) {
         const st = await tabState(tabId);
         await saveTabState(tabId, { ...st, scanning: true });
         verdict = await autoScan(site, msg.links);
@@ -336,7 +375,7 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       st.verdict = verdict;
       await evaluateTab(tabId, st, settings, !swan);
       // Backup: the policy couldn't be read in the background, so read it in a background tab.
-      if (settings.autoScan && settings.openPolicyTabs && needsTabRead(verdict)) {
+      if (canRead && settings.autoScan && settings.openPolicyTabs && needsTabRead(verdict)) {
         void readInTab(site, tabId, verdict!, swan, url);
         return true;
       }

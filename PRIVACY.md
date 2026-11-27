@@ -1,6 +1,6 @@
 # Black Swan privacy policy
 
-_Draft for review. Last updated 24 November 2026._
+_Last updated 27 November 2026._
 
 Black Swan is built so that you don't have to trust us: the code is public and every claim below can be checked in it.
 
@@ -22,7 +22,11 @@ The background part of Black Swan makes only these requests:
 
 1. **The AI-script blocklist** and, for members, **the reviewed policy list**, about once a day. Each is downloaded whole, with no cookies, so the server never learns which sites you visit. A member's download carries only a licence id, to check membership.
 2. **A membership check**, for members, through the payment service. It sends only a licence id, never anything you typed or browsed.
-3. **Auto-check of a site's policy.** For each site you visit (for members, each site that isn't on the reviewed list), Black Swan opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Black Swan first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
+3. **Auto-check of a site's policy**, only if you turn Black Swan on for all sites. For each site you visit (for members, each site that isn't on the reviewed list), Black Swan opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Black Swan first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
+
+## Access to sites
+
+When installed, Black Swan can only access the AI chat sites it protects. Reading every other site is off until you choose "Turn on for all sites", and you can turn it off again in Settings → Policy verdicts.
 
 ## What Black Swan doesn't do
 
