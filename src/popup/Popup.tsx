@@ -40,7 +40,16 @@ export function Popup() {
 
   useEffect(() => {
     if (tab?.id === undefined) return;
-    const load = () => chrome.runtime.sendMessage({ type: "getTabState", tabId: tab.id }).then((s: TabState) => setState(s ?? {}));
+    // Session storage changes often while a page loads; only re-render when this tab's state really changed,
+    // so the popup doesn't redraw (and stutter) while you scroll it.
+    let last = "";
+    const load = () =>
+      chrome.runtime.sendMessage({ type: "getTabState", tabId: tab.id }).then((s: TabState) => {
+        const json = JSON.stringify(s ?? {});
+        if (json === last) return;
+        last = json;
+        setState(s ?? {});
+      });
     void load();
     const onChange = (_: unknown, area: string) => area === "session" && void load();
     chrome.storage.onChanged.addListener(onChange);
