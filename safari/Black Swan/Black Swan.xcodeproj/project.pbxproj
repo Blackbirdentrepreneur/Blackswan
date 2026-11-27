@@ -1,0 +1,973 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		864EB16B30B9122D00E14BCC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864EB16A30B9122D00E14BCC /* AppDelegate.swift */; };
+		864EB16D30B9122D00E14BCC /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864EB16C30B9122D00E14BCC /* SceneDelegate.swift */; };
+		864EB17030B9122D00E14BCC /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 864EB16E30B9122D00E14BCC /* LaunchScreen.storyboard */; };
+		864EB17330B9122D00E14BCC /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 864EB17130B9122D00E14BCC /* Main.storyboard */; };
+		864EB17C30B9122D00E14BCC /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864EB17B30B9122D00E14BCC /* AppDelegate.swift */; };
+		864EB17F30B9122D00E14BCC /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 864EB17D30B9122D00E14BCC /* Main.storyboard */; };
+		864EB18630B9122D00E14BCC /* Black Swan Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 864EB18530B9122D00E14BCC /* Black Swan Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		864EB19030B9122D00E14BCC /* Black Swan Extension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 864EB18F30B9122D00E14BCC /* Black Swan Extension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		864EB19530B9122D00E14BCC /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15A30B9122C00E14BCC /* Main.html */; };
+		864EB19630B9122D00E14BCC /* Main.html in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15A30B9122C00E14BCC /* Main.html */; };
+		864EB19730B9122D00E14BCC /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15C30B9122C00E14BCC /* Icon.png */; };
+		864EB19830B9122D00E14BCC /* Icon.png in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15C30B9122C00E14BCC /* Icon.png */; };
+		864EB19930B9122D00E14BCC /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15D30B9122C00E14BCC /* Style.css */; };
+		864EB19A30B9122D00E14BCC /* Style.css in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15D30B9122C00E14BCC /* Style.css */; };
+		864EB19B30B9122D00E14BCC /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15E30B9122C00E14BCC /* Script.js */; };
+		864EB19C30B9122D00E14BCC /* Script.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB15E30B9122C00E14BCC /* Script.js */; };
+		864EB19D30B9122D00E14BCC /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864EB15F30B9122C00E14BCC /* ViewController.swift */; };
+		864EB19E30B9122D00E14BCC /* ViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864EB15F30B9122C00E14BCC /* ViewController.swift */; };
+		864EB19F30B9122D00E14BCC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 864EB16030B9122D00E14BCC /* Assets.xcassets */; };
+		864EB1A030B9122D00E14BCC /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 864EB16030B9122D00E14BCC /* Assets.xcassets */; };
+		864EB1A130B9122D00E14BCC /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864EB16230B9122D00E14BCC /* SafariWebExtensionHandler.swift */; };
+		864EB1A230B9122D00E14BCC /* SafariWebExtensionHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 864EB16230B9122D00E14BCC /* SafariWebExtensionHandler.swift */; };
+		864EB1BE30B9122D00E14BCC /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B430B9122D00E14BCC /* popup.js */; };
+		864EB1BF30B9122D00E14BCC /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B530B9122D00E14BCC /* background.js */; };
+		864EB1C030B9122D00E14BCC /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B630B9122D00E14BCC /* popup.html */; };
+		864EB1C130B9122D00E14BCC /* options.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B730B9122D00E14BCC /* options.js */; };
+		864EB1C230B9122D00E14BCC /* content in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B830B9122D00E14BCC /* content */; };
+		864EB1C330B9122D00E14BCC /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B930B9122D00E14BCC /* icons */; };
+		864EB1C430B9122D00E14BCC /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BA30B9122D00E14BCC /* manifest.json */; };
+		864EB1C530B9122D00E14BCC /* options.html in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BB30B9122D00E14BCC /* options.html */; };
+		864EB1C630B9122D00E14BCC /* popup.css in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BC30B9122D00E14BCC /* popup.css */; };
+		864EB1C730B9122D00E14BCC /* options.css in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BD30B9122D00E14BCC /* options.css */; };
+		864EB1C830B9122D00E14BCC /* popup.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B430B9122D00E14BCC /* popup.js */; };
+		864EB1C930B9122D00E14BCC /* background.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B530B9122D00E14BCC /* background.js */; };
+		864EB1CA30B9122D00E14BCC /* popup.html in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B630B9122D00E14BCC /* popup.html */; };
+		864EB1CB30B9122D00E14BCC /* options.js in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B730B9122D00E14BCC /* options.js */; };
+		864EB1CC30B9122D00E14BCC /* content in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B830B9122D00E14BCC /* content */; };
+		864EB1CD30B9122D00E14BCC /* icons in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1B930B9122D00E14BCC /* icons */; };
+		864EB1CE30B9122D00E14BCC /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BA30B9122D00E14BCC /* manifest.json */; };
+		864EB1CF30B9122D00E14BCC /* options.html in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BB30B9122D00E14BCC /* options.html */; };
+		864EB1D030B9122D00E14BCC /* popup.css in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BC30B9122D00E14BCC /* popup.css */; };
+		864EB1D130B9122D00E14BCC /* options.css in Resources */ = {isa = PBXBuildFile; fileRef = 864EB1BD30B9122D00E14BCC /* options.css */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		864EB18730B9122D00E14BCC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 864EB15430B9122C00E14BCC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 864EB18430B9122D00E14BCC;
+			remoteInfo = "Black Swan Extension (iOS)";
+		};
+		864EB19130B9122D00E14BCC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 864EB15430B9122C00E14BCC /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 864EB18E30B9122D00E14BCC;
+			remoteInfo = "Black Swan Extension (macOS)";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		864EB1A830B9122D00E14BCC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				864EB18630B9122D00E14BCC /* Black Swan Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+		864EB1AF30B9122D00E14BCC /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			dstPath = "";
+			dstSubfolder = PlugIns;
+			files = (
+				864EB19030B9122D00E14BCC /* Black Swan Extension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		864EB15B30B9122C00E14BCC /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = Base; path = Base.lproj/Main.html; sourceTree = "<group>"; };
+		864EB15C30B9122C00E14BCC /* Icon.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = Icon.png; sourceTree = "<group>"; };
+		864EB15D30B9122C00E14BCC /* Style.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; path = Style.css; sourceTree = "<group>"; };
+		864EB15E30B9122C00E14BCC /* Script.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = Script.js; sourceTree = "<group>"; };
+		864EB15F30B9122C00E14BCC /* ViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewController.swift; sourceTree = "<group>"; };
+		864EB16030B9122D00E14BCC /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		864EB16230B9122D00E14BCC /* SafariWebExtensionHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SafariWebExtensionHandler.swift; sourceTree = "<group>"; };
+		864EB16730B9122D00E14BCC /* Black Swan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Black Swan.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		864EB16A30B9122D00E14BCC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		864EB16C30B9122D00E14BCC /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
+		864EB16F30B9122D00E14BCC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		864EB17230B9122D00E14BCC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		864EB17430B9122D00E14BCC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		864EB17930B9122D00E14BCC /* Black Swan.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Black Swan.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		864EB17B30B9122D00E14BCC /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		864EB17E30B9122D00E14BCC /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/Main.storyboard; sourceTree = "<group>"; };
+		864EB18030B9122D00E14BCC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		864EB18530B9122D00E14BCC /* Black Swan Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Black Swan Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		864EB18A30B9122D00E14BCC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		864EB18F30B9122D00E14BCC /* Black Swan Extension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "Black Swan Extension.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		864EB19430B9122D00E14BCC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		864EB1B430B9122D00E14BCC /* popup.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = popup.js; path = "../../../dist-safari/popup.js"; sourceTree = "<group>"; };
+		864EB1B530B9122D00E14BCC /* background.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = background.js; path = "../../../dist-safari/background.js"; sourceTree = "<group>"; };
+		864EB1B630B9122D00E14BCC /* popup.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = popup.html; path = "../../../dist-safari/popup.html"; sourceTree = "<group>"; };
+		864EB1B730B9122D00E14BCC /* options.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; name = options.js; path = "../../../dist-safari/options.js"; sourceTree = "<group>"; };
+		864EB1B830B9122D00E14BCC /* content */ = {isa = PBXFileReference; lastKnownFileType = folder; name = content; path = "../../../dist-safari/content"; sourceTree = "<group>"; };
+		864EB1B930B9122D00E14BCC /* icons */ = {isa = PBXFileReference; lastKnownFileType = folder; name = icons; path = "../../../dist-safari/icons"; sourceTree = "<group>"; };
+		864EB1BA30B9122D00E14BCC /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; name = manifest.json; path = "../../../dist-safari/manifest.json"; sourceTree = "<group>"; };
+		864EB1BB30B9122D00E14BCC /* options.html */ = {isa = PBXFileReference; lastKnownFileType = text.html; name = options.html; path = "../../../dist-safari/options.html"; sourceTree = "<group>"; };
+		864EB1BC30B9122D00E14BCC /* popup.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; name = popup.css; path = "../../../dist-safari/popup.css"; sourceTree = "<group>"; };
+		864EB1BD30B9122D00E14BCC /* options.css */ = {isa = PBXFileReference; lastKnownFileType = text.css; name = options.css; path = "../../../dist-safari/options.css"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		864EB16430B9122D00E14BCC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		864EB17630B9122D00E14BCC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		864EB18230B9122D00E14BCC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		864EB18C30B9122D00E14BCC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		864EB15330B9122C00E14BCC = {
+			isa = PBXGroup;
+			children = (
+				864EB15830B9122C00E14BCC /* Shared (App) */,
+				864EB16130B9122D00E14BCC /* Shared (Extension) */,
+				864EB16930B9122D00E14BCC /* iOS (App) */,
+				864EB17A30B9122D00E14BCC /* macOS (App) */,
+				864EB18930B9122D00E14BCC /* iOS (Extension) */,
+				864EB19330B9122D00E14BCC /* macOS (Extension) */,
+				864EB16830B9122D00E14BCC /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		864EB15830B9122C00E14BCC /* Shared (App) */ = {
+			isa = PBXGroup;
+			children = (
+				864EB15F30B9122C00E14BCC /* ViewController.swift */,
+				864EB16030B9122D00E14BCC /* Assets.xcassets */,
+				864EB15930B9122C00E14BCC /* Resources */,
+			);
+			path = "Shared (App)";
+			sourceTree = "<group>";
+		};
+		864EB15930B9122C00E14BCC /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				864EB15A30B9122C00E14BCC /* Main.html */,
+				864EB15C30B9122C00E14BCC /* Icon.png */,
+				864EB15D30B9122C00E14BCC /* Style.css */,
+				864EB15E30B9122C00E14BCC /* Script.js */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		864EB16130B9122D00E14BCC /* Shared (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				864EB1B330B9122D00E14BCC /* Resources */,
+				864EB16230B9122D00E14BCC /* SafariWebExtensionHandler.swift */,
+			);
+			path = "Shared (Extension)";
+			sourceTree = "<group>";
+		};
+		864EB16830B9122D00E14BCC /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				864EB16730B9122D00E14BCC /* Black Swan.app */,
+				864EB17930B9122D00E14BCC /* Black Swan.app */,
+				864EB18530B9122D00E14BCC /* Black Swan Extension.appex */,
+				864EB18F30B9122D00E14BCC /* Black Swan Extension.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		864EB16930B9122D00E14BCC /* iOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				864EB16A30B9122D00E14BCC /* AppDelegate.swift */,
+				864EB16C30B9122D00E14BCC /* SceneDelegate.swift */,
+				864EB16E30B9122D00E14BCC /* LaunchScreen.storyboard */,
+				864EB17130B9122D00E14BCC /* Main.storyboard */,
+				864EB17430B9122D00E14BCC /* Info.plist */,
+			);
+			path = "iOS (App)";
+			sourceTree = "<group>";
+		};
+		864EB17A30B9122D00E14BCC /* macOS (App) */ = {
+			isa = PBXGroup;
+			children = (
+				864EB17B30B9122D00E14BCC /* AppDelegate.swift */,
+				864EB17D30B9122D00E14BCC /* Main.storyboard */,
+				864EB18030B9122D00E14BCC /* Info.plist */,
+			);
+			path = "macOS (App)";
+			sourceTree = "<group>";
+		};
+		864EB18930B9122D00E14BCC /* iOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				864EB18A30B9122D00E14BCC /* Info.plist */,
+			);
+			path = "iOS (Extension)";
+			sourceTree = "<group>";
+		};
+		864EB19330B9122D00E14BCC /* macOS (Extension) */ = {
+			isa = PBXGroup;
+			children = (
+				864EB19430B9122D00E14BCC /* Info.plist */,
+			);
+			path = "macOS (Extension)";
+			sourceTree = "<group>";
+		};
+		864EB1B330B9122D00E14BCC /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				864EB1B430B9122D00E14BCC /* popup.js */,
+				864EB1B530B9122D00E14BCC /* background.js */,
+				864EB1B630B9122D00E14BCC /* popup.html */,
+				864EB1B730B9122D00E14BCC /* options.js */,
+				864EB1B830B9122D00E14BCC /* content */,
+				864EB1B930B9122D00E14BCC /* icons */,
+				864EB1BA30B9122D00E14BCC /* manifest.json */,
+				864EB1BB30B9122D00E14BCC /* options.html */,
+				864EB1BC30B9122D00E14BCC /* popup.css */,
+				864EB1BD30B9122D00E14BCC /* options.css */,
+			);
+			name = Resources;
+			path = "Shared (Extension)";
+			sourceTree = SOURCE_ROOT;
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		864EB16630B9122D00E14BCC /* Black Swan (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 864EB1A930B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan (iOS)" */;
+			buildPhases = (
+				864EB16330B9122D00E14BCC /* Sources */,
+				864EB16430B9122D00E14BCC /* Frameworks */,
+				864EB16530B9122D00E14BCC /* Resources */,
+				864EB1A830B9122D00E14BCC /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				864EB18830B9122D00E14BCC /* PBXTargetDependency */,
+			);
+			name = "Black Swan (iOS)";
+			productName = "Black Swan (iOS)";
+			productReference = 864EB16730B9122D00E14BCC /* Black Swan.app */;
+			productType = "com.apple.product-type.application";
+		};
+		864EB17830B9122D00E14BCC /* Black Swan (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 864EB1B030B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan (macOS)" */;
+			buildPhases = (
+				864EB17530B9122D00E14BCC /* Sources */,
+				864EB17630B9122D00E14BCC /* Frameworks */,
+				864EB17730B9122D00E14BCC /* Resources */,
+				864EB1AF30B9122D00E14BCC /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				864EB19230B9122D00E14BCC /* PBXTargetDependency */,
+			);
+			name = "Black Swan (macOS)";
+			productName = "Black Swan (macOS)";
+			productReference = 864EB17930B9122D00E14BCC /* Black Swan.app */;
+			productType = "com.apple.product-type.application";
+		};
+		864EB18430B9122D00E14BCC /* Black Swan Extension (iOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 864EB1A530B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan Extension (iOS)" */;
+			buildPhases = (
+				864EB18130B9122D00E14BCC /* Sources */,
+				864EB18230B9122D00E14BCC /* Frameworks */,
+				864EB18330B9122D00E14BCC /* Resources */,
+			);
+			buildRules = (
+			);
+			name = "Black Swan Extension (iOS)";
+			productName = "Black Swan Extension (iOS)";
+			productReference = 864EB18530B9122D00E14BCC /* Black Swan Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		864EB18E30B9122D00E14BCC /* Black Swan Extension (macOS) */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 864EB1AC30B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan Extension (macOS)" */;
+			buildPhases = (
+				864EB18B30B9122D00E14BCC /* Sources */,
+				864EB18C30B9122D00E14BCC /* Frameworks */,
+				864EB18D30B9122D00E14BCC /* Resources */,
+			);
+			buildRules = (
+			);
+			name = "Black Swan Extension (macOS)";
+			productName = "Black Swan Extension (macOS)";
+			productReference = 864EB18F30B9122D00E14BCC /* Black Swan Extension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		864EB15430B9122C00E14BCC /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					864EB16630B9122D00E14BCC = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					864EB17830B9122D00E14BCC = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					864EB18430B9122D00E14BCC = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					864EB18E30B9122D00E14BCC = {
+						CreatedOnToolsVersion = 27.0;
+					};
+				};
+			};
+			buildConfigurationList = 864EB15730B9122C00E14BCC /* Build configuration list for PBXProject "Black Swan" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 864EB15330B9122C00E14BCC;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 864EB16830B9122D00E14BCC /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				864EB16630B9122D00E14BCC /* Black Swan (iOS) */,
+				864EB17830B9122D00E14BCC /* Black Swan (macOS) */,
+				864EB18430B9122D00E14BCC /* Black Swan Extension (iOS) */,
+				864EB18E30B9122D00E14BCC /* Black Swan Extension (macOS) */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		864EB16530B9122D00E14BCC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				864EB19730B9122D00E14BCC /* Icon.png in Resources */,
+				864EB17030B9122D00E14BCC /* LaunchScreen.storyboard in Resources */,
+				864EB19530B9122D00E14BCC /* Main.html in Resources */,
+				864EB19B30B9122D00E14BCC /* Script.js in Resources */,
+				864EB19F30B9122D00E14BCC /* Assets.xcassets in Resources */,
+				864EB17330B9122D00E14BCC /* Main.storyboard in Resources */,
+				864EB19930B9122D00E14BCC /* Style.css in Resources */,
+			);
+		};
+		864EB17730B9122D00E14BCC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				864EB19830B9122D00E14BCC /* Icon.png in Resources */,
+				864EB19A30B9122D00E14BCC /* Style.css in Resources */,
+				864EB17F30B9122D00E14BCC /* Main.storyboard in Resources */,
+				864EB19C30B9122D00E14BCC /* Script.js in Resources */,
+				864EB1A030B9122D00E14BCC /* Assets.xcassets in Resources */,
+				864EB19630B9122D00E14BCC /* Main.html in Resources */,
+			);
+		};
+		864EB18330B9122D00E14BCC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				864EB1C930B9122D00E14BCC /* background.js in Resources */,
+				864EB1CE30B9122D00E14BCC /* manifest.json in Resources */,
+				864EB1D130B9122D00E14BCC /* options.css in Resources */,
+				864EB1CB30B9122D00E14BCC /* options.js in Resources */,
+				864EB1CF30B9122D00E14BCC /* options.html in Resources */,
+				864EB1CA30B9122D00E14BCC /* popup.html in Resources */,
+				864EB1D030B9122D00E14BCC /* popup.css in Resources */,
+				864EB1CD30B9122D00E14BCC /* icons in Resources */,
+				864EB1C830B9122D00E14BCC /* popup.js in Resources */,
+				864EB1CC30B9122D00E14BCC /* content in Resources */,
+			);
+		};
+		864EB18D30B9122D00E14BCC /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+				864EB1BF30B9122D00E14BCC /* background.js in Resources */,
+				864EB1C430B9122D00E14BCC /* manifest.json in Resources */,
+				864EB1C730B9122D00E14BCC /* options.css in Resources */,
+				864EB1C130B9122D00E14BCC /* options.js in Resources */,
+				864EB1C530B9122D00E14BCC /* options.html in Resources */,
+				864EB1C030B9122D00E14BCC /* popup.html in Resources */,
+				864EB1C630B9122D00E14BCC /* popup.css in Resources */,
+				864EB1C330B9122D00E14BCC /* icons in Resources */,
+				864EB1BE30B9122D00E14BCC /* popup.js in Resources */,
+				864EB1C230B9122D00E14BCC /* content in Resources */,
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		864EB16330B9122D00E14BCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				864EB19D30B9122D00E14BCC /* ViewController.swift in Sources */,
+				864EB16B30B9122D00E14BCC /* AppDelegate.swift in Sources */,
+				864EB16D30B9122D00E14BCC /* SceneDelegate.swift in Sources */,
+			);
+		};
+		864EB17530B9122D00E14BCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				864EB19E30B9122D00E14BCC /* ViewController.swift in Sources */,
+				864EB17C30B9122D00E14BCC /* AppDelegate.swift in Sources */,
+			);
+		};
+		864EB18130B9122D00E14BCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				864EB1A130B9122D00E14BCC /* SafariWebExtensionHandler.swift in Sources */,
+			);
+		};
+		864EB18B30B9122D00E14BCC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+				864EB1A230B9122D00E14BCC /* SafariWebExtensionHandler.swift in Sources */,
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		864EB18830B9122D00E14BCC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 864EB18430B9122D00E14BCC /* Black Swan Extension (iOS) */;
+			targetProxy = 864EB18730B9122D00E14BCC /* PBXContainerItemProxy */;
+		};
+		864EB19230B9122D00E14BCC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 864EB18E30B9122D00E14BCC /* Black Swan Extension (macOS) */;
+			targetProxy = 864EB19130B9122D00E14BCC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		864EB15A30B9122C00E14BCC /* Main.html */ = {
+			isa = PBXVariantGroup;
+			children = (
+				864EB15B30B9122C00E14BCC /* Base */,
+			);
+			name = Main.html;
+			sourceTree = "<group>";
+		};
+		864EB16E30B9122D00E14BCC /* LaunchScreen.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				864EB16F30B9122D00E14BCC /* Base */,
+			);
+			name = LaunchScreen.storyboard;
+			sourceTree = "<group>";
+		};
+		864EB17130B9122D00E14BCC /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				864EB17230B9122D00E14BCC /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+		864EB17D30B9122D00E14BCC /* Main.storyboard */ = {
+			isa = PBXVariantGroup;
+			children = (
+				864EB17E30B9122D00E14BCC /* Base */,
+			);
+			name = Main.storyboard;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
+
+/* Begin XCBuildConfiguration section */
+		864EB1A330B9122D00E14BCC /* Debug configuration for PBXProject "Black Swan" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		864EB1A430B9122D00E14BCC /* Release configuration for PBXProject "Black Swan" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+			};
+			name = Release;
+		};
+		864EB1A630B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan Extension (iOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan.Extension";
+				PRODUCT_NAME = "Black Swan Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		864EB1A730B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan Extension (iOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan.Extension";
+				PRODUCT_NAME = "Black Swan Extension";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		864EB1AA30B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan (iOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan";
+				PRODUCT_NAME = "Black Swan";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		864EB1AB30B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan (iOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "iOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan";
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan";
+				PRODUCT_NAME = "Black Swan";
+				SDKROOT = iphoneos;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		864EB1AD30B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan Extension (macOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan.Extension";
+				PRODUCT_NAME = "Black Swan Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		864EB1AE30B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan Extension (macOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (Extension)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan Extension";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan.Extension";
+				PRODUCT_NAME = "Black Swan Extension";
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		864EB1B130B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan (macOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan";
+				PRODUCT_NAME = "Black Swan";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		864EB1B230B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan (macOS)" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_APP_SANDBOX = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_OUTGOING_NETWORK_CONNECTIONS = YES;
+				ENABLE_USER_SELECTED_FILES = readonly;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "macOS (App)/Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "Black Swan";
+				INFOPLIST_KEY_NSMainStoryboardFile = Main;
+				INFOPLIST_KEY_NSPrincipalClass = NSApplication;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 12.0;
+				MARKETING_VERSION = 0.4.2;
+				OTHER_LDFLAGS = (
+					"-framework",
+					SafariServices,
+					"-framework",
+					WebKit,
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = "cc.black-bird.blackswan";
+				PRODUCT_NAME = "Black Swan";
+				REGISTER_APP_GROUPS = YES;
+				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		864EB15730B9122C00E14BCC /* Build configuration list for PBXProject "Black Swan" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				864EB1A330B9122D00E14BCC /* Debug configuration for PBXProject "Black Swan" */,
+				864EB1A430B9122D00E14BCC /* Release configuration for PBXProject "Black Swan" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		864EB1A530B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan Extension (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				864EB1A630B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan Extension (iOS)" */,
+				864EB1A730B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan Extension (iOS)" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		864EB1A930B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan (iOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				864EB1AA30B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan (iOS)" */,
+				864EB1AB30B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan (iOS)" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		864EB1AC30B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan Extension (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				864EB1AD30B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan Extension (macOS)" */,
+				864EB1AE30B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan Extension (macOS)" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		864EB1B030B9122D00E14BCC /* Build configuration list for PBXNativeTarget "Black Swan (macOS)" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				864EB1B130B9122D00E14BCC /* Debug configuration for PBXNativeTarget "Black Swan (macOS)" */,
+				864EB1B230B9122D00E14BCC /* Release configuration for PBXNativeTarget "Black Swan (macOS)" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 864EB15430B9122C00E14BCC /* Project object */;
+	validationLevel = 1;
+}
