@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { KEYS, getSettings, updateSettings } from "../shared/storage";
+import { KEYS, getSettings } from "../shared/storage";
 import { hasAllSites, requestAllSites } from "../shared/access";
 import type { Mode, Settings } from "../shared/types";
 import { SWAN_PATH, WING_PATH } from "./tokens";
@@ -86,8 +86,11 @@ export function useSettings(): [Settings | null, (patch: Partial<Settings>) => P
     chrome.storage.onChanged.addListener(onChange);
     return () => chrome.storage.onChanged.removeListener(onChange);
   }, []);
+  // Saves go through the worker: it asks for Touch ID first when a change lowers protection
+  // (and the check is on), and leaves the settings as they were if nobody confirms.
   const update = async (patch: Partial<Settings>) => {
-    setS(await updateSettings(patch));
+    const r = (await chrome.runtime.sendMessage({ type: "updateSettings", patch }).catch(() => undefined)) as { ok: boolean; settings?: Settings } | undefined;
+    setS(r?.settings ?? (await getSettings()));
   };
   return [s, update];
 }

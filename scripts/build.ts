@@ -37,9 +37,10 @@ export async function build() {
   await bundle(["src/content/ai-guard.ts", "src/content/page-watch.ts", "src/content/picker-bridge.ts"], "iife", join(out, "content"));
   await bundle(["src/popup/main.tsx"], "esm", join(out, "_popup"));
   await bundle(["src/options/main.tsx"], "esm", join(out, "_options"));
+  await bundle(["src/confirm/main.tsx"], "esm", join(out, "_confirm"));
 
   // Flatten page bundles: popup.js/css, options.js/css next to their html.
-  for (const page of ["popup", "options"]) {
+  for (const page of ["popup", "options", "confirm"]) {
     cpSync(join(out, `_${page}`, "main.js"), join(out, `${page}.js`));
     try {
       cpSync(join(out, `_${page}`, "main.css"), join(out, `${page}.css`));
@@ -68,7 +69,8 @@ export async function build() {
   manifest.version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
   if (SAFARI) {
     // Safari has no notifications or management API: drop those permissions so it doesn't warn about them.
-    manifest.permissions = manifest.permissions.filter((p: string) => p !== "notifications");
+    // It gets nativeMessaging instead: the Touch ID check goes through the Black Swan Mac app.
+    manifest.permissions = [...manifest.permissions.filter((p: string) => p !== "notifications"), "nativeMessaging"];
     delete manifest.optional_permissions;
   }
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2));

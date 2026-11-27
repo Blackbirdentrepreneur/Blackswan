@@ -82,6 +82,11 @@ export interface Settings {
    * cross, then the compact summary), only on sites whose policy involves AI, or never.
    */
   pagePeek: "always" | "ai" | "never";
+  /**
+   * Ask for Touch ID (or the Mac password) before anything that lowers protection: Send anyway, turning
+   * checks off, removing private words, showing them. Stops an AI agent at the keyboard from doing it.
+   */
+  humanCheck: boolean;
 }
 
 /** Policy verdict levels, most serious first. */

@@ -14,6 +14,7 @@ export const KEYS = {
   listsUpdatedAt: "listsUpdatedAt",
   barShown: "pageBarShown", // Record<site, signature of the verdict the bar was shown for>
   barMuted: "pageBarMuted", // Record<site, true>
+  humanKey: "humanKey", // HumanKey: the Touch ID passkey's public key (Chrome)
 } as const;
 
 export interface PolicyAlert {

@@ -5,6 +5,7 @@ import { KEYS, set, type PolicyAlert } from "../shared/storage";
 import type { DetectorGroup, Mode, Settings, Stats } from "../shared/types";
 import { AllSitesCard, formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useAllSites, useSettings, useStored, useTheme } from "../ui/components";
 import { ALL_SITES } from "../shared/access";
+import { b64url } from "../shared/human";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
 import { PRICE_MONTHLY, PRICE_YEARLY } from "../shared/config";
@@ -115,25 +116,118 @@ function Protection({ s, update }: { s: Settings; update: (p: Partial<Settings>)
           <Switch label="Files you upload" checked={s.checkUploads} onChange={(v) => update({ checkUploads: v })} />
         </Setting>
       </section>
+      <HumanCheck s={s} update={update} />
     </Page>
+  );
+}
+
+/**
+ * "Ask for Touch ID". Chrome: turning it on makes a passkey for Black Swan (kept by Chrome or iCloud Keychain
+ * behind Touch ID) and saves its public key. Safari: the Mac app asks macOS, so there's nothing to set up.
+ */
+function HumanCheck({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const turnOn = async () => {
+    setProblem("");
+    setBusy(true);
+    try {
+      if (process.env.BROWSER === "safari") {
+        // Check it works before relying on it.
+        const r = (await chrome.runtime.sendMessage({ type: "humanCheck", reason: "settings", force: true })) as { ok: boolean };
+        if (!r?.ok) throw new Error("Touch ID wasn't confirmed, so the check is still off.");
+        await update({ humanCheck: true });
+        return;
+      }
+      if (!(await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable?.())) {
+        throw new Error("This Mac has no Touch ID that Chrome can use, so Black Swan can't ask for it.");
+      }
+      const cred = (await navigator.credentials.create({
+        publicKey: {
+          rp: { name: "Black Swan" },
+          user: { id: crypto.getRandomValues(new Uint8Array(16)), name: "Black Swan", displayName: "Black Swan" },
+          challenge: crypto.getRandomValues(new Uint8Array(32)),
+          pubKeyCredParams: [
+            { type: "public-key", alg: -7 },
+            { type: "public-key", alg: -257 },
+          ],
+          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required", residentKey: "discouraged" },
+          attestation: "none",
+          timeout: 60_000,
+        },
+      })) as PublicKeyCredential | null;
+      const r = cred?.response as AuthenticatorAttestationResponse | undefined;
+      const spki = r?.getPublicKey?.();
+      if (!cred || !r || !spki) throw new Error("Touch ID wasn't set up, so the check is still off.");
+      const res = (await chrome.runtime.sendMessage({
+        type: "humanEnroll",
+        key: { credentialId: b64url(cred.rawId), publicKey: btoa(String.fromCharCode(...new Uint8Array(spki))), alg: r.getPublicKeyAlgorithm() },
+      })) as { ok: boolean };
+      if (!res?.ok) throw new Error("Touch ID wasn't set up, so the check is still off.");
+    } catch (e) {
+      const m = (e as Error)?.message ?? "";
+      setProblem(m.startsWith("This Mac") || m.startsWith("Touch ID") ? m : "Touch ID wasn't set up, so the check is still off.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="card stack">
+      <Setting
+        label="Ask for Touch ID"
+        help="Before anything that lowers protection: Send anyway, Upload anyway, turning a check off, removing or showing private words. An AI agent using this computer can click buttons, but it can't confirm with Touch ID."
+      >
+        <Switch
+          label="Ask for Touch ID"
+          checked={s.humanCheck}
+          disabled={busy}
+          onChange={(v) => void (v ? turnOn() : update({ humanCheck: false }))}
+        />
+      </Setting>
+      {problem && <p className="small">{problem}</p>}
+      {s.humanCheck && <p className="small muted">Turning this off also needs Touch ID.</p>}
+    </section>
   );
 }
 
 function Words({ s, update }: { s: Settings; update: (p: Partial<Settings>) => Promise<void> }) {
   const [draft, setDraft] = useState(s.customWords.join("\n"));
+  // With the Touch ID check on, the list stays hidden until a person confirms.
+  const [unlocked, setUnlocked] = useState(false);
+  const locked = s.humanCheck && !unlocked;
+  const unlock = async () => {
+    const r = (await chrome.runtime.sendMessage({ type: "humanCheck", reason: "words" })) as { ok: boolean };
+    if (r?.ok) {
+      setDraft(s.customWords.join("\n"));
+      setUnlocked(true);
+    }
+  };
   return (
     <Page title="Private words" intro="Client names, project code names, unreleased products, a family member's name: anything you'd rather not hand to an AI. A phrase of several words is caught in any order.">
       <section className="card stack">
           <Setting label="Check for private words">
             <Switch label="Check for private words" checked={s.groups.custom} onChange={(v) => update({ groups: { ...s.groups, custom: v } })} />
           </Setting>
-          <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={"One per line\nProject Falcon\nAcme merger"} aria-label="Private words" />
-          <div className="row between">
+          {locked ? (
+            <div className="row between">
+              <span className="small muted">
+                {s.customWords.length} private {s.customWords.length === 1 ? "word" : "words"}, hidden until you confirm with Touch ID.
+              </span>
+              <button className="btn btn-outline" onClick={() => void unlock()}>
+                Show words
+              </button>
+            </div>
+          ) : (
+            <textarea value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={"One per line\nProject Falcon\nAcme merger"} aria-label="Private words" />
+          )}
+          {!locked && <div className="row between">
             <span className="small muted">Matches whole words, ignoring case. Stored only on this device.</span>
             <button className="btn btn-primary" onClick={() => void update({ customWords: [...new Set(draft.split("\n").map((w) => w.trim()).filter(Boolean))] })}>
               Save words
             </button>
-          </div>
+          </div>}
         </section>
     </Page>
   );

@@ -28,6 +28,10 @@ The background part of Black Swan makes only these requests:
 
 When installed, Black Swan can only access the AI chat sites it protects. Reading every other site is off until you choose "Turn on for all sites", and you can turn it off again in Settings → Policy verdicts.
 
+## Touch ID check
+
+If you turn on "Ask for Touch ID", Black Swan asks for Touch ID (or your Mac's password) before anything that lowers protection. In Chrome, it creates a passkey that Chrome or iCloud Keychain keeps behind Touch ID, and stores only that passkey's public key on your device. In Safari, the Black Swan Mac app asks macOS directly, and the only thing passed to it is the reason shown in the prompt. Your fingerprint never reaches Black Swan: macOS keeps it.
+
 ## What Black Swan doesn't do
 
 No analytics, no telemetry, no advertising, no AI. If anonymous usage stats are ever added, they will be off unless you turn them on.

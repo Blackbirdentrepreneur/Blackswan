@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: Settings = {
   member: false,
   theme: "auto",
   pagePeek: "always",
+  humanCheck: false,
 };
 
 /** Settings from earlier versions that no longer exist. */

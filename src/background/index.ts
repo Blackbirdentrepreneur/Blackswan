@@ -9,7 +9,7 @@ import { levelsOf, policySilentOnAi } from "../policy/analyze";
 import { answers, siteName } from "../policy/summary";
 import type { Message, TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
-import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, removeRetiredData, set, type PolicyAlert } from "../shared/storage";
+import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, removeRetiredData, set, updateSettings, type PolicyAlert } from "../shared/storage";
 import type { PageReport, Settings, SiteVerdict, VerdictList } from "../shared/types";
 import { LIST_REFRESH_MINUTES } from "../shared/config";
 import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh, mergeRendered } from "./autoscan";
@@ -18,6 +18,8 @@ import { applyRules } from "./blocking";
 import { ensureLists, refreshLists } from "./lists";
 import { recordError } from "../shared/diagnostics";
 import { membership } from "./licence";
+import { answer as humanAnswer, cancel as humanCancel, challengeFor, humanCheck } from "./human";
+import { weakens } from "../shared/human";
 
 self.addEventListener("error", (e) => void recordError("background", (e as ErrorEvent).error ?? (e as ErrorEvent).message));
 self.addEventListener("unhandledrejection", (e) => void recordError("background", (e as PromiseRejectionEvent).reason));
@@ -456,7 +458,38 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
 
     case "settingsChanged":
       return true;
+
+    // ---- human check. Only Black Swan's own pages may change settings or save a passkey.
+    case "updateSettings": {
+      if (!fromOwnPage(sender)) return { ok: false };
+      const what = weakens(await getSettings(), msg.patch);
+      if (what && !(await humanCheck("settings", what))) return { ok: false, settings: await getSettings() };
+      return { ok: true, settings: await updateSettings(msg.patch) };
+    }
+    case "humanCheck":
+      return { ok: await humanCheck(msg.reason, undefined, msg.force === true && fromOwnPage(sender)) };
+    case "humanEnroll": {
+      if (!fromOwnPage(sender)) return { ok: false };
+      const s = await getSettings();
+      // Replacing a passkey while the check is on would let anyone swap in their own: confirm with the old one.
+      if (s.humanCheck && !(await humanCheck("settings", "set up Touch ID again"))) return { ok: false };
+      await set(KEYS.humanKey, msg.key);
+      await updateSettings({ humanCheck: true });
+      return { ok: true };
+    }
+    case "humanChallenge":
+      return fromOwnPage(sender) ? challengeFor(msg.id) : undefined;
+    case "humanAssertion":
+      return { ok: fromOwnPage(sender) && (await humanAnswer(msg.id, msg.assertion)) };
+    case "humanCancel":
+      if (fromOwnPage(sender)) humanCancel(msg.id);
+      return true;
   }
+}
+
+/** Messages from Black Swan's own pages (popup, settings, confirm), not from scripts running inside websites. */
+function fromOwnPage(sender: chrome.runtime.MessageSender): boolean {
+  return !sender.tab?.url?.startsWith("http") && (sender.url ?? "").startsWith(chrome.runtime.getURL(""));
 }
 
 chrome.runtime.onMessage.addListener((msg: Message, sender, sendResponse) => {

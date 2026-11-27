@@ -232,6 +232,11 @@ async function decide(kind: Kind, text: string, findings: Finding[], saved: Save
     return;
   }
   if (choice === "anyway") {
+    if (!(await confirmedByPerson(kind === "paste" ? "paste" : "send"))) {
+      restoreSelection(saved);
+      showBadge(`Not ${kind === "paste" ? "pasted" : "sent"}: Touch ID wasn't confirmed.`);
+      return;
+    }
     const a = approvals();
     for (const f of findings) a.values.add(f.value);
     if (kind === "paste") {
@@ -244,6 +249,16 @@ async function decide(kind: Kind, text: string, findings: Finding[], saved: Save
     return;
   }
   apply(redact(text, findings));
+}
+
+/**
+ * With "Ask for Touch ID" on, "… anyway" needs a person: the worker asks for Touch ID and answers yes or no.
+ * Only the reason travels in the message, never the text.
+ */
+async function confirmedByPerson(reason: "send" | "paste" | "upload"): Promise<boolean> {
+  if (!settings?.humanCheck) return true;
+  const r = await sendSafe<{ ok: boolean }>({ type: "humanCheck", reason });
+  return r?.ok === true;
 }
 
 /**
@@ -426,8 +441,11 @@ function interceptFiles(e: Event, files: File[], how: "picker" | "drop" | "paste
       cancelId: "cancel",
       foot: modeFor(settings!, site) === "redact" ? "Black Swan can't redact inside a file, so it asks instead." : undefined,
     });
-    if (choice === "anyway") proceed();
-    else cancel();
+    if (choice === "anyway" && (await confirmedByPerson("upload"))) proceed();
+    else {
+      cancel();
+      if (choice === "anyway") showBadge("Not uploaded: Touch ID wasn't confirmed.");
+    }
   })().catch((err) => {
     console.warn("[Black Swan]", err);
     void sendSafe({ type: "reportError", where: "upload-check", message: String((err as Error)?.message ?? err).slice(0, 200) });
