@@ -88,7 +88,7 @@ Policy verdicts report what a policy says. They aren't legal advice.
 AI,privacy,redact,personal data,leak,policy,chatbot,security,PII,blocker,terms,protect,private
 ```
 
-- **Support URL:** https://github.com/Blackbirdentrepreneur/Sanity-Shield/issues
+- **Support URL:** https://github.com/Blackbirdentrepreneur/Blackswan/issues
 - **Marketing URL:** https://black-bird.cc
 - **Copyright:** 2026 Alan Isaac Dominguez Serrano. Use Blackbird instead if you enrol as an organisation.
 - **Build:** choose the build you uploaded from Xcode. It can take 10–30 minutes to appear after upload.

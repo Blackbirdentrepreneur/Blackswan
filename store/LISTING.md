@@ -41,7 +41,7 @@ Black Swan can block known AI chat widgets and scripts from loading on the sites
 PRIVATE BY DESIGN
 • Nothing you type ever leaves your device. The scripts that check your text make no network requests.
 • No analytics, no telemetry, no advertising, and no AI.
-• Open source under the AGPL-3.0, so you can check every claim: https://github.com/Blackbirdentrepreneur/Sanity-Shield
+• Open source under the AGPL-3.0, so you can check every claim: https://github.com/Blackbirdentrepreneur/Blackswan
 
 Black Swan is a Blackbird project: https://black-bird.cc
 Policy verdicts report what a policy says. They aren't legal advice.
@@ -59,7 +59,7 @@ Policy verdicts report what a policy says. They aren't legal advice.
 
 **Official URL:** none (this needs black-bird.cc verified in Google Search Console, so skip it for now)
 **Homepage URL:** https://black-bird.cc
-**Support URL:** https://github.com/Blackbirdentrepreneur/Sanity-Shield/issues
+**Support URL:** https://github.com/Blackbirdentrepreneur/Blackswan/issues
 
 ## Privacy tab
 
