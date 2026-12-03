@@ -11,7 +11,7 @@ import type { Message, TabState } from "../shared/messages";
 import { lookupSite, siteOf } from "../shared/settings";
 import { KEYS, get, getBlocklist, getSettings, getStats, getVerdictList, removeRetiredData, set, updateSettings, type PolicyAlert } from "../shared/storage";
 import type { PageReport, Settings, SiteVerdict, VerdictList } from "../shared/types";
-import { LIST_REFRESH_MINUTES } from "../shared/config";
+import { LIST_REFRESH_MINUTES, MEMBERSHIP_ENABLED } from "../shared/config";
 import { autoScan, forgetAutoVerdict, getAutoVerdicts, isFresh, mergeRendered } from "./autoscan";
 import { forgetAttempt, isReadingTab, needsTabRead, readingTabDone, readPoliciesInTabs } from "./policytab";
 import { applyRules } from "./blocking";
@@ -156,7 +156,7 @@ async function finishSwan(tabId: number, settings: Settings, started: boolean, u
 // ------------------------------------------------------------ members: visited list + policy change alerts
 
 async function recordVisit(site: string, settings: Settings): Promise<void> {
-  if (!settings.member || !settings.changeAlerts) return;
+  if (!MEMBERSHIP_ENABLED || !settings.member || !settings.changeAlerts) return;
   const list = await reviewedList();
   if (!list) return;
   const key = Object.keys(list.sites).find((k) => site === k || site.endsWith("." + k));
@@ -170,7 +170,7 @@ async function recordVisit(site: string, settings: Settings): Promise<void> {
 
 export async function checkPolicyChanges(next: VerdictList): Promise<PolicyAlert[]> {
   const settings = await getSettings();
-  if (!settings.member || !settings.changeAlerts) return [];
+  if (!MEMBERSHIP_ENABLED || !settings.member || !settings.changeAlerts) return [];
   const visited = (await get<Record<string, string>>(KEYS.visited)) ?? {};
   const alerts = (await get<PolicyAlert[]>(KEYS.alerts)) ?? [];
   const fresh: PolicyAlert[] = [];
@@ -306,7 +306,7 @@ chrome.storage.onChanged.addListener(async (changes, area) => {
     if (KEYS.settings in changes) await syncExtraSites(settings);
     // Joining fetches the reviewed list right away instead of at the next daily refresh.
     const before = (changes[KEYS.settings]?.oldValue as Partial<Settings> | undefined)?.member;
-    if (KEYS.settings in changes && settings.member && before !== true) void refreshAll();
+    if (MEMBERSHIP_ENABLED && KEYS.settings in changes && settings.member && before !== true) void refreshAll();
   }
 });
 

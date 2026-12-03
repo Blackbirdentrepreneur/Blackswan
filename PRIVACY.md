@@ -1,6 +1,6 @@
 # Black Swan privacy policy
 
-_Last updated 27 November 2026._
+_Last updated 3 December 2026._
 
 Black Swan is built so that you don't have to trust us: the code is public and every claim below can be checked in it.
 
@@ -14,15 +14,14 @@ When you attach a file on an AI site (by choosing it, dropping it or pasting it)
 
 ## What Black Swan stores on your device
 
-Your settings, private words, sites where you allowed a widget, cached policy verdicts, monthly catch counts, and, if you're a member using policy change alerts, the list of reviewed sites you've visited. All of it is in your browser's extension storage and never leaves it. Removing the extension deletes it.
+Your settings, private words, sites where you allowed a widget, cached policy verdicts, and monthly catch counts. All of it is in your browser's extension storage and never leaves it. Removing the extension deletes it.
 
 ## What Black Swan downloads
 
 The background part of Black Swan makes only these requests:
 
-1. **The AI-script blocklist** and, for members, **the reviewed policy list**, about once a day. Each is downloaded whole, with no cookies, so the server never learns which sites you visit. A member's download carries only a licence id, to check membership.
-2. **A membership check**, for members, through the payment service. It sends only a licence id, never anything you typed or browsed.
-3. **Auto-check of a site's policy**, only if you turn Black Swan on for all sites. For each site you visit (for members, each site that isn't on the reviewed list), Black Swan opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Black Swan first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
+1. **The AI-script blocklist**, about once a day. It's downloaded whole, with no cookies, so the server never learns which sites you visit. Nothing about you is sent with it.
+2. **Auto-check of a site's policy**, only if you turn Black Swan on for all sites. For each site you visit, Black Swan opens that site's own privacy and terms pages from your browser, without your cookies, and checks them on your device. You're already on that site, so this tells it nothing new. Some policies only appear after the page's scripts run; for those, Black Swan first reads the text the page carries for its scripts, and if that isn't enough it opens the policy in a tab next to yours for a few seconds, reads it on your device and closes it. That is an ordinary visit to the site's policy page, the same as clicking its Privacy link. You can turn this off in Settings → Policy verdicts.
 
 ## Access to sites
 
@@ -40,9 +39,9 @@ No analytics, no telemetry, no advertising, no AI. If anonymous usage stats are 
 
 Black Swan can only act before text leaves your browser. It can't follow text once a site's server has it, and it can't stop another installed extension from reading a page (it can show you which ones are able to).
 
-## Membership
+## Price
 
-Everything that runs on your device is free. Membership pays for the human-reviewed policy list and policy change alerts. Payment is handled by a payment service; Black Swan only learns whether this install's licence is active. Membership is never connected to anything you type or the sites you visit.
+Black Swan is free, with no purchases or accounts. If a paid option is added later, this policy will be updated before it starts.
 
 ## Contact
 

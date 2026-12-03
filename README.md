@@ -21,9 +21,9 @@ No AI, no tracking, no telemetry. Don't take our word for it: the code is all he
 
 Black Swan acts before text leaves your browser. It can't follow text once a site's server has it, can't stop other extensions from reading a page (it can show you which ones can), and can't read images or scanned PDFs. Policy verdicts report what a policy says, not what a company does, and aren't legal advice.
 
-## Free and membership
+## Free
 
-Everything that protects you on your device is free and open source: typing, paste and upload checks, script blocking, automatic policy reading, private words and site rules. Membership ($12 a year, or $1.49 a month) adds the human-reviewed policy list and alerts when a reviewed site changes its policy. That's the part that costs people's time to keep up. Developers can build Black Swan themselves; the official version in the Chrome Web Store is the one we sign and keep updated.
+Black Swan is free and open source: typing, paste and upload checks, script blocking, automatic policy reading, private words, site rules and the Touch ID check. A paid membership (the human-reviewed policy list and policy change alerts) is planned but switched off for now (`MEMBERSHIP_ENABLED` in `src/shared/config.ts`); turning it on needs a payment service and, on the Mac App Store, In-App Purchase. Developers can build Black Swan themselves; the official versions in the Chrome Web Store and Mac App Store are the ones we sign and keep updated.
 
 ## Install
 

@@ -8,7 +8,15 @@ export const LIST_FILES = {
   blocklist: `${LIST_BASE_URL}/blocklist.json`,
 } as const;
 
-/** Membership prices, shown in settings. Payments aren't wired up yet: see src/background/licence.ts. */
+/**
+ * Membership (the human-reviewed policy list and policy change alerts) is switched off for now: Black Swan
+ * is entirely free. Turning it back on needs a payment service (and, on the Mac App Store, Apple's
+ * In-App Purchase). While false, no membership page, prices, test switch or "Members" labels are shown,
+ * and nothing is treated as a member, whatever is stored.
+ */
+export const MEMBERSHIP_ENABLED = false;
+
+/** Membership prices, shown in settings when membership is on. Payments aren't wired up yet: see src/background/licence.ts. */
 export const PRICE_YEARLY = "$12 a year";
 export const PRICE_MONTHLY = "$1.49 a month";
 

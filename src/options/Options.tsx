@@ -8,11 +8,11 @@ import { ALL_SITES } from "../shared/access";
 import { b64url } from "../shared/human";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
-import { PRICE_MONTHLY, PRICE_YEARLY } from "../shared/config";
+import { MEMBERSHIP_ENABLED, PRICE_MONTHLY, PRICE_YEARLY } from "../shared/config";
 
 type Section = "welcome" | "protection" | "words" | "sites" | "blocking" | "policies" | "alerts" | "plan" | "privacy";
 
-const NAV: { id: Section; label: string; member?: boolean }[] = [
+const ALL_NAV: { id: Section; label: string; member?: boolean }[] = [
   { id: "protection", label: "Protection" },
   { id: "words", label: "Private words" },
   { id: "sites", label: "Site rules" },
@@ -22,6 +22,7 @@ const NAV: { id: Section; label: string; member?: boolean }[] = [
   { id: "plan", label: "Membership" },
   { id: "privacy", label: "Privacy" },
 ];
+const NAV = ALL_NAV.filter((n) => MEMBERSHIP_ENABLED || (!n.member && n.id !== "plan"));
 
 function useHash(): [Section, (s: Section) => void] {
   const read = () => (location.hash.slice(1) || "protection") as Section;
@@ -469,10 +470,10 @@ function Policies({ s, update }: { s: Settings; update: (p: Partial<Settings>) =
     >
       <AllSitesStatus />
       <section className="card">
-        <Setting label="Show policy verdicts" help="Black Swan reads each site's terms and privacy policy and tells you what they say about AI. Members also get human-reviewed verdicts for popular sites, a list that keeps growing, downloaded as one whole list so nobody learns which sites you visit.">
+        <Setting label="Show policy verdicts" help={`Black Swan reads each site's terms and privacy policy and tells you what they say about AI.${MEMBERSHIP_ENABLED ? " Members also get human-reviewed verdicts for popular sites, a list that keeps growing, downloaded as one whole list so nobody learns which sites you visit." : ""}`}>
           <Switch label="Show policy verdicts" checked={s.policyVerdicts} onChange={(v) => update({ policyVerdicts: v })} />
         </Setting>
-        <Setting label="Auto-check sites" help="For every site you visit (members: every site not on the reviewed list), Black Swan opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.">
+        <Setting label="Auto-check sites" help={`For every site you visit${MEMBERSHIP_ENABLED ? " (members: every site not on the reviewed list)" : ""}, Black Swan opens the site's own policy pages from your browser (without your cookies) and checks them on this device. Marked “Auto-checked”.`}>
           <Switch label="Auto-check other sites" checked={s.autoScan} disabled={!s.policyVerdicts} onChange={(v) => update({ autoScan: v })} />
         </Setting>
         <Setting
@@ -664,11 +665,20 @@ function Privacy() {
           file reading) runs on this device.
         </p>
         <p>
-          <strong>Downloads, made by the background worker:</strong> the AI-script blocklist and, for members, the reviewed policy list. Both are
-          downloaded whole, so nobody learns which sites you visit. Members' downloads carry only a licence id, to check membership.
+          {MEMBERSHIP_ENABLED ? (
+            <>
+              <strong>Downloads, made by the background worker:</strong> the AI-script blocklist and, for members, the reviewed policy list. Both are
+              downloaded whole, so nobody learns which sites you visit. Members' downloads carry only a licence id, to check membership.
+            </>
+          ) : (
+            <>
+              <strong>Downloads, made by the background worker:</strong> the AI-script blocklist, downloaded whole about once a day, so nobody learns
+              which sites you visit. Nothing about you is sent with it.
+            </>
+          )}
         </p>
         <p>
-          <strong>Auto-check:</strong> for each site you visit (members: each site not on the reviewed list), Black Swan opens that site's own policy pages, without your cookies. You're
+          <strong>Auto-check:</strong> for each site you visit{MEMBERSHIP_ENABLED ? " (members: each site not on the reviewed list)" : ""}, Black Swan opens that site's own policy pages, without your cookies. You're
           already on that site, so this tells it nothing new.
         </p>
         <p>
@@ -722,12 +732,12 @@ export function Options() {
         <a href="#welcome" className="row brand">
           <Mark size={30} inv />
           <span>Black Swan</span>
-          {s.member && <span className="pill pro">Member</span>}
+          {MEMBERSHIP_ENABLED && s.member && <span className="pill pro">Member</span>}
         </a>
         {NAV.map((n) => (
           <a key={n.id} href={`#${n.id}`} className="nav-item" aria-current={section === n.id ? "page" : undefined}>
             {n.label}
-            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : n.member && !s.member ? <span className="nav-pro">Members</span> : null}
+            {n.id === "alerts" && unseen > 0 ? <span className="pill pro">{unseen}</span> : MEMBERSHIP_ENABLED && n.member && !s.member ? <span className="nav-pro">Members</span> : null}
           </a>
         ))}
         <p className="muted small side-foot">
@@ -736,7 +746,7 @@ export function Options() {
           Version {chrome.runtime.getManifest().version}
         </p>
       </nav>
-      <main className="shell-main">{body[section] ?? body.protection}</main>
+      <main className="shell-main">{(MEMBERSHIP_ENABLED || (section !== "alerts" && section !== "plan") ? body[section] : null) ?? body.protection}</main>
     </div>
   );
 }

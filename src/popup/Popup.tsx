@@ -1,3 +1,4 @@
+import { MEMBERSHIP_ENABLED } from "../shared/config";
 import { useEffect, useState } from "react";
 import { siteForHost } from "../content/ai-sites";
 import type { TabState } from "../shared/messages";
@@ -108,7 +109,7 @@ export function Popup() {
           <div className="row" style={{ gap: 8 }}>
             <Mark inv />
             <span style={{ fontSize: 18, fontWeight: 600 }}>Black Swan</span>
-            {settings.member && <span className="pill pro">Member</span>}
+            {MEMBERSHIP_ENABLED && settings.member && <span className="pill pro">Member</span>}
           </div>
           <button className="btn btn-link" onClick={() => openOptions()}>
             Settings

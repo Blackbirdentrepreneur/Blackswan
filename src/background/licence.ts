@@ -7,6 +7,7 @@
 // Until then, membership is the test switch in Settings → Membership.
 // The check sends nothing but this install's licence id: never anything typed, never a site visited.
 import { getSettings } from "../shared/storage";
+import { MEMBERSHIP_ENABLED } from "../shared/config";
 
 export interface Membership {
   active: boolean;
@@ -15,6 +16,7 @@ export interface Membership {
 }
 
 export async function membership(): Promise<Membership> {
+  if (!MEMBERSHIP_ENABLED) return { active: false };
   const s = await getSettings();
   return { active: s.member };
 }

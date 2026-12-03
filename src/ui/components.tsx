@@ -1,3 +1,4 @@
+import { MEMBERSHIP_ENABLED } from "../shared/config";
 import { useEffect, useState, type ReactNode } from "react";
 import { KEYS, getSettings } from "../shared/storage";
 import { hasAllSites, requestAllSites } from "../shared/access";
@@ -66,7 +67,7 @@ export function Setting(props: { label: ReactNode; help?: ReactNode; children: R
       <div className="grow">
         <div className="label row">
           {props.label}
-          {props.member && <span className="pill pro">Members</span>}
+          {MEMBERSHIP_ENABLED && props.member && <span className="pill pro">Members</span>}
         </div>
         {props.help && <p className="muted small">{props.help}</p>}
       </div>
