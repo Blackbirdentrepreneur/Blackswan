@@ -4,7 +4,7 @@ import { siteOf } from "../shared/settings";
 import { KEYS, set, type PolicyAlert } from "../shared/storage";
 import type { DetectorGroup, Mode, Settings, Stats } from "../shared/types";
 import { AllSitesCard, formatDate, Mark, MODE_HELP, MODE_OPTIONS, Segmented, Setting, Switch, useAllSites, useSettings, useStored, useTheme } from "../ui/components";
-import { ALL_SITES } from "../shared/access";
+import { removeAllSites } from "../shared/access";
 import { b64url } from "../shared/human";
 import { VerdictDetails } from "../ui/Verdict";
 import { buildDiagnosticReport } from "../shared/diagnostics";
@@ -454,7 +454,7 @@ function AllSitesStatus() {
   return (
     <section className="card">
       <Setting label="Turned on for all sites" help="Black Swan can read the sites you visit, so it can check their policies and hidden AI widgets. Every check runs on this device.">
-        <button className="btn btn-outline btn-sm" onClick={() => void chrome.permissions.remove({ origins: ALL_SITES }).catch(() => {})}>
+        <button className="btn btn-outline btn-sm" onClick={() => void removeAllSites()}>
           Turn off
         </button>
       </Setting>

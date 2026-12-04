@@ -1,7 +1,7 @@
 import { MEMBERSHIP_ENABLED } from "../shared/config";
 import { useEffect, useState, type ReactNode } from "react";
 import { KEYS, getSettings } from "../shared/storage";
-import { hasAllSites, requestAllSites } from "../shared/access";
+import { hasAllSites, IS_SAFARI, requestAllSites } from "../shared/access";
 import type { Mode, Settings } from "../shared/types";
 import { SWAN_PATH, WING_PATH } from "./tokens";
 
@@ -100,7 +100,13 @@ export function useSettings(): [Settings | null, (patch: Partial<Settings>) => P
 export function useAllSites(): [boolean | null, () => Promise<boolean>] {
   const [has, setHas] = useState<boolean | null>(null);
   useEffect(() => {
-    const check = () => void hasAllSites().then(setHas);
+    const check = () =>
+      void hasAllSites().then((v) => {
+        setHas(v);
+        // Safari can grant access from its own settings without telling the extension: make sure the
+        // background is reading all sites when it turns out it may.
+        if (v && IS_SAFARI) void chrome.runtime.sendMessage({ type: "syncAccess" }).catch(() => {});
+      });
     check();
     chrome.permissions.onAdded.addListener(check);
     chrome.permissions.onRemoved.addListener(check);
@@ -134,7 +140,15 @@ export function AllSitesCard({ title = "See what this site does with AI" }: { ti
           Turn on for all sites
         </button>
       </div>
-      {refused && <p className="small muted">Not turned on. You can do it any time from here or in Settings.</p>}
+      {refused &&
+        (IS_SAFARI ? (
+          <p className="small muted">
+            Safari didn’t turn it on from here. You can do it in Safari instead: <strong>Safari → Settings → Extensions → Black Swan → Edit Websites…</strong>,
+            then set <strong>Other Websites</strong> to <strong>Allow</strong>. Black Swan picks it up the next time you open it.
+          </p>
+        ) : (
+          <p className="small muted">Not turned on. You can do it any time from here or in Settings.</p>
+        ))}
     </section>
   );
 }

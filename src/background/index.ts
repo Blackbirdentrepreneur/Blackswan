@@ -460,6 +460,11 @@ async function handle(msg: Message, sender: chrome.runtime.MessageSender): Promi
       return true;
 
     // ---- human check. Only Black Swan's own pages may change settings or save a passkey.
+    case "syncAccess":
+      if (sender.tab) return false; // only Black Swan's own pages
+      await syncPageWatch();
+      return true;
+
     case "updateSettings": {
       if (!fromOwnPage(sender)) return { ok: false };
       const what = weakens(await getSettings(), msg.patch);

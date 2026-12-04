@@ -72,6 +72,8 @@ export async function build() {
     // It gets nativeMessaging instead: the Touch ID check goes through the Black Swan Mac app.
     manifest.permissions = [...manifest.permissions.filter((p: string) => p !== "notifications"), "nativeMessaging"];
     delete manifest.optional_permissions;
+    // Safari may grant all-site access as "<all_urls>" rather than the two patterns, so it can be asked for both ways.
+    manifest.optional_host_permissions = [...(manifest.optional_host_permissions ?? []), "<all_urls>"];
   }
   writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2));
 
